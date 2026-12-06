@@ -4659,13 +4659,13 @@ class DurationDisplayTests(TestCase):
             with mock.patch("imageio_ffmpeg.get_ffmpeg_exe", return_value="/bundled"):
                 self.assertEqual(audio._ffmpeg_exe(), "/bundled")
 
-    def test_extracted_mp3_is_mono_48k(self):
+    def test_extracted_mp3_is_mono_40k(self):
         from . import audio
 
         with mock.patch.object(audio, "_ffmpeg_exe", return_value="/usr/bin/ffmpeg"):
             command = audio._build_command("input.mp4", "output.mp3")
         self.assertEqual(command[command.index("-ac") + 1], "1")
-        self.assertEqual(command[command.index("-b:a") + 1], "48k")
+        self.assertEqual(command[command.index("-b:a") + 1], "40k")
         self.assertNotIn("-q:a", command)
 
     def test_audio_encoding_can_be_overridden(self):

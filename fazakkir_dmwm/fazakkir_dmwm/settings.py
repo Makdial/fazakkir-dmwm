@@ -338,11 +338,11 @@ STORAGE_ALERT_THRESHOLD_PERCENT = int(
 STORAGE_ALERT_EMAIL = os.environ.get("STORAGE_ALERT_EMAIL", "makhoutech@gmail.com")
 
 # MP3 encoding for extracted audio. The library is mostly long spoken-word
-# recordings (Mawlid, conferences, sermons), so mono at 48 kbps stays clear
-# while using roughly a third of the space of the old stereo VBR output.
-# Raise AUDIO_MP3_BITRATE or set AUDIO_MP3_CHANNELS=2 for music-heavy content.
+# recordings (Mawlid, conferences, sermons), so mono at 40 kbps stays clear
+# while fitting the 92-video backlog inside Cloudflare R2's 10 GB free tier.
+# Raise AUDIO_MP3_BITRATE (e.g. 48k/64k) or set AUDIO_MP3_CHANNELS=2 for music.
 AUDIO_MP3_CHANNELS = int(os.environ.get("AUDIO_MP3_CHANNELS", "1"))
-AUDIO_MP3_BITRATE = os.environ.get("AUDIO_MP3_BITRATE", "48k")
+AUDIO_MP3_BITRATE = os.environ.get("AUDIO_MP3_BITRATE", "40k")
 
 
 # Automatic subtitles and lyrics. The video's speech is transcribed in
