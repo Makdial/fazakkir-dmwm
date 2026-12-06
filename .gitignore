@@ -19,6 +19,9 @@ media/
 .env
 .env.*
 !.env.example
+# YouTube cookies exported for local extraction; never commit them.
+cookies.txt
+*.cookies.txt
 
 # Local database
 db.sqlite3

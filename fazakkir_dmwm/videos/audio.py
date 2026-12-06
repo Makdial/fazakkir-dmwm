@@ -14,6 +14,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from django.conf import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -86,8 +88,10 @@ def _build_command(source: str, dest_path: str, *, remote: bool = False) -> list
         "0:a:0",
         "-c:a",
         "libmp3lame",
-        "-q:a",
-        "4",
+        "-ac",
+        str(getattr(settings, "AUDIO_MP3_CHANNELS", 1)),
+        "-b:a",
+        getattr(settings, "AUDIO_MP3_BITRATE", "48k"),
         str(dest_path),
     ]
     return command

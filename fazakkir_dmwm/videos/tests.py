@@ -4659,6 +4659,26 @@ class DurationDisplayTests(TestCase):
             with mock.patch("imageio_ffmpeg.get_ffmpeg_exe", return_value="/bundled"):
                 self.assertEqual(audio._ffmpeg_exe(), "/bundled")
 
+    def test_extracted_mp3_is_mono_48k(self):
+        from . import audio
+
+        with mock.patch.object(audio, "_ffmpeg_exe", return_value="/usr/bin/ffmpeg"):
+            command = audio._build_command("input.mp4", "output.mp3")
+        self.assertEqual(command[command.index("-ac") + 1], "1")
+        self.assertEqual(command[command.index("-b:a") + 1], "48k")
+        self.assertNotIn("-q:a", command)
+
+    def test_audio_encoding_can_be_overridden(self):
+        from django.test import override_settings
+
+        from . import audio
+
+        with override_settings(AUDIO_MP3_CHANNELS=2, AUDIO_MP3_BITRATE="96k"):
+            with mock.patch.object(audio, "_ffmpeg_exe", return_value="/usr/bin/ffmpeg"):
+                command = audio._build_command("input.mp4", "output.mp3")
+        self.assertEqual(command[command.index("-ac") + 1], "2")
+        self.assertEqual(command[command.index("-b:a") + 1], "96k")
+
     def test_badge_is_rendered_on_the_home_grid(self):
         make_video(self.user, title="Long one", duration_seconds=605)
         body = self.client.get(reverse("videos:list")).content.decode()

@@ -45,8 +45,10 @@ videos; every visitor can browse and play them.
 - Auto-generated thumbnails (captured from the video in the browser).
 - **MP3 audio track extracted automatically**: uploads get their audio pulled out
   right away, and any video that is missing one (older uploads, a failed job) is
-  converted in the background the first time it is played. Viewers can switch to
-  "Listen (MP3)" or download the video / MP3.
+  converted in the background the first time it is played. Audio is encoded as
+  **mono 48 kbps** by default — clear for speech and about a third of the size of
+  stereo — and can be tuned with `AUDIO_MP3_CHANNELS` / `AUDIO_MP3_BITRATE`.
+  Viewers can switch to "Listen (MP3)" or download the video / MP3.
 - **Download MP3 on every video card**: the audio can be saved straight from the
   home page or a channel page, without opening the video first.
 - **Offline listening & installable app (PWA)**: Fazakkir can be installed from
