@@ -11,6 +11,20 @@
 {% if selected_category %}
 <a href="{% url 'videos:list' %}" class="back-btn">&larr; {% trans "All videos" %}</a>
 {% endif %}
+<div id="continueListening" class="continue-card" hidden>
+    <a id="continueListeningLink" class="continue-card-link" href="#">
+        <div class="continue-card-thumb">
+            <img id="continueListeningImg" src="" alt="" loading="lazy">
+            <span class="play-icon">▶</span>
+        </div>
+        <div class="continue-card-body">
+            <p class="continue-card-kicker">{% trans "Continue listening" %}</p>
+            <h2 id="continueListeningTitle" class="continue-card-title"></h2>
+            <p id="continueListeningMeta" class="continue-card-meta"></p>
+        </div>
+    </a>
+</div>
+
 {% if categories %}
 <div class="category-bar">
     <a href="{% url 'videos:list' %}" class="category-chip{% if not selected_category %} active{% endif %}">{% trans "All" %}</a>
@@ -69,4 +83,34 @@
     <p>{% trans "New videos will appear here once the administrator uploads them." %}</p>
 </div>
 {% endif %}
+<script>
+(function () {
+    var card = document.getElementById('continueListening');
+    if (!card) return;
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem('fazakkir-now') || 'null'); } catch (e) { raw = null; }
+    var item = raw && raw.item;
+    if (!item || !item.url || !item.title) return;
+    var link = document.getElementById('continueListeningLink');
+    var img = document.getElementById('continueListeningImg');
+    var title = document.getElementById('continueListeningTitle');
+    var meta = document.getElementById('continueListeningMeta');
+    link.href = item.url;
+    title.textContent = item.title;
+    var seconds = Math.max(0, Math.floor(Number(raw.time) || 0));
+    var m = Math.floor(seconds / 60);
+    var s = String(seconds % 60).padStart(2, '0');
+    var parts = [];
+    if (item.channel) parts.push(item.channel);
+    if (seconds > 0) parts.push(m + ':' + s);
+    meta.textContent = parts.join(' · ');
+    if (item.thumbnail_url) {
+        img.src = item.thumbnail_url;
+        img.alt = item.title;
+    } else {
+        img.style.display = 'none';
+    }
+    card.hidden = false;
+})();
+</script>
 {% endblock %}

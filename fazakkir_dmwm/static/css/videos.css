@@ -736,6 +736,45 @@
 }
 
 /* Category filter bar, like YouTube's chip row above the grid. */
+/* Continue listening */
+.continue-card { margin: 0 0 20px; }
+.continue-card-link {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+    color: inherit;
+    text-decoration: none;
+}
+.continue-card-link:hover { border-color: var(--accent-red, #c62828); }
+.continue-card-thumb {
+    position: relative;
+    width: min(280px, 42vw);
+    aspect-ratio: 16 / 9;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+.continue-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.continue-card-thumb .play-icon {
+    position: absolute; right: 10px; bottom: 10px;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(0,0,0,0.72); color: #fff;
+    display: grid; place-items: center; font-size: 14px;
+}
+.continue-card-kicker { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-red, #c62828); }
+.continue-card-title { margin: 0 0 6px; font-size: 1.1rem; line-height: 1.3; color: var(--text-primary); }
+.continue-card-meta { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+@media (max-width: 640px) {
+    .continue-card-link { gap: 12px; padding: 10px; }
+    .continue-card-thumb { width: 42vw; }
+    .continue-card-title { font-size: 0.98rem; }
+}
+
 .category-bar {
     display: flex;
     flex-wrap: nowrap;

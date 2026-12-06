@@ -40,6 +40,9 @@
     const pipBtn = document.getElementById("pipBtn")
     const fullscreenBtn = document.getElementById("fullscreenBtn")
     const ccList = document.getElementById("ccList")
+    const sleepMenu = document.getElementById("sleepMenu")
+    const sleepBtn = document.getElementById("sleepBtn")
+    const sleepList = document.getElementById("sleepList")
     const miniTitle = document.getElementById("miniTitle")
     const miniChannel = document.getElementById("miniChannel")
     const miniPlay = document.getElementById("miniPlay")
@@ -52,6 +55,7 @@
 
     const NOW_KEY = "fazakkir-now"
     const SUBTITLE_KEY = "fazakkir-subtitle"
+    const RATE_KEY = "fazakkir-rate"
     const CONTROLS_IDLE_MS = 3200
     const SAVE_EVERY_MS = 3000
 
@@ -71,13 +75,96 @@
     let scrubbing = false
     let hideTimer = null
     let lastSave = 0
+    let sleepTimer = null
+    let sleepEndsAt = 0
+    let sleepAtEnd = false
     const cueCache = new Map()
 
     try {
         subtitlePref = localStorage.getItem(SUBTITLE_KEY) || ""
     } catch (e) { /* storage unavailable */ }
 
+    function savedRate() {
+        try {
+            const value = Number(localStorage.getItem(RATE_KEY))
+            return Number.isFinite(value) && value > 0 ? value : 1
+        } catch (e) {
+            return 1
+        }
+    }
+
     /* --- Small helpers --------------------------------------------------- */
+
+    function clearSleepTimer() {
+        if (sleepTimer) {
+            clearTimeout(sleepTimer)
+            sleepTimer = null
+        }
+        sleepEndsAt = 0
+        sleepAtEnd = false
+        if (sleepBtn) sleepBtn._sleepStartedAt = 0
+        if (sleepList) {
+            sleepList.querySelectorAll("[data-sleep]").forEach(button => {
+                button.dataset.sleepSelected = "0"
+            })
+        }
+        updateSleepUI()
+    }
+
+    function updateSleepUI() {
+        if (!sleepBtn || !sleepList) return
+        const on = Boolean(sleepEndsAt || sleepAtEnd)
+        sleepBtn.textContent = on ? "⏾" : "💤"
+        sleepBtn.title = sleepAtEnd
+            ? (labels.sleepEnd || "Sleep at end of audio")
+            : (sleepEndsAt ? (labels.sleepOn || "Sleep timer on") : (labels.sleep || "Sleep timer"))
+        sleepBtn.classList.toggle("active", on)
+        sleepBtn.setAttribute("aria-pressed", on ? "true" : "false")
+        if (!on) {
+            sleepList.querySelectorAll("[data-sleep]").forEach(button => {
+                button.classList.toggle("active", button.dataset.sleep === "0")
+                if (button.dataset.sleep === "0") button.dataset.sleepSelected = "1"
+            })
+        }
+    }
+
+    function pauseForSleep() {
+        if (!activePlayer) return
+        activePlayer.pause()
+        showPause()
+        showPlayButton()
+        showControls()
+        clearSleepTimer()
+    }
+
+    function scheduleSleepTimer(minutes) {
+        clearSleepTimer()
+        const ms = Number(minutes) * 60000
+        if (!Number.isFinite(ms) || ms <= 0) {
+            updateSleepUI()
+            return
+        }
+        sleepEndsAt = Date.now() + ms
+        sleepBtn._sleepStartedAt = Date.now()
+        sleepTimer = setTimeout(pauseForSleep, ms)
+        sleepList.querySelectorAll("[data-sleep]").forEach(button => {
+            const selected = button.dataset.sleep === String(minutes)
+            button.classList.toggle("active", selected)
+            button.dataset.sleepSelected = selected ? "1" : "0"
+        })
+        updateSleepUI()
+    }
+
+    function setSleepAtEnd() {
+        clearSleepTimer()
+        sleepAtEnd = true
+        sleepList.querySelectorAll("[data-sleep]").forEach(button => {
+            const selected = button.dataset.sleep === "end"
+            button.classList.toggle("active", selected)
+            button.dataset.sleepSelected = selected ? "1" : "0"
+        })
+        updateSleepUI()
+    }
 
     function isFull(data) {
         return Boolean(data) && "video_url" in data
@@ -432,6 +519,10 @@
     function onEnded() {
         refreshAll()
         saveNow()
+        if (sleepAtEnd) {
+            clearSleepTimer()
+            return
+        }
         if (queueCount()) {
             playNextFromQueue()
             return
@@ -457,6 +548,7 @@
         item = null
         loadedId = null
         resumeAt = 0
+        clearSleepTimer()
         clearNow()
         notifyNow()
         updateHost()
@@ -482,6 +574,7 @@
         mode = wantAudio ? "audio" : "video"
         setSource(audioPlayer, wantAudio ? item.audio_url : "")
         showActive()
+        activePlayer.playbackRate = savedRate()
 
         // The element for the new mode often has no metadata yet, so assigning
         // currentTime straight away is ignored. Keep the position and apply it
@@ -635,8 +728,16 @@
         activePlayer.currentTime = Math.max(0, Math.min(length, activePlayer.currentTime + delta))
     }
 
+    function applySavedRate() {
+        const rate = savedRate()
+        if (rateSelect) rateSelect.value = String(rate)
+        if (activePlayer) activePlayer.playbackRate = rate
+    }
+
     function bindControls() {
         if (!playPauseBtn) return
+        applySavedRate()
+        updateSleepUI()
 
         playPauseBtn.addEventListener("click", togglePlayPause)
         backBtn.addEventListener("click", () => seekBy(-10))
@@ -672,6 +773,7 @@
         rateSelect.addEventListener("change", () => {
             if (!activePlayer) return
             activePlayer.playbackRate = Number(rateSelect.value)
+            try { localStorage.setItem(RATE_KEY, String(rateSelect.value)) } catch (e) { /* storage unavailable */ }
         })
 
         // Fullscreen. iPhone Safari ships none of the standard API: no
@@ -847,6 +949,10 @@
                 if (activePlayer && currentTimeEl) {
                     currentTimeEl.textContent = formatTime(activePlayer.currentTime)
                 }
+                if (sleepEndsAt && sleepBtn) {
+                    const mins = Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000))
+                    sleepBtn.title = (labels.sleepOn || "Sleep timer on") + " (" + mins + " min)"
+                }
                 if (Date.now() - lastSave > SAVE_EVERY_MS) saveNow()
                 captionTick()
             })
@@ -857,6 +963,11 @@
                     const length = element.duration
                     if (isFinite(length) && pendingSeek < length) element.currentTime = pendingSeek
                     pendingSeek = 0
+                }
+                if (element === activePlayer) {
+                    const rate = savedRate()
+                    if (rateSelect) rateSelect.value = String(rate)
+                    element.playbackRate = rate
                 }
             })
             element.addEventListener("pause", saveNow)
@@ -1194,7 +1305,14 @@
             }
             // Picking a language closes the menu; clicks elsewhere in an open
             // menu keep it open.
-            if (target.closest(".cc-menu .cc-item")) {
+            const itemBtn = target.closest(".cc-menu .cc-item")
+            if (itemBtn) {
+                if (sleepList && sleepList.contains(itemBtn)) {
+                    const value = itemBtn.dataset.sleep || "0"
+                    if (value === "end") setSleepAtEnd()
+                    else if (value === "0") clearSleepTimer()
+                    else scheduleSleepTimer(Number(value))
+                }
                 closeCcMenus()
                 return
             }

@@ -66,6 +66,21 @@
                     <option value="1.5">1.5×</option>
                     <option value="2">2×</option>
                 </select>
+                <div class="cc-menu" id="sleepMenu">
+                    <button type="button" class="player-btn cc-btn" id="sleepBtn"
+                            aria-haspopup="true" aria-expanded="false"
+                            aria-controls="sleepList"
+                            aria-label="{% trans 'Sleep timer' %}">💤</button>
+                    <div class="cc-list" id="sleepList" role="menu"
+                         aria-label="{% trans 'Sleep timer' %}">
+                        <button type="button" class="cc-item active" role="menuitem" data-sleep="0">{% trans "Off" %}</button>
+                        <button type="button" class="cc-item" role="menuitem" data-sleep="15">15 {% trans "min" %}</button>
+                        <button type="button" class="cc-item" role="menuitem" data-sleep="30">30 {% trans "min" %}</button>
+                        <button type="button" class="cc-item" role="menuitem" data-sleep="45">45 {% trans "min" %}</button>
+                        <button type="button" class="cc-item" role="menuitem" data-sleep="60">60 {% trans "min" %}</button>
+                        <button type="button" class="cc-item" role="menuitem" data-sleep="end">{% trans "End of audio" %}</button>
+                    </div>
+                </div>
                 <button type="button" class="player-btn" id="pipBtn" hidden
                         aria-label="{% trans 'Picture in picture' %}">⧉</button>
                 <div class="cc-menu" id="ccMenu">
