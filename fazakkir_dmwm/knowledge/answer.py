@@ -38,6 +38,10 @@ class ChatProvider:
 # model explicitly and it is used as-is.
 _MODEL_RENAMES = {
     "gemini-3.5-flash": "gemini-3.5-flash-lite",
+    "gemini-2.5-flash": "gemini-3.5-flash-lite",
+    "gemini-2.0-flash": "gemini-3.5-flash-lite",
+    "gemini-flash-latest": "gemini-3.5-flash-lite",
+    "gemini-3.8-flash": "gemini-3.5-flash-lite",
     "meta-llama/llama-3.3-70b-instruct:free": "meta-llama/llama-3.3-70b-instruct",
     "google/gemma-4-31b-it:free": "meta-llama/llama-3.3-70b-instruct",
     "openai/gpt-oss-20b:free": "openai/gpt-oss-20b",
