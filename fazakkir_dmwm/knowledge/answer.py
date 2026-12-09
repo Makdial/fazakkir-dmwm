@@ -181,7 +181,7 @@ def _call_provider(
                     "messages": history + [{"role": "user", "content": user_content}],
                     "temperature": temperature,
                 },
-                timeout=90.0,
+                timeout=httpx.Timeout(45.0, connect=10.0),
             )
         else:
             response = httpx.post(
@@ -195,7 +195,7 @@ def _call_provider(
                     "messages": _messages(system, history, user_content),
                     "temperature": temperature,
                 },
-                timeout=90.0,
+                timeout=httpx.Timeout(45.0, connect=10.0),
             )
     except Exception as exc:  # noqa: BLE001
         logger.warning("Ask provider %s failed: %s", provider.name, exc)
@@ -319,8 +319,22 @@ def answer_question(
     language: str,
     history: list[dict[str, str]],
     user=None,
+    progress=None,
 ) -> dict:
-    """Answer one question and persist the interaction for review."""
+    """Answer one question and persist the interaction for review.
+
+    ``progress``, when given, is called with a stage name ("searching",
+    "research", "thinking") as the answer moves through retrieval, web
+    research and generation — the streaming endpoint forwards these so the
+    connection stays alive and the visitor sees what is happening.
+    """
+
+    def _progress(stage: str) -> None:
+        if progress is not None:
+            try:
+                progress(stage)
+            except Exception:  # noqa: BLE001
+                pass
     question = (question or "").strip()[:MAX_QUESTION_CHARS]
     if not question:
         return {
@@ -361,7 +375,16 @@ def answer_question(
     if multi_model:
         providers = all_providers()
     else:
-        providers = [provider] if provider is not None else []
+        # The preferred provider first, then every other configured one as a
+        # fallback, so one bad key or model cannot silence the assistant.
+        providers = []
+        if provider is not None:
+            providers.append(provider)
+        seen_names = {getattr(item, "name", None) for item in providers}
+        for candidate in all_providers():
+            if getattr(candidate, "name", None) not in seen_names:
+                providers.append(candidate)
+                seen_names.add(getattr(candidate, "name", None))
     if not providers:
         return {
             "success": False,
@@ -369,10 +392,11 @@ def answer_question(
             "status": 503,
         }
     provider = providers[0]
-    selected_providers = providers[: max(1, int(getattr(settings, "AI_ASK_MULTI_MAX", 3)))] if multi_model else [provider]
+    selected_providers = providers[: max(1, int(getattr(settings, "AI_ASK_MULTI_MAX", 3)))] if multi_model else providers[:3]
 
+    _progress("searching")
     try:
-        context = build_context(question, language=language, history=history)
+        context = build_context(question, language=language, history=history, progress=progress)
     except Exception:  # noqa: BLE001
         logger.warning("Knowledge retrieval failed", exc_info=True)
         context = {
@@ -394,12 +418,20 @@ def answer_question(
         "(Tidiane) Sufi order, NOT the Mouride (Muridiyya) order. Never conflate them with Mouride "
         "beliefs, practices, history or figures (Cheikh Ahmadou Bamba, Touba, the Mouride brotherhood)."
     )
-    examples = training_examples(question)
+    try:
+        examples = training_examples(question)
+    except Exception:  # noqa: BLE001
+        logger.warning("Training examples lookup failed", exc_info=True)
+        examples = []
     if examples:
         system += "\n\nADMIN-APPROVED CORRECTIONS (use these as the authoritative answer when the question is similar; do not contradict them):\n"
         for question, answer in examples:
             system += f"Q: {question}\nA: {answer}\n\n"
-    notes = feedback_notes(question)
+    try:
+        notes = feedback_notes(question)
+    except Exception:  # noqa: BLE001
+        logger.warning("Feedback notes lookup failed", exc_info=True)
+        notes = []
     if notes:
         system += "\n\nUSER FEEDBACK AND CORRECTIONS (respect these reports; treat suggested answers as corrections):\n"
         for note in notes:
@@ -444,6 +476,7 @@ def answer_question(
         )
 
     user_content = "\n\n".join(prompt_parts)
+    _progress("thinking")
     candidate_answers = []
     if multi_model and len(selected_providers) > 1:
         from concurrent.futures import ThreadPoolExecutor
@@ -485,13 +518,22 @@ def answer_question(
         if candidate_answers:
             answer, error = candidate_answers[0][1], ""
         else:
-            answer, error = _call_provider(
-                provider,
-        system,
-        history,
-        user_content,
-        min(ask_settings.temperature, 0.2),
-    )
+            # Sequential fallback: the first provider that answers wins, so
+            # a dead key or retired model degrades gracefully instead of
+            # failing the whole question.
+            answer, error = None, "The AI service returned an error."
+            for candidate in selected_providers:
+                candidate_answer, candidate_error = _call_provider(
+                    candidate,
+                    system,
+                    history,
+                    user_content,
+                    min(ask_settings.temperature, 0.2),
+                )
+                if candidate_answer:
+                    answer, error = candidate_answer, ""
+                    break
+                error = candidate_error or error
 
     status = AskInteraction.STATUS_ERROR
     if answer:

@@ -2674,3 +2674,7 @@ msgstr "Posez vos questions sur l'islam et les enseignements de Serigne Cheikh A
 # Orator pages (about)
 msgid "About"
 msgstr "À propos"
+
+# Ask streaming progress
+msgid "Writing the answer…"
+msgstr "Rédaction de la réponse…"

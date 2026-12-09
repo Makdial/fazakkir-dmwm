@@ -2702,3 +2702,7 @@ msgstr "اسأل عن الإسلام وتعاليم سيرين شيخ أحمد �
 # Orator pages (about)
 msgid "About"
 msgstr "نبذة"
+
+# Ask streaming progress
+msgid "Writing the answer…"
+msgstr "كتابة الإجابة…"

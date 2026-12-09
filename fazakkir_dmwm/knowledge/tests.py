@@ -273,8 +273,9 @@ class AnswerServiceTests(TestCase):
             ],
         )
 
+    @patch("knowledge.answer.all_providers", return_value=[])
     @patch("knowledge.answer.chat_provider", return_value=None)
-    def test_missing_provider(self, _provider):
+    def test_missing_provider(self, _provider, _all):
         result = answer_question(
             question="What is patience?", language="en", history=[], user=self.user
         )
@@ -328,6 +329,43 @@ class AnswerServiceTests(TestCase):
         self.assertTrue(interaction.used_internal)
         self.assertEqual(interaction.references[0]["citation"], "S1")
 
+    @patch("knowledge.answer.all_providers")
+    @patch("knowledge.answer.chat_provider")
+    @patch("knowledge.answer._call_provider")
+    @patch("knowledge.answer.build_context")
+    def test_provider_fallback_when_the_first_fails(
+        self, build_context, call_provider, chat_provider, all_providers
+    ):
+        # One dead key/model must not silence the assistant: the next
+        # configured provider is tried before giving up.
+        from knowledge.answer import ChatProvider
+
+        primary = ChatProvider(name="primary", url="https://example.com", key="k", model="m1")
+        secondary = ChatProvider(name="secondary", url="https://example.com", key="k", model="m2")
+        chat_provider.return_value = primary
+        all_providers.return_value = [primary, secondary]
+        call_provider.side_effect = [(None, "boom"), ("Recovered [S1].", "")]
+        build_context.return_value = {
+            "text": "[S1] INTERNAL — BOOK: The Book, page 1",
+            "references": [
+                {
+                    "citation": "S1",
+                    "type": "book",
+                    "title": "The Book",
+                    "url": "/library/the-book/",
+                    "origin": "internal",
+                    "authority": "primary",
+                }
+            ],
+            "internal_count": 1,
+            "external_count": 0,
+            "retrieval_query": "q",
+        }
+        result = answer_question(question="q", language="en", history=[], user=self.user)
+        self.assertTrue(result["success"])
+        self.assertIn("Recovered", result["answer"])
+        self.assertEqual(call_provider.call_count, 2)
+
 
 class ExternalTriggerTests(TestCase):
     def test_orator_questions_always_research_externally(self):
@@ -359,7 +397,9 @@ class AskViewTests(TestCase):
         self.assertContains(response, "ask-shell")
 
     @patch("knowledge.answer.answer_question")
-    def test_ask_send_returns_json(self, answer_question_mock):
+    def test_ask_send_streams_ndjson(self, answer_question_mock):
+        # The endpoint streams progress/result events so a slow model call
+        # cannot be reset by the ingress into a generic network error.
         answer_question_mock.return_value = {
             "success": True,
             "answer": "Answer [S1].",
@@ -373,7 +413,16 @@ class AskViewTests(TestCase):
             {"question": "What is patience?", "language": "en"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["success"])
+        self.assertIn("ndjson", response["Content-Type"])
+        import json as _json
+
+        lines = [
+            _json.loads(line)
+            for line in b"".join(response.streaming_content).decode().splitlines()
+            if line.strip()
+        ]
+        result = [m["data"] for m in lines if m.get("type") == "result"][0]
+        self.assertTrue(result["success"])
         answer_question_mock.assert_called_once()
 
     def test_feedback_works_for_staff(self):
@@ -418,7 +467,15 @@ class AskViewTests(TestCase):
             {"question": "Who is Serigne Moustapha Sy?", "language": "en"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["success"])
+        import json as _json
+
+        lines = [
+            _json.loads(line)
+            for line in b"".join(response.streaming_content).decode().splitlines()
+            if line.strip()
+        ]
+        result = [m["data"] for m in lines if m.get("type") == "result"][0]
+        self.assertTrue(result["success"])
 
     def test_feedback_works_for_regular_visitors(self):
         User = get_user_model()

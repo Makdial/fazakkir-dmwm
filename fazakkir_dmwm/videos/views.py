@@ -3,14 +3,18 @@ import binascii
 import hashlib
 from datetime import timedelta
 import hashlib
+import json
 import logging
 import os
+import queue as queue_module
 import re
 import tempfile
+import threading
 from pathlib import Path
 
 from urllib.parse import urlencode
 
+from django.db import connection
 from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.contrib import messages
@@ -2019,23 +2023,84 @@ def ask(request):
     )
 
 
+# At most two generations at a time per worker process. An answer can take
+# tens of seconds (library scan + web research + model call); without a cap,
+# a handful of concurrent questions occupy every worker thread and the whole
+# site — pictures included — starts failing with "no healthy upstream".
+_ASK_CONCURRENCY = threading.BoundedSemaphore(2)
+
+
 @require_POST
 def ask_send(request):
-    """Answer a question with the hybrid RAG service and log the interaction."""
+    """Answer a question with the hybrid RAG service and log the interaction.
+
+    The answer is streamed as NDJSON events — progress stages, heartbeat
+    comments while the model thinks, then one final result event — so an
+    ingress with a short idle timeout can never reset a slow answer into
+    the browser's generic "Network error." The generation itself runs in a
+    worker thread feeding that stream, behind the concurrency cap above.
+    """
     from knowledge.answer import answer_question, clean_history
 
     question = (request.POST.get("question") or "").strip()
     language = (request.POST.get("language") or request.LANGUAGE_CODE or "en").strip()
     history = clean_history(request.POST.get("history"))
 
-    result = answer_question(
-        question=question,
-        language=language,
-        history=history,
-        user=request.user,
-    )
-    status = result.pop("status", 200)
-    return JsonResponse(result, status=status)
+    if not _ASK_CONCURRENCY.acquire(blocking=False):
+        return JsonResponse(
+            {
+                "success": False,
+                "error": _("Ask DMWM is busy right now. Please try again in a moment."),
+            },
+            status=429,
+        )
+
+    events = queue_module.Queue()
+
+    def progress(stage):
+        events.put({"type": "progress", "stage": stage})
+
+    def run():
+        try:
+            result = answer_question(
+                question=question,
+                language=language,
+                history=history,
+                user=request.user,
+                progress=progress,
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("Ask DMWM failed")
+            result = {
+                "success": False,
+                "error": _("The assistant could not complete that request. Please try again."),
+                "status": 502,
+            }
+        events.put({"type": "result", "data": result})
+        _ASK_CONCURRENCY.release()
+        connection.close()
+
+    worker = threading.Thread(target=run, daemon=True, name="ask-dmwm")
+    worker.start()
+
+    def generate():
+        yield json.dumps({"type": "started"}) + "\n"
+        while True:
+            try:
+                item = events.get(timeout=2)
+            except queue_module.Empty:
+                if not worker.is_alive() and events.empty():
+                    break
+                yield ": heartbeat\n"
+                continue
+            yield json.dumps(item) + "\n"
+            if item.get("type") == "result":
+                break
+
+    response = StreamingHttpResponse(generate(), content_type="application/x-ndjson")
+    response["Cache-Control"] = "no-cache"
+    response["X-Accel-Buffering"] = "no"
+    return response
 
 
 def my_activity(request):

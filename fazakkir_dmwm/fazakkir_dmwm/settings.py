@@ -399,7 +399,7 @@ EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small")
 EMBEDDING_DIMENSIONS = int(os.environ.get("EMBEDDING_DIMENSIONS", "384"))
 # Upper bound on the number of chunks scanned for vector similarity when the
 # keyword prefilter returns too few candidates. Raise it on a large library.
-KNOWLEDGE_VECTOR_SCAN_LIMIT = int(os.environ.get("KNOWLEDGE_VECTOR_SCAN_LIMIT", "4000"))
+KNOWLEDGE_VECTOR_SCAN_LIMIT = int(os.environ.get("KNOWLEDGE_VECTOR_SCAN_LIMIT", "900"))
 # Maximum Ask DMWM questions per account per hour (staff are exempt). Set to 0
 # to disable the guard.
 AI_ASK_HOURLY_LIMIT = int(os.environ.get("AI_ASK_HOURLY_LIMIT", "40"))

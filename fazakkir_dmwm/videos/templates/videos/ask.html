@@ -883,19 +883,66 @@
         body.append("history", JSON.stringify(priorHistory));
         body.append("csrfmiddlewaretoken", csrf);
 
+        const thinkingLabel = thinking.querySelector(".ask-typing-label");
+        const stageText = {
+            searching: "{% trans 'Searching the library, transcripts and web…' %}",
+            research: "{% trans 'Searching the library, transcripts and web…' %}",
+            thinking: "{% trans 'Writing the answer…' %}",
+        };
+        function setThinkingStage(stage) {
+            if (thinkingLabel && stageText[stage]) {
+                thinkingLabel.textContent = stageText[stage];
+            }
+        }
+
         fetch("{% url 'videos:ask_send' %}", {
             method: "POST",
             headers: {"X-CSRFToken": csrf},
             body: body,
         })
             .then(function (response) {
+                const contentType = response.headers.get("Content-Type") || "";
+                if (
+                    response.body
+                    && typeof response.body.getReader === "function"
+                    && contentType.indexOf("ndjson") !== -1
+                ) {
+                    // Streamed answer: progress events and heartbeats keep
+                    // the connection alive while the model works, so a slow
+                    // answer can no longer die as a generic network error.
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = "";
+                    let finalData = null;
+                    function pump() {
+                        return reader.read().then(function (chunk) {
+                            if (chunk.done) {
+                                return {ok: response.ok, data: finalData};
+                            }
+                            buffer += decoder.decode(chunk.value, {stream: true});
+                            const lines = buffer.split("\n");
+                            buffer = lines.pop();
+                            lines.forEach(function (line) {
+                                const trimmed = line.trim();
+                                if (!trimmed || trimmed.charAt(0) === ":") return;
+                                try {
+                                    const msg = JSON.parse(trimmed);
+                                    if (msg.type === "result") finalData = msg.data;
+                                    else if (msg.type === "progress") setThinkingStage(msg.stage);
+                                } catch (e) {}
+                            });
+                            return pump();
+                        });
+                    }
+                    return pump();
+                }
                 return response.json().then(function (data) {
                     return {ok: response.ok, data: data};
                 });
             })
             .then(function (result) {
                 thinking.remove();
-                const data = result.data;
+                const data = result.data || {};
                 if (data.success) {
                     addMessage("assistant", data.answer, data.references || [], data.interaction_id, false);
                     conversation.push({

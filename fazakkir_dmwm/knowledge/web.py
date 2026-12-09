@@ -16,7 +16,7 @@ from .models import SourceProfile, WebSourceRule
 logger = logging.getLogger(__name__)
 
 USER_AGENT = "Mozilla/5.0 (compatible; FazakkirBot/1.0; +https://fazakkirdmwm.com)"
-HTTP_TIMEOUT = 9.0
+HTTP_TIMEOUT = 6.0
 
 _SKIP_TAGS = {
     "script",
@@ -287,11 +287,21 @@ def research(question: str, *, max_results: int = 5) -> list[dict[str, str]]:
         if is_allowed(result["url"], rules)
     ]
 
-    # Read the opening text of the first two approved search results, but keep
-    # Wikipedia's extract: it is already a clean summary.
-    page_candidates = [
-        result for result in candidates if "wikipedia.org" not in _host(result["url"])
-    ][:2]
+    # Read the opening text of the first two approved search results — but
+    # only when Wikipedia did not already hand back a substantive extract,
+    # which is most of the time and keeps the whole research step snappy.
+    wiki_has_text = any(
+        len((result.get("snippet") or "").strip()) > 800
+        for result in candidates
+        if "wikipedia.org" in _host(result["url"])
+    )
+    page_candidates = (
+        []
+        if wiki_has_text
+        else [
+            result for result in candidates if "wikipedia.org" not in _host(result["url"])
+        ][:2]
+    )
     pages: list[dict[str, str]] = []
     if page_candidates:
         with ThreadPoolExecutor(max_workers=len(page_candidates)) as pool:

@@ -4380,3 +4380,7 @@ msgstr "Pregunta sobre el islam y las enseñanzas de Serigne Cheikh Ahmad Tidian
 # Orator pages (about)
 msgid "About"
 msgstr "Acerca de"
+
+# Ask streaming progress
+msgid "Writing the answer…"
+msgstr "Escribiendo la respuesta…"

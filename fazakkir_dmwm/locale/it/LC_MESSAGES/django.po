@@ -4379,3 +4379,7 @@ msgstr "Fai domande sull'islam e sugli insegnamenti di Serigne Cheikh Ahmad Tidi
 # Orator pages (about)
 msgid "About"
 msgstr "Informazioni"
+
+# Ask streaming progress
+msgid "Writing the answer…"
+msgstr "Scrittura della risposta…"

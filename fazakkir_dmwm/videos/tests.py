@@ -1846,6 +1846,25 @@ class OfflineSupportTests(TestCase):
         self.assertIn("thumbUrlFor", script)
         self.assertIn('"/thumbnail/"', script)
 
+    def test_ask_send_replies_busy_instead_of_starving_the_site(self):
+        # With every generation slot taken, Ask answers 429 at once rather
+        # than occupying the last worker thread — page loads (pictures
+        # included) keep flowing while a slow answer is being written.
+        from . import views as videos_views
+
+        self.assertTrue(videos_views._ASK_CONCURRENCY.acquire(blocking=False))
+        self.assertTrue(videos_views._ASK_CONCURRENCY.acquire(blocking=False))
+        try:
+            response = self.client.post(
+                reverse("videos:ask_send"),
+                {"question": "Who is Serigne Moustapha Sy?", "language": "en", "history": "[]"},
+            )
+            self.assertEqual(response.status_code, 429)
+            self.assertFalse(response.json()["success"])
+        finally:
+            videos_views._ASK_CONCURRENCY.release()
+            videos_views._ASK_CONCURRENCY.release()
+
     def test_service_worker_serves_saved_videos_and_audio(self):
         body = self.client.get(reverse("service_worker")).content.decode()
         self.assertIn("video-stream", body)

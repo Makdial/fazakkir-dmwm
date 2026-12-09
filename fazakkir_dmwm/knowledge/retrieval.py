@@ -66,7 +66,7 @@ def _profiles() -> dict[tuple[str, int], SourceProfile]:
 
 
 def _candidate_chunks(tokens: list[str]) -> list[KnowledgeChunk]:
-    scan_limit = int(getattr(settings, "KNOWLEDGE_VECTOR_SCAN_LIMIT", 4000))
+    scan_limit = int(getattr(settings, "KNOWLEDGE_VECTOR_SCAN_LIMIT", 900))
     base = KnowledgeChunk.objects.select_related("book", "video", "short")
 
     candidates: list[KnowledgeChunk] = []
@@ -311,6 +311,7 @@ def build_context(
     *,
     language: str = "",
     history: list[dict[str, str]] | None = None,
+    progress=None,
 ) -> dict:
     """Retrieve evidence and build the citation-numbered grounding block."""
     history = history or []
@@ -329,6 +330,11 @@ def build_context(
         ask_settings.external_search_enabled
         and _wants_external(question, results)
     ):
+        if progress is not None:
+            try:
+                progress("research")
+            except Exception:  # noqa: BLE001
+                pass
         try:
             external_results = web_research(question, max_results=5)
         except Exception:  # noqa: BLE001
