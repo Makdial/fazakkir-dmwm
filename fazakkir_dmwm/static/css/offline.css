@@ -1072,6 +1072,19 @@
     display: none;
 }
 
+/* Saved audio plays through the (invisible but still rendered) video
+   element. Keeping it rendered — rather than display:none — is what lets
+   mobile browsers keep it sounding with the screen dark or the app in
+   the background; the lock-screen controls drive it either way. */
+.offline-player.is-audio .offline-player-video:not([hidden]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .offline-meta-kind {
     font-weight: 600;
 }

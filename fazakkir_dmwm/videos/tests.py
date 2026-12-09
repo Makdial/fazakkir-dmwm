@@ -4369,6 +4369,40 @@ class BackgroundPlaybackTests(TestCase):
         youtube = (root / "static" / "js" / "youtube-player.js").read_text(encoding="utf-8")
         self.assertIn("showUpNextPreview", youtube)
 
+    def test_background_switches_a_playing_video_to_its_audio_track(self):
+        # Mobile browsers pause <video> when the screen locks or the app
+        # backgrounds, but keep <audio> sounding under the lock-screen
+        # controls — so a playing video swaps to its own MP3 (and back)
+        # with visibility on touch devices.
+        content = player_script_text()
+        self.assertIn("handleVisibilityForBackground", content)
+        self.assertIn("autoSwitchedToAudio", content)
+        self.assertIn('(pointer: coarse)', content)
+        self.assertIn('setMode("audio")', content)
+
+    def test_picture_in_picture_detection_uses_the_real_api(self):
+        # The button previously tested a made-up window property, so it
+        # never appeared anywhere.
+        content = player_script_text()
+        self.assertIn("document.pictureInPictureEnabled", content)
+        self.assertNotIn("window.documentPictureInPictureEnabled", content)
+        self.assertIn("requestPictureInPicture", content)
+
+    def test_mini_player_has_seek_controls_and_progress(self):
+        detail = self._detail()
+        self.assertIn('id="miniBackBtn"', detail)
+        self.assertIn('id="miniFwdBtn"', detail)
+        self.assertIn("--mini-progress", player_script_text())
+
+    def test_offline_audio_stays_rendered_for_background_playback(self):
+        # Saved audio plays through a visually hidden but rendered element:
+        # display:none media is paused by mobile browsers in the background.
+        root = Path(__file__).resolve().parent.parent
+        offline = (root / "static" / "js" / "offline.js").read_text(encoding="utf-8")
+        self.assertIn('classList.toggle("is-audio"', offline)
+        css = (root / "static" / "css" / "offline.css").read_text(encoding="utf-8")
+        self.assertIn(".offline-player.is-audio .offline-player-video", css)
+
 
 class AudioSweepTests(TestCase):
     """The bulk "Generate missing MP3s" run behind the dashboard button."""

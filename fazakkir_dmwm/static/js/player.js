@@ -48,6 +48,8 @@
     const miniTitle = document.getElementById("miniTitle")
     const miniChannel = document.getElementById("miniChannel")
     const miniPlay = document.getElementById("miniPlay")
+    const miniBack = document.getElementById("miniBackBtn")
+    const miniFwd = document.getElementById("miniFwdBtn")
     const miniNext = document.getElementById("miniNext")
     const miniQueue = document.getElementById("miniQueue")
     const miniExpand = document.getElementById("miniExpand")
@@ -102,6 +104,11 @@
     let abStart = null
     let abEnd = null
     let wakeLockSentinel = null
+    // True when this player itself switched video -> audio because the
+    // screen went dark / the app went to the background on a touch device;
+    // used to restore the picture on return without overriding a manual
+    // audio-mode choice.
+    let autoSwitchedToAudio = false
     const cueCache = new Map()
 
     try {
@@ -209,6 +216,33 @@
     // phone would otherwise dim mid-recitation). Audio listening is exempt:
     // there the screen is meant to go dark and playback continues through
     // the lock-screen controls.
+    // Listening with the screen dark: mobile browsers pause a <video> when
+    // the screen locks or the app backgrounds, but let an <audio> element
+    // keep sounding under the lock-screen controls. So on a touch device,
+    // going to the background swaps a playing video to its own audio track
+    // (position and play state carry over), and coming back swaps the
+    // picture back in. A manual audio-mode choice is never overridden.
+    function handleVisibilityForBackground() {
+        if (document.hidden) {
+            const coarse = Boolean(
+                window.matchMedia && window.matchMedia("(pointer: coarse)").matches
+            )
+            if (
+                coarse && mode === "video" && item && item.audio_url
+                && activePlayer && !activePlayer.paused
+            ) {
+                autoSwitchedToAudio = true
+                setMode("audio")
+            }
+        } else if (autoSwitchedToAudio) {
+            autoSwitchedToAudio = false
+            if (mode === "audio" && item && !item.is_audio_only) {
+                setMode("video")
+            }
+        }
+        updateWakeLock()
+    }
+
     async function updateWakeLock() {
         if (!("wakeLock" in navigator)) return
         const want = Boolean(
@@ -450,6 +484,7 @@
         hideUpNextPreview()
         autoplayWanted = false
         autoplayAttempts = 0
+        autoSwitchedToAudio = false
 
         videoPlayer.pause()
         audioPlayer.pause()
@@ -937,6 +972,7 @@
         resumeAt = 0
         clearSleepTimer()
         resetRepeatPoints()
+        autoSwitchedToAudio = false
         clearNow()
         notifyNow()
         updateHost()
@@ -1321,15 +1357,30 @@
         })
         refreshFullscreenButton()
 
-        // Picture-in-picture is video only, and not available everywhere.
-        if (window.documentPictureInPictureEnabled && !audioPlayer) {
+        // Picture-in-picture is video only, and not available everywhere:
+        // detect it on the document/element the APIs actually live on
+        // (plus Safari's prefixed presentation-mode route), or the button
+        // would never appear at all.
+        const pipSupported = Boolean(videoPlayer) && (
+            (typeof videoPlayer.requestPictureInPicture === "function"
+                && document.pictureInPictureEnabled !== false
+                && !videoPlayer.disablePictureInPicture)
+            || typeof videoPlayer.webkitSetPresentationMode === "function"
+        )
+        if (pipBtn && pipSupported) {
             pipBtn.hidden = false
             pipBtn.addEventListener("click", async () => {
                 if (document.pictureInPictureElement) {
                     await document.exitPictureInPicture().catch(() => {})
                     return
                 }
-                try { await videoPlayer.requestPictureInPicture() } catch (e) {}
+                try {
+                    if (typeof videoPlayer.requestPictureInPicture === "function") {
+                        await videoPlayer.requestPictureInPicture()
+                    } else if (typeof videoPlayer.webkitSetPresentationMode === "function") {
+                        videoPlayer.webkitSetPresentationMode("picture-in-picture")
+                    }
+                } catch (e) {}
             })
         }
 
@@ -1362,6 +1413,8 @@
     }
 
     function bindMini() {
+        if (miniBack) miniBack.addEventListener("click", () => seekBy(-10))
+        if (miniFwd) miniFwd.addEventListener("click", () => seekBy(10))
         if (miniPlay) miniPlay.addEventListener("click", togglePlayPause)
         if (miniNext) miniNext.addEventListener("click", () => playNextFromQueue())
         if (miniQueue) {
@@ -1405,6 +1458,15 @@
                 element.addEventListener(name, refreshAll))
             element.addEventListener("timeupdate", () => {
                 syncPositionState()
+                if (
+                    host && host.style && typeof host.style.setProperty === "function"
+                    && activePlayer && isFinite(activePlayer.duration) && activePlayer.duration > 0
+                ) {
+                    host.style.setProperty(
+                        "--mini-progress",
+                        ((activePlayer.currentTime / activePlayer.duration) * 100) + "%"
+                    )
+                }
                 refreshSeekBar()
                 if (activePlayer && currentTimeEl) {
                     currentTimeEl.textContent = formatTime(activePlayer.currentTime)
@@ -1477,6 +1539,7 @@
 
         window.addEventListener("pagehide", saveNow)
         document.addEventListener("visibilitychange", updateWakeLock)
+        document.addEventListener("visibilitychange", handleVisibilityForBackground)
     }
 
     /* --- Auto-hiding controls ------------------------------------------- */

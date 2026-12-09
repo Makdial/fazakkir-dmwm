@@ -1415,8 +1415,13 @@
             audio.pause();
             // One media element drives the dock: it is a <video>, so a saved
             // video shows its picture in the dock while a saved audio file
-            // stays hidden and plays through the same custom controls.
-            audio.hidden = itemKind(item) !== "video";
+            // plays through the same custom controls from a visually hidden
+            // (but still rendered) element — mobile browsers pause media
+            // that is display:none when the screen goes dark, and keep
+            // rendered-but-invisible media sounding in the background.
+            audio.hidden = false;
+            player.classList.toggle("is-audio", itemKind(item) === "audio");
+            player.classList.toggle("is-video", itemKind(item) === "video");
             if (page) {
                 page.classList.toggle("has-video-player", itemKind(item) === "video");
             }
@@ -1678,6 +1683,7 @@
             state.current = null;
             resetRepeatPoints();
             audio.hidden = true;
+            player.classList.remove("is-audio", "is-video");
             if (page) page.classList.remove("has-video-player");
             hidePlayer();
             releaseMediaSession();

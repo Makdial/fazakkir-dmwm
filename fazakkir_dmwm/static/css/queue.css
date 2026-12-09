@@ -62,6 +62,30 @@
     border-radius: 0;
 }
 
+/* Playback progress along the mini player's bottom edge, so position is
+   visible at a glance in the corner without opening the video. */
+.fz-player-host.is-mini::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 3px;
+    background: linear-gradient(
+        to right,
+        var(--accent-red) var(--mini-progress, 0%),
+        var(--bg-tertiary) var(--mini-progress, 0%)
+    );
+    pointer-events: none;
+}
+
+[dir="rtl"] .fz-player-host.is-mini::after {
+    background: linear-gradient(
+        to left,
+        var(--accent-red) var(--mini-progress, 0%),
+        var(--bg-tertiary) var(--mini-progress, 0%)
+    );
+}
+
 .fz-player-host.is-mini .player-bar {
     display: none;
 }
