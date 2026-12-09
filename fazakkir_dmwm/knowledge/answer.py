@@ -410,7 +410,10 @@ def answer_question(
     if not providers:
         return _fail("The AI assistant is not configured.", 503)
     provider = providers[0]
-    selected_providers = providers[: max(1, int(getattr(settings, "AI_ASK_MULTI_MAX", 3)))] if multi_model else providers[:3]
+    # Single-model mode still walks the whole configured chain: whichever
+    # key happens to be valid on this deployment (often only Groq or OpenAI
+    # is actually set) must get its turn before the answer is given up on.
+    selected_providers = providers[: max(1, int(getattr(settings, "AI_ASK_MULTI_MAX", 3)))] if multi_model else providers[:5]
 
     _progress("searching")
     try:
