@@ -230,7 +230,7 @@ def _call_provider(
             response.status_code,
             response.text[:600],
         )
-        return None, "The AI service returned an error."
+        return None, f"The AI service returned an error (HTTP {response.status_code})."
 
     try:
         payload = response.json()
@@ -547,6 +547,7 @@ def answer_question(
             # a dead key or retired model degrades gracefully instead of
             # failing the whole question.
             answer, error = None, "The AI service returned an error."
+            failures = []
             for candidate in selected_providers:
                 candidate_answer, candidate_error = _call_provider(
                     candidate,
@@ -558,7 +559,15 @@ def answer_question(
                 if candidate_answer:
                     answer, error = candidate_answer, ""
                     break
-                error = candidate_error or error
+                # Keep each provider's reason: when every configured key is
+                # broken, "gemini: HTTP 404 | openrouter: HTTP 402" in the
+                # stored interaction is what makes the deployment fixable
+                # from the dashboard instead of a mystery.
+                failures.append(
+                    f"{getattr(candidate, 'name', None) or type(candidate).__name__}: {candidate_error or error}"
+                )
+            if failures:
+                error = " | ".join(failures)[:400]
 
     status = AskInteraction.STATUS_ERROR
     if answer:
