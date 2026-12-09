@@ -32,6 +32,7 @@
     {# The player and the queue live on every page, so their styles do too. #}
     <link rel="stylesheet" href="{% static 'css/videoplayer.css' %}">
     <link rel="stylesheet" href="{% static 'css/queue.css' %}">
+    <link rel="stylesheet" href="{% static 'css/install.css' %}">
 
     {# Installable web app (PWA) + offline audio support. #}
     <link rel="manifest" href="{% url 'manifest' %}">
@@ -197,11 +198,26 @@
 
     {% include "videos/_queue.html" %}
 
+    <div class="install-banner" id="installBanner" hidden
+         data-ios-text="{% trans 'On iPhone or iPad, tap Share, then Add to Home Screen.' %}">
+        <span class="install-icon" aria-hidden="true">
+            <img src="{% static 'img/dmwm-logo-usa.jpg' %}" alt="">
+        </span>
+        <span class="install-copy">
+            <strong>{% trans "Install Fazakkir" %}</strong>
+            <span id="installText">{% trans "Add Fazakkir to your home screen for quick access and offline listening." %}</span>
+        </span>
+        <button type="button" class="install-btn" id="installAccept" hidden>{% trans "Install" %}</button>
+        <button type="button" class="install-btn install-btn-ghost" id="installDismiss"
+                aria-label="{% trans 'Not now' %}">×</button>
+    </div>
+
     <script src="{% static 'js/theme.js' %}"></script>
     {# Loaded before offline.js so a page can confirm a removal straight away. #}
     <script src="{% static 'js/confirm.js' %}"></script>
     <script src="{% static 'js/navbar.js' %}"></script>
     <script src="{% static 'js/offline.js' %}"></script>
+    <script src="{% static 'js/install-prompt.js' %}"></script>
     {# Order matters: nav.js creates window.FZ, which queue.js and player.js extend. #}
     <script src="{% static 'js/nav.js' %}"></script>
     <script src="{% static 'js/scroll-arrows.js' %}"></script>

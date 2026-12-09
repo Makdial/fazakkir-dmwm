@@ -91,6 +91,10 @@
         unmute: "Unmute",
         kindVideo: "Video",
         kindAudio: "Audio",
+        repeat: "Repeat",
+        repeatStart: "Set repeat start",
+        repeatEnd: "Set repeat end",
+        repeatClear: "Clear A-B repeat",
     };
 
     /* --- Small helpers ------------------------------------------------------ */
@@ -185,6 +189,7 @@
             volume: volume,
             muted: Boolean(stored.muted),
             sort: sort,
+            loop: Boolean(stored.loop),
         };
     }
 
@@ -222,7 +227,46 @@
         return match ? "/" + match[1] + "/thumbnail/" : "";
     }
 
-    function save(url, title, kind, thumb) {
+    // Reads a response body to the very end, reporting how much has arrived
+    // so a whole-video save can show its progress instead of leaving the
+    // visitor staring at a button that may take minutes on a slow line.
+    function readResponseBody(response, expected, onProgress) {
+        if (
+            !response.body ||
+            typeof response.body.getReader !== "function" ||
+            typeof onProgress !== "function"
+        ) {
+            return response.arrayBuffer().then(function (buffer) {
+                if (typeof onProgress === "function") {
+                    onProgress(buffer.byteLength, expected);
+                }
+                return buffer;
+            });
+        }
+        var reader = response.body.getReader();
+        var parts = [];
+        var received = 0;
+        function pump() {
+            return reader.read().then(function (result) {
+                if (result.done) {
+                    var out = new Uint8Array(received);
+                    var offset = 0;
+                    parts.forEach(function (part) {
+                        out.set(part, offset);
+                        offset += part.byteLength;
+                    });
+                    return out.buffer;
+                }
+                parts.push(result.value);
+                received += result.value.byteLength;
+                onProgress(received, expected);
+                return pump();
+            });
+        }
+        return pump();
+    }
+
+    function save(url, title, kind, thumb, onProgress) {
         // The request carries no Range header, so the stream endpoints answer
         // with the complete file. Anything else — above all a 206 partial
         // response — must never be stored as though it were the whole
@@ -238,7 +282,7 @@
                 var contentType =
                     response.headers.get("Content-Type") ||
                     (kind === "video" ? "video/mp4" : "audio/mpeg");
-                return response.arrayBuffer().then(function (buffer) {
+                return readResponseBody(response, expected, onProgress).then(function (buffer) {
                     if (!buffer || buffer.byteLength === 0) {
                         throw new Error("download failed");
                     }
@@ -490,15 +534,29 @@
             ask.then(function (ok) {
                 if (!ok) return;
                 button.disabled = true;
-                var action = saved ? drop(url) : save(url, title, kind, thumb);
+                var finished = false;
+                var action = saved
+                    ? drop(url)
+                    : save(url, title, kind, thumb, function (received, total) {
+                          var pct =
+                              isFinite(total) && total > 0
+                                  ? Math.round((received / total) * 100)
+                                  : 0;
+                          button.textContent =
+                              labelSave + "… " + (pct > 0 ? pct + "%" : "");
+                      });
                 return action
                     .then(function () {
+                        finished = true;
                         render(!saved);
                     })
                     .catch(function () {
                         window.alert(labelError);
                     })
                     .then(function () {
+                        // A failed save must not leave its "Saving… 42%"
+                        // caption stuck on the button.
+                        if (!finished) render(saved);
                         button.disabled = false;
                     });
             });
@@ -538,6 +596,8 @@
             forward: document.getElementById("offlinePlayerForward"),
             next: document.getElementById("offlinePlayerNext"),
             rate: document.getElementById("offlinePlayerRate"),
+            loop: document.getElementById("offlinePlayerLoop"),
+            ab: document.getElementById("offlinePlayerAb"),
             mute: document.getElementById("offlinePlayerMute"),
             volume: document.getElementById("offlinePlayerVolume"),
             close: document.getElementById("offlinePlayerClose"),
@@ -567,6 +627,9 @@
             query: "",
             sort: prefs.sort,
             shuffle: false,
+            loopOne: prefs.loop,
+            abStart: null,
+            abEnd: null,
             current: null,
             cards: {},
             activeCard: null,
@@ -1348,6 +1411,7 @@
             }
 
             state.current = item;
+            resetRepeatPoints();
             audio.pause();
             // One media element drives the dock: it is a <video>, so a saved
             // video shows its picture in the dock while a saved audio file
@@ -1522,6 +1586,59 @@
             updateProgressUI();
         }
 
+        function refreshRepeatButtons() {
+            if (refs.loop) {
+                refs.loop.classList.toggle("is-active", state.loopOne);
+                refs.loop.setAttribute(
+                    "aria-pressed",
+                    state.loopOne ? "true" : "false"
+                );
+                refs.loop.title = strings.repeat;
+            }
+            if (refs.ab) {
+                var abOn = state.abStart !== null;
+                refs.ab.classList.toggle("is-active", abOn);
+                refs.ab.setAttribute("aria-pressed", abOn ? "true" : "false");
+                var abLabel =
+                    state.abEnd !== null
+                        ? strings.repeatClear
+                        : abOn
+                          ? strings.repeatEnd
+                          : strings.repeatStart;
+                refs.ab.setAttribute("aria-label", abLabel);
+                refs.ab.title = abLabel;
+            }
+        }
+
+        function toggleRepeatLoopOffline() {
+            state.loopOne = !state.loopOne;
+            prefs.loop = state.loopOne;
+            scheduleSavePrefs();
+            refreshRepeatButtons();
+        }
+
+        // Same three-beat pattern as the site player: set A, set B, clear.
+        function pressRepeatAbOffline() {
+            var now = Number(audio.currentTime) || 0;
+            if (state.abStart === null) {
+                state.abStart = now;
+                state.abEnd = null;
+            } else if (state.abEnd === null) {
+                if (now > state.abStart) state.abEnd = now;
+                else state.abStart = now;
+            } else {
+                state.abStart = null;
+                state.abEnd = null;
+            }
+            refreshRepeatButtons();
+        }
+
+        function resetRepeatPoints() {
+            state.abStart = null;
+            state.abEnd = null;
+            refreshRepeatButtons();
+        }
+
         function toggleMute() {
             audio.muted = !audio.muted;
             updateVolumeUI();
@@ -1544,6 +1661,7 @@
                 prefs.volume = audio.volume;
                 prefs.muted = audio.muted;
                 prefs.sort = state.sort;
+                prefs.loop = state.loopOne;
                 writePrefs(prefs);
             }, 250);
         }
@@ -1558,6 +1676,7 @@
                 /* ignore */
             }
             state.current = null;
+            resetRepeatPoints();
             audio.hidden = true;
             if (page) page.classList.remove("has-video-player");
             hidePlayer();
@@ -1679,6 +1798,7 @@
         if (refs.sort) refs.sort.value = state.sort;
         if (refs.search && refs.search.value) state.query = refs.search.value;
         updateVolumeUI();
+        refreshRepeatButtons();
         updateNetworkStatus();
 
         if (refs.search) {
@@ -1799,6 +1919,14 @@
             });
         }
 
+        if (refs.loop) {
+            refs.loop.addEventListener("click", toggleRepeatLoopOffline);
+        }
+
+        if (refs.ab) {
+            refs.ab.addEventListener("click", pressRepeatAbOffline);
+        }
+
         if (refs.close) {
             refs.close.addEventListener("click", closePlayer);
         }
@@ -1843,6 +1971,17 @@
         });
 
         audio.addEventListener("timeupdate", function () {
+            if (
+                state.abEnd !== null &&
+                !state.seeking &&
+                Number(audio.currentTime) >= state.abEnd
+            ) {
+                try {
+                    audio.currentTime = state.abStart;
+                } catch (e) {
+                    /* ignore */
+                }
+            }
             updateProgressUI();
             syncMediaSessionState();
             if (!audio.paused) {
@@ -1865,6 +2004,15 @@
         });
 
         audio.addEventListener("ended", function () {
+            if (state.loopOne && state.current) {
+                try {
+                    audio.currentTime = 0;
+                } catch (e) {
+                    /* ignore */
+                }
+                beginPlayback();
+                return;
+            }
             if (state.current) removeProgress(state.current.url);
             updatePlayButton();
             playNext(true);
@@ -1916,6 +2064,17 @@
             } else if (event.key === "ArrowLeft") {
                 event.preventDefault();
                 seekBy(-10);
+            } else if (event.key === "l" || event.key === "L") {
+                event.preventDefault();
+                toggleRepeatLoopOffline();
+            } else if (
+                event.key === "a" ||
+                event.key === "A" ||
+                event.key === "b" ||
+                event.key === "B"
+            ) {
+                event.preventDefault();
+                pressRepeatAbOffline();
             } else if (event.key === "m" || event.key === "M") {
                 event.preventDefault();
                 toggleMute();

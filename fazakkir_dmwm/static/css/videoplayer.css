@@ -654,6 +654,12 @@ video::cue {
     color: #111;
 }
 
+/* Toggled-on transport buttons (repeat loop, A–B repeat). */
+.player-btn.active {
+    background: var(--bar-fg, #fff);
+    color: #111;
+}
+
 /* The list opens upward, since the bar sits at the bottom of the picture. */
 .cc-list {
     position: absolute;

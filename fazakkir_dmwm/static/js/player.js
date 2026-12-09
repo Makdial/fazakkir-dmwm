@@ -32,6 +32,8 @@
     const backBtn = document.getElementById("backBtn")
     const fwdBtn = document.getElementById("fwdBtn")
     const nextBtn = document.getElementById("nextBtn")
+    const loopBtn = document.getElementById("loopBtn")
+    const abBtn = document.getElementById("abBtn")
     const currentTimeEl = document.getElementById("currentTime")
     const durationEl = document.getElementById("duration")
     const muteBtn = document.getElementById("muteBtn")
@@ -61,6 +63,7 @@
     const NOW_KEY = "fazakkir-now"
     const SUBTITLE_KEY = "fazakkir-subtitle"
     const RATE_KEY = "fazakkir-rate"
+    const LOOP_KEY = "fazakkir-loop"
     const CONTROLS_IDLE_MS = 3200
     const SAVE_EVERY_MS = 3000
 
@@ -83,10 +86,17 @@
     let sleepTimer = null
     let sleepEndsAt = 0
     let sleepAtEnd = false
+    // Repeat: loop the whole recording, or just the span between the A and B
+    // points — the memorisation (hifz) way to drill a passage until it sticks.
+    let loopOne = false
+    let abStart = null
+    let abEnd = null
+    let wakeLockSentinel = null
     const cueCache = new Map()
 
     try {
         subtitlePref = localStorage.getItem(SUBTITLE_KEY) || ""
+        loopOne = localStorage.getItem(LOOP_KEY) === "1"
     } catch (e) { /* storage unavailable */ }
 
     function savedRate() {
@@ -130,6 +140,85 @@
                 button.classList.toggle("active", button.dataset.sleep === "0")
                 if (button.dataset.sleep === "0") button.dataset.sleepSelected = "1"
             })
+        }
+    }
+
+    function refreshRepeatButtons() {
+        if (loopBtn) {
+            loopBtn.classList.toggle("active", loopOne)
+            loopBtn.setAttribute("aria-pressed", loopOne ? "true" : "false")
+            const loopLabel = labels.repeat || "Repeat"
+            loopBtn.setAttribute("aria-label", loopLabel)
+            loopBtn.title = loopLabel
+        }
+        if (abBtn) {
+            const abOn = abStart !== null
+            abBtn.classList.toggle("active", abOn)
+            abBtn.setAttribute("aria-pressed", abOn ? "true" : "false")
+            const abLabel = abEnd !== null
+                ? (labels.repeatClear || "Clear A-B repeat")
+                : (abStart !== null
+                    ? (labels.repeatEnd || "Set repeat end")
+                    : (labels.repeatStart || "Set repeat start"))
+            abBtn.setAttribute("aria-label", abLabel)
+            abBtn.title = abLabel
+        }
+    }
+
+    function toggleRepeatLoop() {
+        loopOne = !loopOne
+        try { localStorage.setItem(LOOP_KEY, loopOne ? "1" : "0") } catch (e) { /* storage unavailable */ }
+        refreshRepeatButtons()
+    }
+
+    // One button, three beats: set A at the playhead, set B to close the span,
+    // press again to clear both. Playback jumps back to A whenever it passes B.
+    function pressRepeatAb() {
+        if (!activePlayer) return
+        const now = Number(activePlayer.currentTime) || 0
+        if (abStart === null) {
+            abStart = now
+            abEnd = null
+        } else if (abEnd === null) {
+            if (now > abStart) abEnd = now
+            else abStart = now
+        } else {
+            abStart = null
+            abEnd = null
+        }
+        refreshRepeatButtons()
+    }
+
+    function resetRepeatPoints() {
+        abStart = null
+        abEnd = null
+        refreshRepeatButtons()
+    }
+
+    // Keeps the screen awake while a video is actually being watched (the
+    // phone would otherwise dim mid-recitation). Audio listening is exempt:
+    // there the screen is meant to go dark and playback continues through
+    // the lock-screen controls.
+    async function updateWakeLock() {
+        if (!("wakeLock" in navigator)) return
+        const want = Boolean(
+            activePlayer && mode === "video" && !activePlayer.paused && !document.hidden
+        )
+        try {
+            if (want && !wakeLockSentinel) {
+                wakeLockSentinel = await navigator.wakeLock.request("screen")
+                if (wakeLockSentinel && typeof wakeLockSentinel.addEventListener === "function") {
+                    wakeLockSentinel.addEventListener("release", () => {
+                        wakeLockSentinel = null
+                    })
+                }
+            } else if (!want && wakeLockSentinel) {
+                const sentinel = wakeLockSentinel
+                wakeLockSentinel = null
+                await sentinel.release()
+            }
+        } catch (e) {
+            wakeLockSentinel = null
         }
     }
 
@@ -341,6 +430,7 @@
         loadedId = data.id
         resumeAt = 0
         pendingSeek = resume || 0
+        resetRepeatPoints()
 
         videoPlayer.pause()
         audioPlayer.pause()
@@ -528,6 +618,12 @@
             clearSleepTimer()
             return
         }
+        if (loopOne && activePlayer) {
+            try { activePlayer.currentTime = 0 } catch (e) {}
+            const attempt = activePlayer.play()
+            if (attempt && typeof attempt.catch === "function") attempt.catch(() => {})
+            return
+        }
         if (queueCount()) {
             playNextFromQueue()
             return
@@ -554,6 +650,7 @@
         loadedId = null
         resumeAt = 0
         clearSleepTimer()
+        resetRepeatPoints()
         clearNow()
         notifyNow()
         updateHost()
@@ -806,11 +903,14 @@
         if (!playPauseBtn) return
         applySavedRate()
         updateSleepUI()
+        refreshRepeatButtons()
 
         playPauseBtn.addEventListener("click", togglePlayPause)
         backBtn.addEventListener("click", () => seekBy(-10))
         fwdBtn.addEventListener("click", () => seekBy(10))
         if (nextBtn) nextBtn.addEventListener("click", () => playNextFromQueue())
+        if (loopBtn) loopBtn.addEventListener("click", toggleRepeatLoop)
+        if (abBtn) abBtn.addEventListener("click", pressRepeatAb)
 
         // While dragging, the bar follows the pointer rather than the playback.
         seekBar.addEventListener("pointerdown", () => { scrubbing = true })
@@ -963,6 +1063,11 @@
                 seekBy(-10)
             } else if (event.key === "f") {
                 fullscreenBtn.click()
+            } else if (event.key === "l" || event.key === "L") {
+                toggleRepeatLoop()
+            } else if (event.key === "a" || event.key === "A"
+                       || event.key === "b" || event.key === "B") {
+                pressRepeatAb()
             } else if (event.key === "N" && queueCount()) {
                 playNextFromQueue()
             }
@@ -1024,6 +1129,13 @@
                 }
                 if (Date.now() - lastSave > SAVE_EVERY_MS) saveNow()
                 captionTick()
+                if (
+                    abEnd !== null && !scrubbing && activePlayer
+                    && element === activePlayer
+                    && activePlayer.currentTime >= abEnd
+                ) {
+                    try { activePlayer.currentTime = abStart } catch (e) {}
+                }
             })
             ;["seeked", "ratechange", "loadedmetadata", "play"].forEach(name =>
                 element.addEventListener(name, captionTick))
@@ -1042,6 +1154,8 @@
                 }
             })
             element.addEventListener("pause", saveNow)
+            ;["play", "pause", "ended", "emptied"].forEach(name =>
+                element.addEventListener(name, updateWakeLock))
             element.addEventListener("ended", onEnded)
             element.addEventListener("play", () => {
                 refreshBigPlay()
@@ -1060,6 +1174,7 @@
         })
 
         window.addEventListener("pagehide", saveNow)
+        document.addEventListener("visibilitychange", updateWakeLock)
     }
 
     /* --- Auto-hiding controls ------------------------------------------- */

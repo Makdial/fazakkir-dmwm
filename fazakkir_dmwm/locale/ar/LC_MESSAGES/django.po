@@ -2641,3 +2641,31 @@ msgstr "لا يوجد شيء هنا بعد"
 
 msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
 msgstr "جرّب مرشحًا آخر، أو عُد بعد مشاهدة أو إعجاب أو تعليق على تسجيل."
+
+# Repeat controls and install prompt
+msgid "Repeat"
+msgstr "تكرار"
+
+msgid "Set repeat start"
+msgstr "تعيين بداية التكرار"
+
+msgid "Set repeat end"
+msgstr "تعيين نهاية التكرار"
+
+msgid "Clear A-B repeat"
+msgstr "مسح تكرار A-B"
+
+msgid "Install Fazakkir"
+msgstr "تثبيت Fazakkir"
+
+msgid "Add Fazakkir to your home screen for quick access and offline listening."
+msgstr "أضف Fazakkir إلى شاشتك الرئيسية للوصول السريع والاستماع دون اتصال."
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+msgid "On iPhone or iPad, tap Share, then Add to Home Screen."
+msgstr "على iPhone أو iPad، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية."

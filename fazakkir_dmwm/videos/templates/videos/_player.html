@@ -53,6 +53,10 @@
                         aria-label="{% trans 'Back 10 seconds' %}">↺<span>10</span></button>
                 <button type="button" class="player-btn" id="fwdBtn"
                         aria-label="{% trans 'Forward 10 seconds' %}"><span>10</span>↻</button>
+                <button type="button" class="player-btn" id="loopBtn" aria-pressed="false"
+                        aria-label="{% trans 'Repeat' %}" title="{% trans 'Repeat' %}">🔁</button>
+                <button type="button" class="player-btn" id="abBtn" aria-pressed="false"
+                        aria-label="{% trans 'Set repeat start' %}" title="{% trans 'Set repeat start' %}">A–B</button>
                 <span class="player-time"><span id="currentTime">0:00</span> / <span id="duration">0:00</span></span>
                 <button type="button" class="player-btn" id="muteBtn"
                         aria-label="{% trans 'Mute' %}">🔊</button>

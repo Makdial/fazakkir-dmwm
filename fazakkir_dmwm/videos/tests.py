@@ -1792,6 +1792,7 @@ class OfflineSupportTests(TestCase):
         # ...and keeps a copy of each saved recording's thumbnail for the
         # offline cards.
         self.assertIn("serveSavedImage", body)
+        self.assertIn("install-prompt.js", body)
 
     def test_base_page_links_manifest(self):
         content = self.client.get(reverse("videos:list")).content.decode()
@@ -4288,6 +4289,41 @@ class BackgroundPlaybackTests(TestCase):
         self.assertIn("playbackState", offline)
         self.assertIn("setPositionState", offline)
         self.assertIn("artwork", offline)
+
+    def test_repeat_loop_and_ab_points_are_wired(self):
+        # Memorisation drilling: loop the whole recording or just the span
+        # between the A and B points set from the control bar.
+        content = player_script_text()
+        for needle in ("loopBtn", "abBtn", "toggleRepeatLoop", "pressRepeatAb", "abStart"):
+            self.assertIn(needle, content)
+        detail = self._detail()
+        self.assertIn('id="loopBtn"', detail)
+        self.assertIn('id="abBtn"', detail)
+
+    def test_wake_lock_keeps_the_screen_on_while_watching(self):
+        content = player_script_text()
+        self.assertIn("wakeLock", content)
+        self.assertIn("updateWakeLock", content)
+
+    def test_offline_dock_has_repeat_and_save_shows_progress(self):
+        root = Path(__file__).resolve().parent.parent
+        offline = (root / "static" / "js" / "offline.js").read_text(encoding="utf-8")
+        self.assertIn("toggleRepeatLoopOffline", offline)
+        self.assertIn("pressRepeatAbOffline", offline)
+        # A whole-video save streams through a reader so the button can show
+        # how much of the file has arrived.
+        self.assertIn("getReader", offline)
+        self.assertIn("onProgress", offline)
+
+        page = self.client.get(reverse("videos:offline")).content.decode()
+        self.assertIn('id="offlinePlayerLoop"', page)
+        self.assertIn('id="offlinePlayerAb"', page)
+
+    def test_install_banner_is_on_every_page(self):
+        content = self._detail()
+        self.assertIn('id="installBanner"', content)
+        self.assertIn('id="installAccept"', content)
+        self.assertIn("install-prompt.js", content)
 
 
 class AudioSweepTests(TestCase):

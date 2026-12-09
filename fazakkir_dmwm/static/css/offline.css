@@ -1046,6 +1046,16 @@
     color: var(--error-red);
 }
 
+.offline-player-btn.is-active {
+    background: rgba(255, 0, 0, 0.14);
+    color: var(--accent-red-light);
+}
+
+.offline-player-ab {
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
 /* The dock's single media element: shown for saved videos, hidden while a
    saved audio file plays through the same custom controls. */
 .offline-player-video {

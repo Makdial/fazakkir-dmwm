@@ -133,7 +133,11 @@
          data-mute="{% trans 'Mute' %}"
          data-unmute="{% trans 'Unmute' %}"
          data-kind-video="{% trans 'Video' %}"
-         data-kind-audio="{% trans 'Audio' %}"></div>
+         data-kind-audio="{% trans 'Audio' %}"
+         data-repeat="{% trans 'Repeat' %}"
+         data-repeat-start="{% trans 'Set repeat start' %}"
+         data-repeat-end="{% trans 'Set repeat end' %}"
+         data-repeat-clear="{% trans 'Clear A-B repeat' %}"></div>
 
     <p class="offline-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -193,6 +197,10 @@
             </div>
 
             <div class="offline-player-tools">
+                <button type="button" class="offline-player-btn offline-player-loop" id="offlinePlayerLoop"
+                        aria-pressed="false" aria-label="{% trans 'Repeat' %}" title="{% trans 'Repeat' %}">🔁</button>
+                <button type="button" class="offline-player-btn offline-player-ab" id="offlinePlayerAb"
+                        aria-pressed="false" aria-label="{% trans 'Set repeat start' %}" title="{% trans 'Set repeat start' %}">A–B</button>
                 <label class="offline-rate">
                     <span class="offline-sr-only">{% trans "Playback speed" %}</span>
                     <select id="offlinePlayerRate" aria-label="{% trans 'Playback speed' %}">

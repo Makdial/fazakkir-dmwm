@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v10";
+const SHELL_CACHE = "fazakkir-shell-v11";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -24,11 +24,13 @@ const SHELL_ASSETS = [
     "{% static 'css/forms.css' %}",
     "{% static 'css/confirm.css' %}",
     "{% static 'css/videos.css' %}",
+    "{% static 'css/install.css' %}",
     "{% static 'css/offline.css' %}",
     "{% static 'js/theme.js' %}",
     "{% static 'js/navbar.js' %}",
     "{% static 'js/confirm.js' %}",
     "{% static 'js/offline.js' %}",
+    "{% static 'js/install-prompt.js' %}",
     "{% static 'icons/icon.svg' %}",
     "{% static 'img/dmwm-logo-usa.jpg' %}",
     "{% static 'img/al-janna.jpg' %}",
