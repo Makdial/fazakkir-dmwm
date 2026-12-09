@@ -2669,3 +2669,7 @@ msgstr "ليس الآن"
 
 msgid "On iPhone or iPad, tap Share, then Add to Home Screen."
 msgstr "على iPhone أو iPad، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية."
+
+# Up next preview
+msgid "Loop this video"
+msgstr "تكرار هذا الفيديو"

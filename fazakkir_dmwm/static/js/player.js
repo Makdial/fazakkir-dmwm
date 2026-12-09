@@ -59,6 +59,11 @@
     // delegated to it and this player stops touching the shared metadata.
     let externalMediaHandlers = null
     let lastPositionSync = 0
+    // The "Up next" end-of-video preview (see showUpNextPreview).
+    let upNextOverlay = null
+    let upNextTimer = null
+    let upNextOnPlay = null
+    let upNextOnLoop = null
 
     const NOW_KEY = "fazakkir-now"
     const SUBTITLE_KEY = "fazakkir-subtitle"
@@ -389,8 +394,9 @@
                 // mini player from showing a stale video).
                 if (!docked && (!data.video_url || data.is_audio_only) &&
                         (data.thumbnail_url || "").indexOf("img.youtube.com") !== -1) {
-                    if (window.FZ && window.FZ.nav) window.FZ.nav.navigate(entry.url)
-                    else window.location.href = entry.url
+                    var targetUrl = options.autoplay ? withAutoplay(entry.url) : entry.url
+                    if (window.FZ && window.FZ.nav) window.FZ.nav.navigate(targetUrl)
+                    else window.location.href = targetUrl
                     return
                 }
                 setCurrent(data, { autoplay: options.autoplay, resumeAt: options.resumeAt })
@@ -514,6 +520,7 @@
     }
 
     function onPage() {
+        hideUpNextPreview()
         // On the first page load this brings back the last video (paused, at
         // its saved position). Later page changes already have an item.
         restoreNow()
@@ -525,8 +532,11 @@
             const data = parseJson(source.textContent)
             if (data) {
                 // Continue straight into the next video when something was
-                // already playing, or when a queued one asked for it.
+                // already playing, when a queued one asked for it, or when
+                // the address itself asks (the end-of-video hand-off).
                 const autoplay = pendingAutoplay || isPlaying()
+                    || ((typeof location !== "undefined" && location.search) || "")
+                        .indexOf("autoplay=1") !== -1
                 // A saved position only applies to the video it was saved for.
                 const resume = item && item.id === data.id ? resumeAt : 0
                 pendingAutoplay = false
@@ -560,15 +570,25 @@
         return window.FZ && window.FZ.queue ? window.FZ.queue.count() : 0
     }
 
+    // Every "play this next" navigation carries ?autoplay=1 so the next
+    // watch page starts playing however it is arrived at: in-place SPA
+    // navigation (pendingAutoplay), a full reload fallback, the YouTube
+    // player's own ended-handler, or straight from the native player into
+    // a YouTube page (which only ever read the parameter).
+    function withAutoplay(url) {
+        if (!url || url.indexOf("autoplay=") !== -1) return url
+        return url + (url.indexOf("?") === -1 ? "?" : "&") + "autoplay=1"
+    }
+
     function playItem(entry) {
         // On a watch page the next video gets its own page, the way YouTube
         // does it; elsewhere it simply plays in the mini player.
         if (docked && !(item && item.id === entry.id)) {
             pendingAutoplay = true
             if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
-                window.FZ.nav.navigate(entry.url)
+                window.FZ.nav.navigate(withAutoplay(entry.url))
             } else {
-                window.location.href = entry.url
+                window.location.href = withAutoplay(entry.url)
             }
             return
         }
@@ -596,11 +616,11 @@
         if (entry.url) {
             if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
                 pendingAutoplay = true
-                window.FZ.nav.navigate(entry.url)
+                window.FZ.nav.navigate(withAutoplay(entry.url))
                 return
             }
             pendingAutoplay = true
-            window.location.href = entry.url
+            window.location.href = withAutoplay(entry.url)
             return
         }
         playItem(entry)
@@ -609,6 +629,171 @@
     function playNextFromQueue() {
         const entry = window.FZ.queue.take()
         if (entry) playItem(entry)
+    }
+
+    /* --- "Up next" preview: a small card before the following video plays -- */
+
+    function ensureUpNextOverlay() {
+        if (upNextOverlay) return upNextOverlay
+        if (!document.body || typeof document.createElement !== "function") return null
+
+        const root = document.createElement("div")
+        root.className = "upnext-overlay"
+        root.hidden = true
+        root.setAttribute("role", "dialog")
+        root.setAttribute("aria-label", labels.upNext || "Up next")
+
+        const thumbBox = document.createElement("div")
+        thumbBox.className = "upnext-thumb"
+        const img = document.createElement("img")
+        img.className = "upnext-img"
+        img.alt = ""
+        const count = document.createElement("span")
+        count.className = "upnext-count"
+        thumbBox.appendChild(img)
+        thumbBox.appendChild(count)
+
+        const body = document.createElement("div")
+        body.className = "upnext-body"
+        const kicker = document.createElement("span")
+        kicker.className = "upnext-kicker"
+        kicker.textContent = labels.upNext || "Up next"
+        const title = document.createElement("span")
+        title.className = "upnext-title"
+        const actions = document.createElement("div")
+        actions.className = "upnext-actions"
+
+        const playNowBtn = document.createElement("button")
+        playNowBtn.type = "button"
+        playNowBtn.className = "upnext-btn upnext-btn-primary"
+        playNowBtn.textContent = labels.playNow || "Play now"
+        playNowBtn.addEventListener("click", () => {
+            const cb = upNextOnPlay
+            hideUpNextPreview()
+            if (cb) cb()
+        })
+
+        const loopBtnEl = document.createElement("button")
+        loopBtnEl.type = "button"
+        loopBtnEl.className = "upnext-btn"
+        loopBtnEl.textContent = labels.loopVideo || "Loop this video"
+        loopBtnEl.addEventListener("click", () => {
+            const loop = upNextOnLoop
+            hideUpNextPreview()
+            if (loop) loop()
+            else replayCurrentWithLoop()
+        })
+
+        const cancelBtn = document.createElement("button")
+        cancelBtn.type = "button"
+        cancelBtn.className = "upnext-btn upnext-close"
+        cancelBtn.textContent = "×"
+        cancelBtn.setAttribute("aria-label", labels.cancel || "Cancel")
+        cancelBtn.addEventListener("click", hideUpNextPreview)
+
+        actions.appendChild(playNowBtn)
+        actions.appendChild(loopBtnEl)
+        actions.appendChild(cancelBtn)
+        body.appendChild(kicker)
+        body.appendChild(title)
+        body.appendChild(actions)
+        root.appendChild(thumbBox)
+        root.appendChild(body)
+        document.body.appendChild(root)
+
+        upNextOverlay = { root: root, img: img, count: count, title: title }
+        return upNextOverlay
+    }
+
+    function hideUpNextPreview() {
+        if (upNextTimer) {
+            clearInterval(upNextTimer)
+            upNextTimer = null
+        }
+        upNextOnPlay = null
+        upNextOnLoop = null
+        if (upNextOverlay) upNextOverlay.root.hidden = true
+    }
+
+    // Shows the small preview of what plays next and counts down like
+    // YouTube's autoplay dialog: the following video starts when the count
+    // reaches zero, "Play now" starts it at once, "Loop this video" replays
+    // the current one instead, and cancelling simply stays put.
+    function showUpNextPreview(options) {
+        options = options || {}
+        const ui = ensureUpNextOverlay()
+        if (!ui || typeof options.onPlay !== "function") return false
+
+        hideUpNextPreview()
+        upNextOnPlay = options.onPlay
+        upNextOnLoop = typeof options.onLoop === "function" ? options.onLoop : null
+        ui.title.textContent = options.title || ""
+        ui.title.title = options.title || ""
+        if (options.thumb) {
+            ui.img.src = options.thumb
+            ui.img.style.display = ""
+        } else {
+            ui.img.removeAttribute("src")
+            ui.img.style.display = "none"
+        }
+        ui.root.hidden = false
+
+        let remaining = 5
+        ui.count.textContent = String(remaining)
+        upNextTimer = setInterval(() => {
+            remaining -= 1
+            if (remaining <= 0) {
+                const cb = upNextOnPlay
+                hideUpNextPreview()
+                if (cb) cb()
+                return
+            }
+            ui.count.textContent = String(remaining)
+        }, 1000)
+        return true
+    }
+
+    function replayCurrentWithLoop() {
+        if (!loopOne) toggleRepeatLoop()
+        if (!activePlayer) return
+        try { activePlayer.currentTime = 0 } catch (e) {}
+        const attempt = activePlayer.play()
+        if (attempt && typeof attempt.catch === "function") attempt.catch(() => {})
+    }
+
+    function showQueuePreview() {
+        const queue = window.FZ && window.FZ.queue
+        if (!queue || typeof queue.items !== "function") return false
+        const entries = queue.items()
+        if (!entries.length) return false
+        const entry = entries[0]
+        return showUpNextPreview({
+            title: entry.title || "",
+            thumb: entry.thumbnail_url || "",
+            onPlay: () => playNextFromQueue(),
+            onLoop: replayCurrentWithLoop,
+        })
+    }
+
+    function showRelatedPreview(link) {
+        const href = link.getAttribute("href")
+        if (!href) return false
+        const titleEl = link.querySelector(".related-title")
+        const img = link.querySelector("img")
+        return showUpNextPreview({
+            title: titleEl ? titleEl.textContent.trim() : "",
+            thumb: img ? (img.getAttribute("src") || "") : "",
+            onPlay: () => {
+                pendingAutoplay = true
+                const nextUrl = withAutoplay(href)
+                if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
+                    window.FZ.nav.navigate(nextUrl)
+                } else {
+                    window.location.href = nextUrl
+                }
+            },
+            onLoop: replayCurrentWithLoop,
+        })
     }
 
     function onEnded() {
@@ -625,17 +810,24 @@
             return
         }
         if (queueCount()) {
+            // On the watch page, preview what is queued before it plays;
+            // in the mini player carrying on at once is the point.
+            if (docked && showQueuePreview()) return
             playNextFromQueue()
             return
         }
-        // No queue: continue with the first "Up next" video on the watch page.
+        // No queue: continue straight into the first "Up next" video on the
+        // watch page, playing, the way YouTube carries on — previewed in a
+        // small card first when docked there.
         var nextLink = document.querySelector(".related-card")
         if (nextLink && nextLink.getAttribute("href")) {
+            if (docked && showRelatedPreview(nextLink)) return
             pendingAutoplay = true
+            var nextUrl = withAutoplay(nextLink.getAttribute("href"))
             if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
-                window.FZ.nav.navigate(nextLink.getAttribute("href"))
+                window.FZ.nav.navigate(nextUrl)
             } else {
-                window.location.href = nextLink.getAttribute("href")
+                window.location.href = nextUrl
             }
         }
     }
@@ -1158,6 +1350,7 @@
                 element.addEventListener(name, updateWakeLock))
             element.addEventListener("ended", onEnded)
             element.addEventListener("play", () => {
+                hideUpNextPreview()
                 refreshBigPlay()
                 if (shouldAutoHide()) hideControls()
                 refreshPlayPauseIcon()
@@ -1525,6 +1718,8 @@
             toggle: togglePlayPause,
             dock: dock,
             undock: undock,
+            showUpNextPreview: showUpNextPreview,
+            hideUpNextPreview: hideUpNextPreview,
             setExternalMediaHandlers: setExternalMediaHandlers,
             setCurrent: setCurrent,
             seekTo: function (seconds) {

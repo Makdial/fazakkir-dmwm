@@ -4347,3 +4347,7 @@ msgstr "Ahora no"
 
 msgid "On iPhone or iPad, tap Share, then Add to Home Screen."
 msgstr "En iPhone o iPad, toca Compartir y luego Añadir a la pantalla de inicio."
+
+# Up next preview
+msgid "Loop this video"
+msgstr "Repetir este video"

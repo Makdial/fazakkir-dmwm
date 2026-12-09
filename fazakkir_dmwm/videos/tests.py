@@ -4325,6 +4325,42 @@ class BackgroundPlaybackTests(TestCase):
         self.assertIn('id="installAccept"', content)
         self.assertIn("install-prompt.js", content)
 
+    def test_ended_video_continues_straight_into_the_next_up_next(self):
+        # When a recording finishes on the watch page, playback carries on
+        # with the first "Up next" card — and actually starts there, on
+        # every path: SPA navigation, a full reload, and across the
+        # native/YouTube hand-off in both directions.
+        content = player_script_text()
+        self.assertIn('document.querySelector(".related-card")', content)
+        self.assertIn("function withAutoplay", content)
+        self.assertIn("pendingAutoplay = true", content)
+        # Arrival honours the parameter the hand-off appends.
+        self.assertIn('"autoplay=1"', content)
+
+        root = Path(__file__).resolve().parent.parent
+        youtube = (root / "static" / "js" / "youtube-player.js").read_text(encoding="utf-8")
+        self.assertIn("navigateTo(nextEntry.url)", youtube)
+        self.assertIn("navigateTo(next.href)", youtube)
+
+    def test_ended_shows_up_next_preview_with_a_loop_option(self):
+        # Like YouTube: ending on the watch page shows a small preview card
+        # of the following recording with a countdown, a Play now button,
+        # a Loop this video option, and a cancel — for both players.
+        content = player_script_text()
+        for needle in (
+            "showUpNextPreview",
+            "hideUpNextPreview",
+            "showQueuePreview",
+            "showRelatedPreview",
+            "Loop this video",
+            "upnext-overlay",
+        ):
+            self.assertIn(needle, content)
+
+        root = Path(__file__).resolve().parent.parent
+        youtube = (root / "static" / "js" / "youtube-player.js").read_text(encoding="utf-8")
+        self.assertIn("showUpNextPreview", youtube)
+
 
 class AudioSweepTests(TestCase):
     """The bulk "Generate missing MP3s" run behind the dashboard button."""

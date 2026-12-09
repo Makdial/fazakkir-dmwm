@@ -16,6 +16,13 @@
     var currentUrl = null;
     var docked = false;
 
+    // The next watch page must start playing straight away, whichever kind
+    // of recording it is: the native player reads this parameter too.
+    function withAutoplay(u) {
+        if (!u || u.indexOf("autoplay=") !== -1) return u;
+        return u + (u.indexOf("?") === -1 ? "?" : "&") + "autoplay=1";
+    }
+
     function loadApi(cb) {
         if (window.YT && window.YT.Player) { cb(); return; }
         var prev = window.onYouTubeIframeAPIReady;
@@ -121,35 +128,57 @@
                         onStateChange: function (e) {
                             syncState();
                             if (e && e.data === 0) {
-                                // Prefer the queue when something is queued, the
-                                // way the native player does.
+                                // Work out what plays next — the queue first,
+                                // the way the native player does — then either
+                                // preview it in the small "Up next" card (on
+                                // the watch page) or carry straight on.
+                                var playNextNow = null;
+                                var nextTitle = "";
+                                var nextThumb = "";
+                                var navigateTo = function (url) {
+                                    return function () {
+                                        var target = withAutoplay(url);
+                                        if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
+                                            window.FZ.nav.navigate(target);
+                                        } else {
+                                            window.location.href = target;
+                                        }
+                                    };
+                                };
                                 if (window.FZ && window.FZ.queue && typeof window.FZ.queue.count === "function" && window.FZ.queue.count() > 0) {
                                     var nextEntry = window.FZ.queue.take ? window.FZ.queue.take() : null;
                                     // Fall back to playNextFromQueue if take is unavailable.
                                     if (!nextEntry && window.FZ.player && typeof window.FZ.player.playNextFromQueue === "function") {
-                                        window.FZ.player.playNextFromQueue();
-                                        return;
-                                    }
-                                    if (nextEntry && nextEntry.url) {
-                                        if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
-                                            window.FZ.nav.navigate(nextEntry.url);
-                                        } else {
-                                            window.location.href = nextEntry.url;
-                                        }
-                                        return;
+                                        playNextNow = function () { window.FZ.player.playNextFromQueue(); };
+                                    } else if (nextEntry && nextEntry.url) {
+                                        nextTitle = nextEntry.title || "";
+                                        nextThumb = nextEntry.thumbnail_url || "";
+                                        playNextNow = navigateTo(nextEntry.url);
                                     }
                                 }
-                                var next = document.querySelector(".related-card");
-                                if (next && next.href) {
-                                    var u = next.href;
-                                    if (u.indexOf("autoplay=") === -1) {
-                                        u += (u.indexOf("?") === -1 ? "?" : "&") + "autoplay=1";
+                                if (!playNextNow) {
+                                    var next = document.querySelector(".related-card");
+                                    if (next && next.href) {
+                                        var titleEl = next.querySelector(".related-title");
+                                        var imgEl = next.querySelector("img");
+                                        nextTitle = titleEl ? titleEl.textContent.trim() : "";
+                                        nextThumb = imgEl ? (imgEl.getAttribute("src") || "") : "";
+                                        playNextNow = navigateTo(next.href);
                                     }
-                                    if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
-                                        window.FZ.nav.navigate(u);
-                                    } else {
-                                        window.location.href = u;
+                                }
+                                if (playNextNow) {
+                                    var shown = false;
+                                    if (docked && window.FZ && window.FZ.player && typeof window.FZ.player.showUpNextPreview === "function") {
+                                        shown = window.FZ.player.showUpNextPreview({
+                                            title: nextTitle,
+                                            thumb: nextThumb,
+                                            onPlay: playNextNow,
+                                            onLoop: function () {
+                                                try { player.seekTo(0, true); player.playVideo(); } catch (e2) {}
+                                            },
+                                        });
                                     }
+                                    if (!shown) playNextNow();
                                 }
                             }
                         },

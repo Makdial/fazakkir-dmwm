@@ -2644,3 +2644,7 @@ msgstr "Pas maintenant"
 
 msgid "On iPhone or iPad, tap Share, then Add to Home Screen."
 msgstr "Sur iPhone ou iPad, touchez Partager, puis Sur l'écran d'accueil."
+
+# Up next preview
+msgid "Loop this video"
+msgstr "Boucler cette vidéo"
