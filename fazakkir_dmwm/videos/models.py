@@ -255,6 +255,61 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
 
+class Orator(models.Model):
+    """A featured orator profile page (Ask DMWM hero portraits link here).
+
+    The page describes the orator and lists their related recordings. A
+    recording counts as related when it sits in the orator's category (or a
+    sub-category of it) or when its title/description mentions one of the
+    orator's search terms — uploads are not always categorised, and titles
+    almost always name the speaker.
+    """
+
+    name = models.CharField(max_length=160, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+    tagline = models.CharField(max_length=200, blank=True, default="")
+    summary = models.TextField(blank=True, default="")
+    biography = models.TextField(blank=True, default="", help_text="Paragraphs separated by blank lines.")
+    achievements = models.JSONField(default=list, blank=True, help_text="List of short achievement strings.")
+    image_path = models.CharField(max_length=200, blank=True, default="", help_text="Static path, e.g. img/orators/sy-al-maktoum.jpg.")
+    wikipedia_url = models.URLField(max_length=500, blank=True, default="")
+    category = models.ForeignKey(
+        "Category", null=True, blank=True, on_delete=models.SET_NULL, related_name="orators"
+    )
+    search_terms = models.JSONField(default=list, blank=True, help_text="Title/description phrases identifying this orator's recordings.")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def related_videos(self):
+        from django.db.models import Q
+
+        ids = set()
+        if self.category_id:
+            category_ids = {self.category_id}
+            category_ids.update(self.category.children.values_list("id", flat=True))
+            ids.update(
+                Video.objects.filter(categories__id__in=category_ids).values_list("id", flat=True)
+            )
+        query = Q()
+        for term in self.search_terms or []:
+            term = (term or "").strip()
+            if term:
+                query |= Q(title__icontains=term) | Q(description__icontains=term)
+        if query:
+            ids.update(Video.objects.filter(query).values_list("id", flat=True))
+        return (
+            Video.objects.filter(pk__in=ids)
+            .select_related("user")
+            .order_by("-views", "-created_at")
+            .distinct()
+        )
+
+
 class SubtitleTrack(models.Model):
     """A subtitle or lyrics track attached to a video.
 

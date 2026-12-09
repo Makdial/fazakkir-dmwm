@@ -219,14 +219,30 @@ def catalog_context(limit_books: int = 40, limit_videos: int = 30) -> str:
     return "\n".join(lines)
 
 
+# Questions about the orators themselves are exactly where the library's
+# transcripts are thinnest (a name matches everything and nothing), so they
+# always earn web research alongside the internal evidence.
+_ORATOR_TERMS = (
+    "maktoum",
+    "makhtoum",
+    "moustapha sy",
+    "capitaine",
+    "tidiane sy",
+    "ahmad tidiane",
+    "serigne",
+)
+
+
 def _wants_external(question: str, results: list[RetrievedChunk]) -> bool:
     lower = question.lower()
     if any(marker in lower for marker in _TIME_SENSITIVE):
         return True
-    if len(results) < 2:
+    if any(term in lower for term in _ORATOR_TERMS):
+        return True
+    if len(results) < 3:
         return True
     best = max((item.score for item in results), default=0.0)
-    return best < 0.30
+    return best < 0.45
 
 
 def _format_source(item: RetrievedChunk, citation: str) -> tuple[str, dict]:

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from urllib.parse import urlencode
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
@@ -33,7 +33,7 @@ from .audio import (
 from .audio_tasks import clear_stale_jobs, schedule_audio_generation
 from .duration_tasks import schedule_missing_durations
 from .forms import VideoEditForm, VideoUploadForm
-from .models import Activity, Comment, Playlist, PlaylistItem, SubtitleTrack, Video, VideoLike, VideoNote
+from .models import Activity, Comment, Orator, Playlist, PlaylistItem, SubtitleTrack, Video, VideoLike, VideoNote
 from .r2_storage import (
     StorageError,
     delete_file,
@@ -478,6 +478,37 @@ def channel_videos(request, username):
     videos = Video.objects.filter(user__username=username)
     schedule_missing_durations(videos)
     return render(request, "videos/channel.html", {"videos": videos, "channel_name": username})
+
+
+def orator_list(request):
+    """The three featured orators, for visitors arriving from their portraits."""
+    orators = list(Orator.objects.select_related("category").order_by("order", "name"))
+    for orator in orators:
+        videos = orator.related_videos()
+        orator.video_count = videos.count()
+        orator.total_views = videos.aggregate(total=Sum("views"))["total"] or 0
+    return render(request, "videos/orators.html", {"orators": orators})
+
+
+def orator_detail(request, slug):
+    """One orator's page: portrait, biography, achievements and recordings."""
+    orator = get_object_or_404(
+        Orator.objects.select_related("category"), slug=slug
+    )
+    videos_qs = orator.related_videos()
+    schedule_missing_durations(videos_qs)
+    videos = list(videos_qs)
+    return render(
+        request,
+        "videos/orator_detail.html",
+        {
+            "orator": orator,
+            "videos": videos,
+            "video_count": len(videos),
+            "total_views": sum(v.views for v in videos),
+            "ask_question": f"Who is {orator.name}? Tell me about his life, his teachings and his main achievements.",
+        },
+    )
 
 
 def offline_library(request):
@@ -1965,14 +1996,13 @@ def my_notes(request):
 
 
 def ask(request):
-    """Page where visitors can ask questions about the orators' teachings.
+    """Page where visitors can ask questions about Islam and the orators.
 
-    Ask DMWM is temporarily restricted to administrators while the assistant
-    is being refined.
+    Open to every visitor (guest accounts included): administrators control
+    it through the AskSettings switch and the hourly limit in the answer
+    service, not by gating the page itself. A ``?q=`` parameter pre-fills
+    the question box (used by the orator pages' "Ask DMWM" call to action).
     """
-    if not getattr(request.user, "is_staff", False):
-        messages.info(request, _("Ask DMWM is currently available to administrators only."))
-        return redirect("videos:list")
     from knowledge.answer import chat_provider
     from knowledge.models import AskSettings
 
@@ -1984,6 +2014,7 @@ def ask(request):
             "ask_configured": chat_provider() is not None,
             "ask_enabled": ask_settings.is_enabled,
             "external_search_enabled": ask_settings.external_search_enabled,
+            "initial_question": (request.GET.get("q") or "")[:500],
         },
     )
 
@@ -1991,8 +2022,6 @@ def ask(request):
 @require_POST
 def ask_send(request):
     """Answer a question with the hybrid RAG service and log the interaction."""
-    if not getattr(request.user, "is_staff", False):
-        return JsonResponse({"success": False, "error": _("Not available.")}, status=403)
     from knowledge.answer import answer_question, clean_history
 
     question = (request.POST.get("question") or "").strip()

@@ -4351,3 +4351,32 @@ msgstr "En iPhone o iPad, toca Compartir y luego Añadir a la pantalla de inicio
 # Up next preview
 msgid "Loop this video"
 msgstr "Repetir este video"
+
+# Orator pages
+msgid "Orators"
+msgstr "Oradores"
+
+msgid "Achievements"
+msgstr "Logros"
+
+msgid "Ask DMWM about this orator"
+msgstr "Preguntar a DMWM sobre este orador"
+
+msgid "Read on Wikipedia"
+msgstr "Leer en Wikipedia"
+
+msgid "View profile"
+msgstr "Ver perfil"
+
+msgid "The voices behind the teachings and speeches preserved on Fazakkir."
+msgstr "Las voces detrás de las enseñanzas y discursos conservados en Fazakkir."
+
+msgid "No recordings by this orator are on the site yet."
+msgstr "Aún no hay grabaciones de este orador en el sitio."
+
+msgid "Ask about Islam and the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site, and from verified external sources such as Wikipedia."
+msgstr "Pregunta sobre el islam y las enseñanzas de Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy y Serigne Cheikh Ahmad Tidiane Sy Capitaine. Las respuestas se extraen de los videos, discursos y libros publicados en este sitio, y de fuentes externas verificadas como Wikipedia."
+
+# Orator pages (about)
+msgid "About"
+msgstr "Acerca de"

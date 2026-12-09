@@ -408,6 +408,7 @@ AI_ASK_HOURLY_LIMIT = int(os.environ.get("AI_ASK_HOURLY_LIMIT", "40"))
 _default_web_domains = (
     "wikipedia.org,britannica.com,reecoutes.com,quran.com,sunnah.com,"
     "al-islam.org,seekersguidance.org,yaqeeninstitute.org,dar-alifta.org,"
+    "islamqa.info,islamweb.net,islamreligion.com,archive.org,"
     "unesco.org,un.org"
 )
 AI_WEB_ALLOWED_DOMAINS = [

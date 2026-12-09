@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% trans "Orators" %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orator-page">
+    <div class="orators-intro">
+        <p class="orator-eyebrow">Tijaniyya · Senegal</p>
+        <h1>{% trans "Orators" %}</h1>
+        <p>{% trans "The voices behind the teachings and speeches preserved on Fazakkir." %}</p>
+    </div>
+
+    <div class="orators-grid">
+        {% for orator in orators %}
+        <a class="orator-card" href="{% url 'videos:orator_detail' orator.slug %}">
+            <span class="orator-card-portrait">
+                <span class="orator-portrait-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
+                {% if orator.image_path %}
+                <img src="{% static orator.image_path %}" alt="{{ orator.name }}" loading="lazy" onerror="this.remove()">
+                {% endif %}
+            </span>
+            <span class="orator-card-body">
+                <span class="orator-card-name">{{ orator.name }}</span>
+                {% if orator.tagline %}<span class="orator-card-tagline">{{ orator.tagline }}</span>{% endif %}
+                <span class="orator-card-stats">
+                    <strong>{{ orator.video_count }}</strong> {% trans "Videos" %}
+                </span>
+                <span class="orator-card-link">{% trans "View profile" %} →</span>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

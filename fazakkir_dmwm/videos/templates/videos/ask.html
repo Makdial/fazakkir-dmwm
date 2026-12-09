@@ -16,24 +16,24 @@
         <div class="ask-hero-copy">
             <h1>{% trans "Ask DMWM" %}</h1>
             <p class="ask-hero-sub">
-                {% trans "Ask about the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site." %}
+                {% trans "Ask about Islam and the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site, and from verified external sources such as Wikipedia." %}
             </p>
             <div class="ask-hero-orators">
-                <div class="ask-orator">
+                <a class="ask-orator" href="{% url 'videos:orator_detail' 'sy-al-maktoum' %}" title="{% trans 'View profile' %}">
                     <img src="/static/img/orators/sy-al-maktoum.jpg" alt="Serigne Cheikh Ahmad Tidiane Sy Al Maktoum" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                     <span class="ask-orator-fallback" aria-hidden="true">SC</span>
                     <span class="ask-orator-name">Serigne Cheikh Ahmad Tidiane Sy Al Maktoum</span>
-                </div>
-                <div class="ask-orator">
+                </a>
+                <a class="ask-orator" href="{% url 'videos:orator_detail' 'moustapha-sy' %}" title="{% trans 'View profile' %}">
                     <img src="/static/img/orators/moustapha-sy.jpg" alt="Serigne Moustapha Sy" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                     <span class="ask-orator-fallback" aria-hidden="true">SM</span>
                     <span class="ask-orator-name">Serigne Moustapha Sy</span>
-                </div>
-                <div class="ask-orator">
+                </a>
+                <a class="ask-orator" href="{% url 'videos:orator_detail' 'sy-capitaine' %}" title="{% trans 'View profile' %}">
                     <img src="/static/img/orators/sy-capitaine.jpg" alt="Serigne Cheikh Ahmad Tidiane Sy Capitaine" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                     <span class="ask-orator-fallback" aria-hidden="true">CC</span>
                     <span class="ask-orator-name">Serigne Cheikh Ahmad Tidiane Sy Capitaine</span>
-                </div>
+                </a>
             </div>
         </div>
     </header>
@@ -53,11 +53,11 @@
         </button>
     </div>
 
-    {% if not ask_configured and user.is_staff %}
+    {% if not ask_configured %}
     <div class="ask-notice">
         {% trans "Ask DMWM has no chat provider yet. Add GROQ_API_KEY (free tier) or OPENAI_API_KEY and restart the app." %}
     </div>
-    {% elif not ask_enabled and user.is_staff %}
+    {% elif not ask_enabled %}
     <div class="ask-notice">
         {% trans "Ask DMWM is disabled in the AI knowledge dashboard." %}
     </div>
@@ -83,7 +83,7 @@
         <form class="ask-form" id="askForm">
             {% csrf_token %}
             <textarea id="askInput" class="ask-input" rows="1" dir="auto"
-                      placeholder="{% trans 'Ask a question…' %}" required></textarea>
+                      placeholder="{% trans 'Ask a question…' %}" required>{{ initial_question }}</textarea>
             <button type="submit" class="ask-send-btn" id="askBtn" aria-label="{% trans 'Send' %}">
                 <span class="ask-send-icon" aria-hidden="true">➤</span>
             </button>
@@ -119,7 +119,9 @@
 .ask-hero h1 { margin: 0 0 4px; font-size: 1.7rem; }
 .ask-hero-sub { max-width: none; margin: 0; opacity: 0.78; line-height: 1.45; font-size: 0.92rem; }
 .ask-hero-orators { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: flex-start; margin-top: 12px; }
-.ask-orator { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; }
+.ask-orator { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; text-decoration: none; color: inherit; border-radius: 12px; }
+.ask-orator:hover .ask-orator-name, .ask-orator:focus-visible .ask-orator-name { color: var(--accent-red); text-decoration: underline; }
+.ask-orator:focus-visible { outline: 2px solid var(--accent-red); outline-offset: 3px; }
 .ask-orator-img {
     width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
     border: 3px solid var(--border-color, #ddd);
@@ -930,6 +932,12 @@
             form.requestSubmit();
         }
     });
+
+    // Arriving from an orator's page (…/ask/?q=…) carries the question in
+    // the box: ask it straight away, unless a conversation was restored.
+    if (input.value.trim() && conversation.length === 0 && typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+    }
 })();
 </script>
 {% endblock %}

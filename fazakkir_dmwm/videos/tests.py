@@ -26,7 +26,7 @@ from . import transcription
 from . import audio
 from .audio import AudioExtractionError
 from .audio_tasks import generate_audio, schedule_audio_generation
-from .models import Activity, Comment, Playlist, PlaylistItem, SubtitleTrack, Video
+from .models import Activity, Comment, Orator, Playlist, PlaylistItem, SubtitleTrack, Video
 from .subtitles import label_for, parse_vtt
 from . import r2_storage
 from .r2_storage import StorageError
@@ -1491,6 +1491,67 @@ class VideoThumbnailTests(TestCase):
         response = self.client.get(reverse("videos:video_thumbnail", args=[video.id]))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "https://r2.example.com/signed-thumb.jpg")
+
+
+class OratorTests(TestCase):
+    """Orator profile pages, seeded by migration and linked from Ask DMWM."""
+
+    def setUp(self):
+        self.user = make_user("owner")
+        self.maktoum_talk = make_video(
+            self.user, title="Conférence de Serigne Cheikh Ahmad Tidiane Sy Al Maktoum"
+        )
+        self.moustapha_talk = make_video(
+            self.user, title="Discours de Serigne Moustapha Sy au Gamou"
+        )
+        self.unrelated = make_video(self.user, title="Unrelated lesson")
+
+    def test_orators_are_seeded(self):
+        slugs = set(Orator.objects.values_list("slug", flat=True))
+        self.assertTrue(
+            {"sy-al-maktoum", "moustapha-sy", "sy-capitaine"}.issubset(slugs)
+        )
+
+    def test_orator_list_page_links_each_profile(self):
+        response = self.client.get(reverse("videos:orator_list"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("Serigne Cheikh Ahmad Tidiane Sy Al Maktoum", content)
+        self.assertIn("/orators/sy-al-maktoum/", content)
+        self.assertIn("/orators/moustapha-sy/", content)
+        self.assertIn("/orators/sy-capitaine/", content)
+
+    def test_detail_page_describes_the_orator_and_lists_their_videos(self):
+        response = self.client.get(
+            reverse("videos:orator_detail", args=["sy-al-maktoum"])
+        )
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        # Description and achievements from the profile.
+        self.assertIn("Khalife général", content)
+        self.assertIn("Ambassadeur du Sénégal en Égypte", content)
+        # Their recording is listed; other orators' and unrelated ones are not.
+        self.assertIn("Conférence de Serigne Cheikh Ahmad Tidiane Sy Al Maktoum", content)
+        self.assertNotIn("Discours de Serigne Moustapha Sy au Gamou", content)
+        self.assertNotIn("Unrelated lesson", content)
+        # The Ask call to action carries a prepared question.
+        self.assertIn("/ask/?q=", content)
+
+    def test_ask_hero_portraits_link_to_the_profiles(self):
+        content = self.client.get(reverse("videos:ask")).content.decode()
+        self.assertIn('href="/orators/sy-al-maktoum/"', content)
+        self.assertIn('href="/orators/moustapha-sy/"', content)
+        self.assertIn('href="/orators/sy-capitaine/"', content)
+
+    def test_ask_prefills_the_question_from_the_query_string(self):
+        response = self.client.get(
+            reverse("videos:ask"),
+            {"q": "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
+        )
 
 
 class VideoCardDownloadTests(TestCase):

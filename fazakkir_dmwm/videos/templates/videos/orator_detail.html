@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{{ orator.name }} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+<link rel="stylesheet" href="{% static 'css/orators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orator-page">
+    <section class="orator-hero">
+        <div class="orator-portrait">
+            <span class="orator-portrait-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
+            {% if orator.image_path %}
+            <img src="{% static orator.image_path %}" alt="{{ orator.name }}" onerror="this.remove()">
+            {% endif %}
+        </div>
+        <div class="orator-hero-copy">
+            <p class="orator-eyebrow">Tijaniyya · Senegal</p>
+            <h1>{{ orator.name }}</h1>
+            {% if orator.tagline %}<p class="orator-tagline">{{ orator.tagline }}</p>{% endif %}
+            {% if orator.summary %}<p class="orator-summary">{{ orator.summary }}</p>{% endif %}
+            <div class="orator-stats">
+                <span class="orator-stat">
+                    <strong>{{ video_count }}</strong>
+                    <span>{% trans "Videos" %}</span>
+                </span>
+                <span class="orator-stat">
+                    <strong>{{ total_views }}</strong>
+                    <span>{% blocktrans count counter=total_views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}</span>
+                </span>
+            </div>
+            <div class="orator-ctas">
+                <a class="orator-btn orator-btn-primary" href="{% url 'videos:ask' %}?q={{ ask_question|urlencode }}">{% trans "Ask DMWM about this orator" %}</a>
+                {% if orator.wikipedia_url %}
+                <a class="orator-btn" href="{{ orator.wikipedia_url }}" target="_blank" rel="noopener">{% trans "Read on Wikipedia" %} ↗</a>
+                {% endif %}
+                <a class="orator-btn" href="{% url 'videos:orator_list' %}">{% trans "Orators" %}</a>
+            </div>
+        </div>
+    </section>
+
+    {% if orator.biography %}
+    <section class="orator-section" aria-labelledby="oratorAboutTitle">
+        <h2 id="oratorAboutTitle">{% trans "About" %}</h2>
+        <div class="orator-biography">{{ orator.biography|linebreaks }}</div>
+    </section>
+    {% endif %}
+
+    {% if orator.achievements %}
+    <section class="orator-section" aria-labelledby="oratorAchievementsTitle">
+        <h2 id="oratorAchievementsTitle">{% trans "Achievements" %}</h2>
+        <div class="orator-achievements">
+            {% for achievement in orator.achievements %}
+            <div class="orator-achievement">
+                <span class="orator-achievement-icon" aria-hidden="true">✦</span>
+                <span>{{ achievement }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="orator-section" aria-labelledby="oratorVideosTitle">
+        <h2 id="oratorVideosTitle">{% trans "Videos" %}</h2>
+        {% if videos %}
+        <div class="video-grid">
+            {% for video in videos %}
+                <div class="video-card-wrap">
+                    <a href="{% url 'videos:detail' video.id %}" class="video-card">
+                        <div class="video-thumbnail"{% if video.is_youtube %} data-youtube-id="{{ video.youtube_video_id }}"{% endif %}>
+                            {% if video.display_thumbnail_url %}
+                                <img src="{{ video.display_thumbnail_url }}" alt="{{ video.title }}" loading="lazy">
+                            {% else %}
+                                <span class="thumbnail-placeholder">▶</span>
+                            {% endif %}
+                            {% if video.has_video %}
+                            <video class="card-preview" muted loop playsinline preload="none"
+                                   data-src="{{ video.playback_url }}" aria-hidden="true"></video>
+                            {% endif %}
+                            {% if video.duration_seconds %}
+                            <span class="video-duration">{{ video.duration_formatted }}</span>
+                            {% endif %}
+                            {% if video.has_audio %}
+                            <span class="audio-badge" title="{% trans 'Audio available' %}">🎵</span>
+                            {% endif %}
+                            <span class="play-icon">▶</span>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-card-avatar" aria-hidden="true">{{ video.user.username|slice:":1" }}</span>
+                            <div>
+                                <h3 class="video-title" title="{{ video.title }}">{{ video.title }}</h3>
+                                <p class="video-meta">
+                                    <span class="video-meta-uploader">{{ video.user.username }}</span>
+                                    {% blocktrans count counter=video.views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}
+                                    · {{ video.created_at|date:"Y" }}
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                    {% include "videos/_queue_menu.html" with video=video variant="card" %}
+                    {% if video.has_audio %}
+                    <a class="card-download" href="{{ video.audio_download_url }}" download
+                       title="{% trans 'Download MP3' %}" aria-label="{% trans 'Download MP3' %}">⬇ MP3</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">🎬</span>
+            <h2>{% trans "No Videos Yet" %}</h2>
+            <p>{% trans "No recordings by this orator are on the site yet." %}</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

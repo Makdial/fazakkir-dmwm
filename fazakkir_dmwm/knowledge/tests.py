@@ -329,6 +329,19 @@ class AnswerServiceTests(TestCase):
         self.assertEqual(interaction.references[0]["citation"], "S1")
 
 
+class ExternalTriggerTests(TestCase):
+    def test_orator_questions_always_research_externally(self):
+        # Even with strong internal hits, questions about the orators earn
+        # web research (Wikipedia included) alongside the library evidence.
+        from types import SimpleNamespace
+
+        from knowledge.retrieval import _wants_external
+
+        strong = [SimpleNamespace(score=0.95) for _ in range(3)]
+        self.assertTrue(_wants_external("Who is Serigne Moustapha Sy?", strong))
+        self.assertFalse(_wants_external("What is patience in Islam?", strong))
+
+
 class AskViewTests(TestCase):
     def setUp(self):
         User = get_user_model()
@@ -379,15 +392,45 @@ class AskViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
-    def test_guests_are_blocked(self):
+    def test_ask_is_open_to_visitors(self):
+        # Ask DMWM answers every visitor now; administrators gate it with
+        # the settings switch and the hourly limit, not the page itself.
         self.client.logout()
         response = self.client.get(reverse("videos:ask"))
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ask-shell")
+
+    @patch("knowledge.answer.answer_question")
+    def test_ask_send_works_for_regular_visitors(self, answer_question_mock):
+        answer_question_mock.return_value = {
+            "success": True,
+            "answer": "Answer [S1].",
+            "references": [],
+            "interaction_id": 11,
+            "used_internal": True,
+            "used_external": False,
+        }
+        User = get_user_model()
+        visitor = User.objects.create_user(username="visitor", password="x")
+        self.client.force_login(visitor)
+        response = self.client.post(
+            reverse("videos:ask_send"),
+            {"question": "Who is Serigne Moustapha Sy?", "language": "en"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+
+    def test_feedback_works_for_regular_visitors(self):
+        User = get_user_model()
+        visitor = User.objects.create_user(username="visitor2", password="x")
+        self.client.force_login(visitor)
+        interaction = AskInteraction.objects.create(question="Q", answer="A")
         response = self.client.post(
             reverse("videos:ask_feedback"),
-            {"interaction_id": 1, "helpful": "1"},
+            {"interaction_id": interaction.pk, "helpful": "1"},
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(AnswerFeedback.objects.filter(interaction=interaction, user=visitor).exists())
 
     def test_feedback_is_saved(self):
         interaction = AskInteraction.objects.create(question="Q", answer="A")
