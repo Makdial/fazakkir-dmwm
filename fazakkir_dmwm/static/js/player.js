@@ -52,6 +52,11 @@
     const miniClose = document.getElementById("miniClose")
     const labels = (document.getElementById("fzLabels") || { dataset: {} }).dataset
     const mediaSession = navigator.mediaSession || null
+    // Another player on the page (the offline library's dock) can temporarily
+    // own the OS media controls; while it does, lock-screen actions are
+    // delegated to it and this player stops touching the shared metadata.
+    let externalMediaHandlers = null
+    let lastPositionSync = 0
 
     const NOW_KEY = "fazakkir-now"
     const SUBTITLE_KEY = "fazakkir-subtitle"
@@ -552,6 +557,7 @@
         clearNow()
         notifyNow()
         updateHost()
+        refreshMeta()
         refreshAll()
     }
 
@@ -609,16 +615,48 @@
     }
 
     function refreshMeta() {
-        if (!mediaSession) return
-        try { mediaSession.metadata = mediaMetadata() } catch (e) {}
+        if (!mediaSession || externalMediaHandlers) return
+        try { mediaSession.metadata = item ? mediaMetadata() : null } catch (e) {}
         syncPlaybackState()
+        syncPositionState()
     }
 
     function syncPlaybackState() {
-        if (!mediaSession) return
+        if (!mediaSession || externalMediaHandlers) return
         try {
             mediaSession.playbackState = isPlaying() ? "playing" : "paused"
         } catch (e) {}
+    }
+
+    // Mirrors the seek bar on the lock screen / media notification so the
+    // phone's own scrubber always shows the real position.
+    function syncPositionState(force) {
+        if (!mediaSession || externalMediaHandlers || !activePlayer) return
+        const now = Date.now()
+        if (!force && now - lastPositionSync < 1000) return
+        lastPositionSync = now
+        const duration = Number(activePlayer.duration)
+        if (!isFinite(duration) || duration <= 0) return
+        try {
+            mediaSession.setPositionState({
+                duration: duration,
+                playbackRate: Number(activePlayer.playbackRate) || 1,
+                position: Math.min(Number(activePlayer.currentTime) || 0, duration),
+            })
+        } catch (e) {}
+    }
+
+    function setExternalMediaHandlers(handlers) {
+        externalMediaHandlers = handlers || null
+        if (!externalMediaHandlers) refreshMeta()
+    }
+
+    function delegateMediaAction(action, details) {
+        if (externalMediaHandlers && typeof externalMediaHandlers[action] === "function") {
+            externalMediaHandlers[action](details)
+            return true
+        }
+        return false
     }
 
     function bindMediaSession() {
@@ -632,12 +670,42 @@
         }
 
         const handlers = {
-            play: () => activePlayer && activePlayer.play().catch(() => {}),
-            pause: () => activePlayer && activePlayer.pause(),
-            seekbackward: () => seekBy(-10),
-            seekforward: () => seekBy(10),
-            nexttrack: () => playNextFromQueue(),
-            stop: () => {
+            play: (details) => {
+                if (delegateMediaAction("play", details)) return
+                if (activePlayer) activePlayer.play().catch(() => {})
+            },
+            pause: (details) => {
+                if (delegateMediaAction("pause", details)) return
+                if (activePlayer) activePlayer.pause()
+            },
+            seekbackward: (details) => {
+                if (delegateMediaAction("seekbackward", details)) return
+                seekBy(-10)
+            },
+            seekforward: (details) => {
+                if (delegateMediaAction("seekforward", details)) return
+                seekBy(10)
+            },
+            seekto: (details) => {
+                if (delegateMediaAction("seekto", details)) return
+                if (!activePlayer || !details || !isFinite(details.seekTime)) return
+                const length = activePlayer.duration
+                if (!isFinite(length)) return
+                activePlayer.currentTime = Math.max(0, Math.min(length, details.seekTime))
+            },
+            previoustrack: (details) => {
+                if (delegateMediaAction("previoustrack", details)) return
+                // The queue keeps no history to go back to, so "previous" on
+                // the lock screen restarts the current recording.
+                if (!activePlayer) return
+                try { activePlayer.currentTime = 0 } catch (e) {}
+            },
+            nexttrack: (details) => {
+                if (delegateMediaAction("nexttrack", details)) return
+                playNextFromQueue()
+            },
+            stop: (details) => {
+                if (delegateMediaAction("stop", details)) return
                 if (!activePlayer) return
                 activePlayer.pause()
                 try { activePlayer.currentTime = 0 } catch (e) {}
@@ -945,6 +1013,7 @@
               "volumechange", "ratechange"].forEach(name =>
                 element.addEventListener(name, refreshAll))
             element.addEventListener("timeupdate", () => {
+                syncPositionState()
                 refreshSeekBar()
                 if (activePlayer && currentTimeEl) {
                     currentTimeEl.textContent = formatTime(activePlayer.currentTime)
@@ -958,6 +1027,8 @@
             })
             ;["seeked", "ratechange", "loadedmetadata", "play"].forEach(name =>
                 element.addEventListener(name, captionTick))
+            ;["seeked", "loadedmetadata", "durationchange", "ratechange"].forEach(name =>
+                element.addEventListener(name, () => syncPositionState(true)))
             element.addEventListener("loadedmetadata", () => {
                 if (pendingSeek > 0 && element === activePlayer) {
                     const length = element.duration
@@ -1339,6 +1410,7 @@
             toggle: togglePlayPause,
             dock: dock,
             undock: undock,
+            setExternalMediaHandlers: setExternalMediaHandlers,
             setCurrent: setCurrent,
             seekTo: function (seconds) {
                 if (activePlayer) {

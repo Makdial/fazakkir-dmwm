@@ -4190,6 +4190,53 @@ class BackgroundPlaybackTests(TestCase):
         self.assertIn('"title": "Listen"', self._detail())
         self.assertIn('album: "Fazakkir"', player_script_text())
 
+    def test_lock_screen_offers_previous_track_and_scrubbing(self):
+        # Headphone/lock-screen controls need the previous-track action and
+        # seekto (dragging the phone's own scrubber) next to the play/pause
+        # and +/-10s actions.
+        content = player_script_text()
+        for action in ("previoustrack", "seekto"):
+            self.assertRegex(content, rf"\n\s+{action}:")
+
+    def test_lock_screen_position_state_is_synced(self):
+        # Without setPositionState the notification scrubber cannot show
+        # where playback actually is.
+        content = player_script_text()
+        self.assertIn("setPositionState", content)
+        self.assertIn("syncPositionState", content)
+
+    def test_offline_player_can_temporarily_own_the_os_controls(self):
+        # The offline dock registers its handlers with the site player, which
+        # delegates lock-screen actions to it and takes its own back when the
+        # dock releases them (null), so neither player loses OS control.
+        player = player_script_text()
+        self.assertIn("setExternalMediaHandlers", player)
+        self.assertIn("delegateMediaAction", player)
+
+        root = Path(__file__).resolve().parent.parent
+        offline = (root / "static" / "js" / "offline.js").read_text(encoding="utf-8")
+        self.assertIn("setExternalMediaHandlers(handlers)", offline)
+        self.assertIn("setExternalMediaHandlers(null)", offline)
+        self.assertIn("registerMediaSession", offline)
+
+    def test_offline_player_registers_full_background_handlers(self):
+        root = Path(__file__).resolve().parent.parent
+        offline = (root / "static" / "js" / "offline.js").read_text(encoding="utf-8")
+        for action in (
+            "play",
+            "pause",
+            "seekbackward",
+            "seekforward",
+            "seekto",
+            "previoustrack",
+            "nexttrack",
+            "stop",
+        ):
+            self.assertRegex(offline, rf"{action}: function")
+        self.assertIn("playbackState", offline)
+        self.assertIn("setPositionState", offline)
+        self.assertIn("artwork", offline)
+
 
 class AudioSweepTests(TestCase):
     """The bulk "Generate missing MP3s" run behind the dashboard button."""

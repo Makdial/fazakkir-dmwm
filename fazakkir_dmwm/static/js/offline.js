@@ -1130,26 +1130,154 @@
             updateCardProgress();
         }
 
+        /* --- Lock screen / notification media controls ------------------- */
+
+        var mediaSessionDirect = false;
+        var mediaSessionPositionAt = 0;
+
+        function mediaSessionSupported() {
+            return "mediaSession" in navigator;
+        }
+
         function setMediaMetadata(item) {
-            if (!("mediaSession" in navigator) || typeof window.MediaMetadata !== "function") {
+            if (!mediaSessionSupported() || typeof window.MediaMetadata !== "function") {
                 return;
             }
             try {
-                navigator.mediaSession.metadata = new window.MediaMetadata({
+                var metadata = {
                     title: safeTitle(item, strings.titleFallback),
                     artist: "Fazakkir",
-                });
+                    album: "Fazakkir",
+                };
+                if (item && item.thumb) {
+                    metadata.artwork = [
+                        { src: item.thumb, sizes: "512x512", type: "image/jpeg" },
+                    ];
+                }
+                navigator.mediaSession.metadata = new window.MediaMetadata(metadata);
             } catch (e) {
                 /* the metadata API is optional */
             }
         }
 
-        function clearMediaMetadata() {
-            if (!("mediaSession" in navigator)) return;
+        // Keeps the phone's media notification truthful: play/pause state and
+        // the scrub position always follow the dock.
+        function syncMediaSessionState(force) {
+            if (!mediaSessionSupported() || !state.current) return;
             try {
-                navigator.mediaSession.metadata = null;
+                navigator.mediaSession.playbackState =
+                    !audio.paused && !audio.ended ? "playing" : "paused";
             } catch (e) {
                 /* ignore */
+            }
+            var now = Date.now();
+            if (!force && now - mediaSessionPositionAt < 1000) return;
+            mediaSessionPositionAt = now;
+            var duration = Number(audio.duration);
+            if (!isFinite(duration) || duration <= 0) return;
+            try {
+                navigator.mediaSession.setPositionState({
+                    duration: duration,
+                    playbackRate: Number(audio.playbackRate) || 1,
+                    position: Math.min(Number(audio.currentTime) || 0, duration),
+                });
+            } catch (e) {
+                /* setPositionState is not implemented everywhere */
+            }
+        }
+
+        function seekToPosition(seconds) {
+            var duration = Number(audio.duration);
+            if (!isFinite(duration) || duration <= 0 || !isFinite(seconds)) return;
+            try {
+                audio.currentTime = Math.max(0, Math.min(duration, seconds));
+            } catch (e) {
+                /* ignore */
+            }
+            updateProgressUI();
+            syncMediaSessionState(true);
+        }
+
+        function offlineMediaHandlers() {
+            return {
+                play: function () {
+                    togglePlayback();
+                },
+                pause: function () {
+                    if (!audio.paused) audio.pause();
+                },
+                seekbackward: function () {
+                    seekBy(-10);
+                },
+                seekforward: function () {
+                    seekBy(10);
+                },
+                seekto: function (details) {
+                    if (details) seekToPosition(Number(details.seekTime));
+                },
+                previoustrack: function () {
+                    playPrevious();
+                },
+                nexttrack: function () {
+                    playNext(false);
+                },
+                stop: function () {
+                    closePlayer();
+                },
+            };
+        }
+
+        // While the offline dock is the active player, the phone's media
+        // controls drive it. The site player owns the OS handler registration
+        // and delegates to us, so handing control back (null) restores its
+        // own behaviour untouched; the direct path is only a fallback for a
+        // page where the site player never loaded.
+        function registerMediaSession() {
+            if (!mediaSessionSupported()) return;
+            var handlers = offlineMediaHandlers();
+            if (
+                window.FZ &&
+                window.FZ.player &&
+                typeof window.FZ.player.setExternalMediaHandlers === "function"
+            ) {
+                window.FZ.player.setExternalMediaHandlers(handlers);
+                mediaSessionDirect = false;
+                return;
+            }
+            mediaSessionDirect = true;
+            Object.keys(handlers).forEach(function (action) {
+                try {
+                    navigator.mediaSession.setActionHandler(action, handlers[action]);
+                } catch (e) {
+                    /* unsupported actions throw */
+                }
+            });
+        }
+
+        function releaseMediaSession() {
+            if (!mediaSessionSupported()) return;
+            if (mediaSessionDirect) {
+                mediaSessionDirect = false;
+                Object.keys(offlineMediaHandlers()).forEach(function (action) {
+                    try {
+                        navigator.mediaSession.setActionHandler(action, null);
+                    } catch (e) {
+                        /* ignore */
+                    }
+                });
+                try {
+                    navigator.mediaSession.metadata = null;
+                } catch (e) {
+                    /* ignore */
+                }
+                return;
+            }
+            if (
+                window.FZ &&
+                window.FZ.player &&
+                typeof window.FZ.player.setExternalMediaHandlers === "function"
+            ) {
+                window.FZ.player.setExternalMediaHandlers(null);
             }
         }
 
@@ -1221,6 +1349,8 @@
             refs.currentTime.textContent = "0:00";
             refs.duration.textContent = "0:00";
             setMediaMetadata(item);
+            registerMediaSession();
+            syncMediaSessionState(true);
             refreshActiveCards();
 
             if (shouldPlay) beginPlayback();
@@ -1406,7 +1536,7 @@
             audio.hidden = true;
             if (page) page.classList.remove("has-video-player");
             hidePlayer();
-            clearMediaMetadata();
+            releaseMediaSession();
             updatePlayerTrack();
             updatePlayButton();
         }
@@ -1650,11 +1780,13 @@
 
         audio.addEventListener("play", function () {
             updatePlayButton();
+            syncMediaSessionState(true);
         });
 
         audio.addEventListener("pause", function () {
             saveCurrentProgress();
             updatePlayButton();
+            syncMediaSessionState(true);
         });
 
         audio.addEventListener("loadedmetadata", function () {
@@ -1682,10 +1814,12 @@
 
             updatePlayerDuration();
             updatePlayerSub();
+            syncMediaSessionState(true);
         });
 
         audio.addEventListener("timeupdate", function () {
             updateProgressUI();
+            syncMediaSessionState();
             if (!audio.paused) {
                 var now = Date.now();
                 if (now - state.progressAt > 5000) {
@@ -1697,12 +1831,19 @@
 
         audio.addEventListener("durationchange", function () {
             updatePlayerDuration();
+            syncMediaSessionState(true);
+        });
+
+        audio.addEventListener("seeked", function () {
+            updateProgressUI();
+            syncMediaSessionState(true);
         });
 
         audio.addEventListener("ended", function () {
             if (state.current) removeProgress(state.current.url);
             updatePlayButton();
             playNext(true);
+            syncMediaSessionState(true);
         });
 
         audio.addEventListener("error", function () {
@@ -1723,6 +1864,7 @@
             prefs.rate = rate;
             if (refs.rate && RATES.indexOf(rate) !== -1) refs.rate.value = String(rate);
             scheduleSavePrefs();
+            syncMediaSessionState(true);
         });
 
         function onKeydown(event) {
@@ -1814,7 +1956,7 @@
             } catch (e) {
                 /* ignore */
             }
-            clearMediaMetadata();
+            releaseMediaSession();
 
             toastTimers.forEach(function (timer) {
                 clearTimeout(timer);

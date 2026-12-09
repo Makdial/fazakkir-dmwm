@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v8";
+const SHELL_CACHE = "fazakkir-shell-v9";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
