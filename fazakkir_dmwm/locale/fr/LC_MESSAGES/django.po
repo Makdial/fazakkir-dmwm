@@ -1376,9 +1376,6 @@ msgstr "Create a new administrator account manually."
 msgid "Watch and listen to videos and audio, online or offline."
 msgstr "Regardez et écoutez des vidéos et de l'audio, en ligne ou hors ligne."
 
-msgid "Watch and listen to videos and audio, online or offline."
-msgstr "Regardez et écoutez des vidéos et de l'audio, en ligne ou hors ligne."
-
 msgid "Choose at least one video."
 msgstr ""
 
@@ -2491,3 +2488,118 @@ msgstr "Catégorie parente"
 
 msgid "Top level"
 msgstr "Niveau supérieur"
+
+# Offline library and player
+msgid "All offline downloads have been removed."
+msgstr "Tous les téléchargements hors ligne ont été supprimés."
+
+msgid "Browse videos"
+msgstr "Parcourir les vidéos"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Clear search"
+msgstr "Effacer la recherche"
+
+msgid "Continue listening"
+msgstr "Reprendre l'écoute"
+
+msgid "Could not remove the download. Try again."
+msgstr "Impossible de supprimer le téléchargement. Réessayez."
+
+msgid "Download removed from this device."
+msgstr "Téléchargement supprimé de cet appareil."
+
+msgid "End of audio"
+msgstr "Fin de l'audio"
+
+msgid "Every saved audio file will be deleted from this device. You can download them again later."
+msgstr "Tous les fichiers audio enregistrés seront supprimés de cet appareil. Vous pourrez les télécharger à nouveau plus tard."
+
+msgid "Longest first"
+msgstr "Les plus longs d'abord"
+
+msgid "Next track"
+msgstr "Piste suivante"
+
+msgid "No matches"
+msgstr "Aucun résultat"
+
+msgid "No saved audio matches your search."
+msgstr "Aucun audio enregistré ne correspond à votre recherche."
+
+msgid "Nothing saved yet"
+msgstr "Rien d'enregistré pour le moment"
+
+msgid "Offline audio player"
+msgstr "Lecteur audio hors ligne"
+
+msgid "Oldest first"
+msgstr "Les plus anciens d'abord"
+
+msgid "Paused"
+msgstr "En pause"
+
+msgid "Playing"
+msgstr "Lecture en cours"
+
+msgid "Previous track"
+msgstr "Piste précédente"
+
+msgid "Recently saved"
+msgstr "Enregistrés récemment"
+
+msgid "Remove all"
+msgstr "Tout supprimer"
+
+msgid "Remove all downloads?"
+msgstr "Supprimer tous les téléchargements ?"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Search saved audio"
+msgstr "Rechercher dans les audios enregistrés"
+
+msgid "Shuffle"
+msgstr "Lecture aléatoire"
+
+msgid "Sleep at end of audio"
+msgstr "Arrêt à la fin de l'audio"
+
+msgid "Sleep timer"
+msgstr "Minuteur de sommeil"
+
+msgid "Sleep timer on"
+msgstr "Minuteur de sommeil activé"
+
+msgid "Sort"
+msgstr "Trier"
+
+msgid "Sort saved audio"
+msgstr "Trier les audios enregistrés"
+
+msgid "This download could not be played. It may have been removed from this device."
+msgstr "Impossible de lire ce téléchargement. Il a peut-être été supprimé de cet appareil."
+
+msgid "Title A–Z"
+msgstr "Titre A–Z"
+
+msgid "Unmute"
+msgstr "Rétablir le son"
+
+msgid "Your library"
+msgstr "Votre bibliothèque"
+
+msgid "min"
+msgstr "min"
+
+msgid "of"
+msgstr "sur"
+
+msgid "on this device"
+msgstr "sur cet appareil"
+
+msgid "saved tracks"
+msgstr "pistes enregistrées"

@@ -797,7 +797,7 @@ msgstr "Almacenamiento de medios (Cloudflare R2)"
 #: .\dashboard\templates\dashboard\home.html:103
 #, python-format
 msgid "%(free)s free"
-msgstr "%(gratis)s gratis"
+msgstr "%(free)s gratis"
 
 #: .\dashboard\templates\dashboard\home.html:99
 msgid "Database (SQLite)"
@@ -3330,7 +3330,7 @@ msgstr "Aún no hay notas"
 
 #: .\videos\templates\videos\my_notes.html:35
 msgid "Open a video and use the 'My notes' box to write one."
-msgstr "Abra un vídeo y utilice el cuadro "Mis notas" para escribir uno."
+msgstr "Abra un vídeo y utilice el cuadro \"Mis notas\" para escribir uno."
 
 #: .\videos\templates\videos\offline.html:12
 msgid "Offline listening"
@@ -3347,7 +3347,7 @@ msgstr "Aún no has guardado ningún audio."
 #: .\videos\templates\videos\offline.html:22
 msgid ""
 "Tip: open a video and press âSave offlineâ to keep its MP3 on this device."
-msgstr "Consejo: abre un vídeo y presiona "Guardar sin conexión" para conservar su MP3 en este dispositivo."
+msgstr "Consejo: abre un vídeo y presiona \"Guardar sin conexión\" para conservar su MP3 en este dispositivo."
 
 #: .\videos\templates\videos\playlist_detail.html:15
 msgid "Playlist cover"
@@ -3369,7 +3369,7 @@ msgstr "Esta lista de reproducción está vacía"
 
 #: .\videos\templates\videos\playlist_detail.html:89
 msgid "Use the âSaveâ button on any video to add it here."
-msgstr "Utilice el botón "Guardar" en cualquier vídeo para agregarlo aquí."
+msgstr "Utilice el botón \"Guardar\" en cualquier vídeo para agregarlo aquí."
 
 #: .\videos\templates\videos\playlist_detail.html:142
 msgid "Delete this playlist?"
@@ -3850,12 +3850,6 @@ msgstr "Permitir investigación externa"
 msgid "Allowed"
 msgstr "Permitido"
 
-msgid "An audio upload has no picture of its own, so choose one to show on the card"
-msgstr ""
-
-msgid "An email is sent to %(email)s once the storage passes the alert threshold."
-msgstr ""
-
 msgid "Answer policy"
 msgstr "Política de respuesta"
 
@@ -3901,12 +3895,6 @@ msgstr ""
 msgid "Chat answers use %(name)s (%(model)s)."
 msgstr "Las respuestas usan %(name)s (%(model)s)."
 
-msgid "Cloudflare R2 is not configured, so the media usage cannot be measured. Add the R2 credentials to your .env file."
-msgstr ""
-
-msgid "Control the videos, the users, the comments and the storage in one place."
-msgstr ""
-
 msgid "Create a category"
 msgstr ""
 
@@ -3940,18 +3928,6 @@ msgstr "Notas editoriales"
 msgid "Embeddings in the index:"
 msgstr "Embeddings en el índice:"
 
-msgid "Enter your email address and we will send you a link to choose a new one."
-msgstr ""
-
-msgid "Every note you have taken, newest first. Click a timestamp to open the video at that moment."
-msgstr ""
-
-msgid "Every object in Cloudflare R2 that no video references is deleted permanently. Videos, their MP3s and their thumbnails are kept, and offline copies on visitors' devices are not affected."
-msgstr ""
-
-msgid "Every video in the queue will be removed. The videos themselves are not affected."
-msgstr ""
-
 msgid "External"
 msgstr "Externo"
 
@@ -3976,15 +3952,6 @@ msgstr "Útil"
 msgid "How do scholars explain this?"
 msgstr "¿Cómo explican esto los eruditos?"
 
-msgid "How many users (guests and registered) use the app each day, and which recordings they play."
-msgstr ""
-
-msgid "If an account exists for %(email)s, a message with a reset link is on its way. The link expires shortly, so use it soon."
-msgstr ""
-
-msgid "If you did not ask for this, you can ignore this message and nothing will change."
-msgstr ""
-
 msgid "In this category"
 msgstr ""
 
@@ -4005,9 +3972,6 @@ msgstr "Déjelo vacío para usar el prompt integrado que se muestra como ejemplo
 
 msgid "Local hashing embeddings are active. They keep the site working without an API key, but adding OPENAI_API_KEY and rebuilding the index enables true multilingual semantic search."
 msgstr "Los embeddings locales por hash están activos. Mantienen el sitio funcionando sin clave de API, pero añadir OPENAI_API_KEY y reconstruir el índice habilita una verdadera búsqueda semántica multilingüe."
-
-msgid "Locations are estimated from each visitor's IP address, so each pin marks a country, not a street."
-msgstr ""
 
 msgid "Mark reviewed"
 msgstr "Marcar como revisado"
@@ -4057,9 +4021,6 @@ msgstr "Solo los dominios de la lista permitida del servidor o aprobados aquí p
 msgid "Passages"
 msgstr "Pasajes"
 
-msgid "Paste a YouTube link to add it to the library. 'Import' downloads the video into storage so it gets every feature (MP3, subtitles, offline, downloads). 'Add as link' keeps it on YouTube and plays it through the embedded player."
-msgstr ""
-
 msgid "Perspective (optional)"
 msgstr "Perspectiva (opcional)"
 
@@ -4077,12 +4038,6 @@ msgstr "Estado del proveedor"
 
 msgid "Question"
 msgstr "Pregunta"
-
-msgid "Read-only staff can view the dashboard; read & write staff can also delete videos and free space."
-msgstr ""
-
-msgid "Read-only staff can view this page; read & write staff can also upload, moderate and manage users."
-msgstr ""
 
 msgid "Recent answers"
 msgstr "Respuestas recientes"
@@ -4147,12 +4102,6 @@ msgstr "Temperatura"
 msgid "Thank you for the feedback."
 msgstr "Gracias por sus comentarios."
 
-msgid "The address does not match any account. Check it and try again, or ask an administrator to add an email address to your profile."
-msgstr ""
-
-msgid "The alert triggers at %(threshold)s percent or more, and again when the storage is completely full."
-msgstr ""
-
 msgid "The index is empty. Index a first batch below."
 msgstr "El índice está vacío. Indexe un primer lote abajo."
 
@@ -4162,22 +4111,7 @@ msgstr "El prompt se guarda en la base de datos, por lo que puede actualizarse s
 msgid "The ten latest questions, including successful answers, are kept for review in the Django admin and here."
 msgstr "Las diez últimas preguntas, incluidas las respuestas correctas, se guardan para su revisión en el administrador de Django y aquí."
 
-msgid "This permanently removes the recording, its MP3 and its thumbnail from Cloudflare storage. This cannot be undone."
-msgstr ""
-
-msgid "This permanently removes the recording, its MP3 and its thumbnail from Cloudflare storage. Visitors who saved it offline keep their local copy until they remove it."
-msgstr ""
-
-msgid "This reset link is invalid, most likely because it has already been used or has expired. Please request a new one."
-msgstr ""
-
-msgid "This sign-in is for administrators only. Regular visitors are given an automatic guest account and do not need to sign in."
-msgstr ""
-
 msgid "Tip: open a video and press “Save offline” to keep its MP3 on this device."
-msgstr ""
-
-msgid "Transcribe the audio and translate it automatically, without uploading a file."
 msgstr ""
 
 msgid "Transcribing and translating…"
@@ -4192,26 +4126,17 @@ msgstr "Traduciendo…"
 msgid "Translation unavailable"
 msgstr "Traducción no disponible"
 
-msgid "Type a few words from a title, the uploader's name, or a year such as 2000."
-msgstr ""
-
 msgid "Unanswered questions and errors"
 msgstr "Preguntas sin respuesta y errores"
 
 msgid "Unapproved sources are excluded from retrieval. Authority controls how strongly a passage is ranked."
 msgstr "Las fuentes no aprobadas se excluyen de la recuperación. La autoridad determina la fuerza con que se clasifica un pasaje."
 
-msgid "Upload a .vtt, .srt or .txt file for each language. Viewers can turn them on or off."
-msgstr ""
-
 msgid "Use the “Save” button on any video to add it here."
 msgstr ""
 
 msgid "Verdict"
 msgstr "Veredicto"
-
-msgid "Video storage is not configured yet. Add your Cloudflare R2 credentials to the .env file."
-msgstr ""
 
 msgid "Videos indexed"
 msgstr "Vídeos indexados"
@@ -4260,3 +4185,124 @@ msgstr "Categoría padre"
 
 msgid "Top level"
 msgstr "Nivel superior"
+
+# Offline library and player
+msgid "All offline downloads have been removed."
+msgstr "Se han eliminado todas las descargas sin conexión."
+
+msgid "Browse videos"
+msgstr "Explorar vídeos"
+
+msgid "Clear all"
+msgstr "Borrar todo"
+
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
+msgid "Continue listening"
+msgstr "Seguir escuchando"
+
+msgid "Could not remove the download. Try again."
+msgstr "No se pudo eliminar la descarga. Inténtalo de nuevo."
+
+msgid "Download removed from this device."
+msgstr "Descarga eliminada de este dispositivo."
+
+msgid "End of audio"
+msgstr "Fin del audio"
+
+msgid "Every saved audio file will be deleted from this device. You can download them again later."
+msgstr "Todos los archivos de audio guardados se eliminarán de este dispositivo. Puedes volver a descargarlos más tarde."
+
+msgid "Longest first"
+msgstr "Más largos primero"
+
+msgid "Next track"
+msgstr "Pista siguiente"
+
+msgid "No matches"
+msgstr "Sin coincidencias"
+
+msgid "No saved audio matches your search."
+msgstr "Ningún audio guardado coincide con tu búsqueda."
+
+msgid "Nothing saved yet"
+msgstr "Aún no hay nada guardado"
+
+msgid "Offline audio player"
+msgstr "Reproductor de audio sin conexión"
+
+msgid "Oldest first"
+msgstr "Más antiguos primero"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Playing"
+msgstr "Reproduciendo"
+
+msgid "Previous track"
+msgstr "Pista anterior"
+
+msgid "Recently saved"
+msgstr "Guardados recientemente"
+
+msgid "Remove all"
+msgstr "Eliminar todo"
+
+msgid "Remove all downloads?"
+msgstr "¿Eliminar todas las descargas?"
+
+msgid "Remove this download?"
+msgstr "¿Eliminar esta descarga?"
+
+msgid "Saved"
+msgstr "Guardado"
+
+msgid "Search saved audio"
+msgstr "Buscar en el audio guardado"
+
+msgid "Shuffle"
+msgstr "Aleatorio"
+
+msgid "Sleep at end of audio"
+msgstr "Detener al final del audio"
+
+msgid "Sleep timer"
+msgstr "Temporizador"
+
+msgid "Sleep timer on"
+msgstr "Temporizador activado"
+
+msgid "Sort"
+msgstr "Ordenar"
+
+msgid "Sort saved audio"
+msgstr "Ordenar el audio guardado"
+
+msgid "The saved audio will be deleted from this device. You can download it again later."
+msgstr "El audio guardado se eliminará de este dispositivo. Puedes volver a descargarlo más tarde."
+
+msgid "This download could not be played. It may have been removed from this device."
+msgstr "No se pudo reproducir esta descarga. Es posible que se haya eliminado de este dispositivo."
+
+msgid "Title A–Z"
+msgstr "Título A–Z"
+
+msgid "Unmute"
+msgstr "Activar sonido"
+
+msgid "Your library"
+msgstr "Tu biblioteca"
+
+msgid "min"
+msgstr "min"
+
+msgid "of"
+msgstr "de"
+
+msgid "on this device"
+msgstr "en este dispositivo"
+
+msgid "saved tracks"
+msgstr "pistas guardadas"

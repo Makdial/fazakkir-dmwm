@@ -8,18 +8,220 @@
 {% endblock %}
 
 {% block content %}
-<div class="offline-page">
-    <h1>{% trans "Offline listening" %}</h1>
-    <p class="offline-intro">
-        {% trans "Audio you saved plays here even without an internet connection." %}
-    </p>
+<div class="offline-page" id="offlinePage">
+    <section class="offline-hero" aria-labelledby="offlineTitle">
+        <div class="offline-hero-main">
+            <span class="offline-hero-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M4 13v-1a8 8 0 0 1 16 0v1"/>
+                    <rect x="3.5" y="13" width="4.5" height="8" rx="2.2"/>
+                    <rect x="16" y="13" width="4.5" height="8" rx="2.2"/>
+                </svg>
+            </span>
+            <div class="offline-hero-copy">
+                <p class="offline-eyebrow">{% trans "Your library" %}</p>
+                <h1 id="offlineTitle">{% trans "Offline listening" %}</h1>
+                <p class="offline-intro">
+                    {% trans "Audio you saved plays here even without an internet connection." %}
+                </p>
+                <div class="offline-stats">
+                    <span class="offline-stat">
+                        <strong id="offlineCount">0</strong>
+                        <span>{% trans "saved tracks" %}</span>
+                    </span>
+                    <span class="offline-stat">
+                        <strong id="offlineSize">—</strong>
+                        <span>{% trans "on this device" %}</span>
+                    </span>
+                    <span class="offline-status" id="offlineStatus">
+                        <span class="offline-status-dot" aria-hidden="true"></span>
+                        <span id="offlineStatusText">{% trans "Saved offline" %}</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="offline-hero-actions">
+            <button type="button" class="offline-action offline-action-primary" id="offlinePlayAll" disabled>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M8 5.14v13.72c0 .9 1 1.45 1.75.97l10.5-6.86a1.14 1.14 0 0 0 0-1.94L9.75 4.17A1.14 1.14 0 0 0 8 5.14Z"/>
+                </svg>
+                <span>{% trans "Play all" %}</span>
+            </button>
+            <button type="button" class="offline-action" id="offlineShuffle" disabled aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 7h3.5c1.3 0 2.5.6 3.3 1.7l5.4 6.6c.8 1.1 2 1.7 3.3 1.7H21"/>
+                    <path d="m18 4 3 3-3 3"/>
+                    <path d="M3 17h3.5c1.3 0 2.5-.6 3.3-1.7l.8-1"/>
+                    <path d="m14.3 8.7.9-1.1c.8-1.1 2-1.7 3.3-1.7H21"/>
+                    <path d="m18 14 3 3-3 3"/>
+                </svg>
+                <span>{% trans "Shuffle" %}</span>
+            </button>
+        </div>
+    </section>
+
+    <div class="offline-toolbar">
+        <div class="offline-search" role="search">
+            <span class="offline-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" focusable="false">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5"/>
+                </svg>
+            </span>
+            <input type="search" class="offline-search-input" id="offlineSearch"
+                   placeholder="{% trans 'Search saved audio' %}"
+                   aria-label="{% trans 'Search saved audio' %}"
+                   autocomplete="off">
+            <button type="button" class="offline-search-clear" id="offlineSearchClear"
+                    aria-label="{% trans 'Clear search' %}" title="{% trans 'Clear search' %}" hidden>×</button>
+        </div>
+
+        <label class="offline-sort">
+            <span class="offline-sort-label">{% trans "Sort" %}</span>
+            <select class="offline-sort-select" id="offlineSort"
+                    aria-label="{% trans 'Sort saved audio' %}">
+                <option value="recent" selected>{% trans "Recently saved" %}</option>
+                <option value="oldest">{% trans "Oldest first" %}</option>
+                <option value="title">{% trans "Title A–Z" %}</option>
+                <option value="duration">{% trans "Longest first" %}</option>
+            </select>
+        </label>
+
+        <button type="button" class="offline-clear" id="offlineClearAll" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h16"/>
+                <path d="M9 7V5h6v2"/>
+                <path d="m7 7 1 13h8l1-13"/>
+                <path d="M10 11v5M14 11v5"/>
+            </svg>
+            <span>{% trans "Clear all" %}</span>
+        </button>
+    </div>
 
     <div id="offlineList" class="offline-list"
          data-empty="{% trans 'You have not saved any audio yet.' %}"
-         data-remove="{% trans 'Remove download' %}"></div>
+         data-empty-title="{% trans 'Nothing saved yet' %}"
+         data-empty-action="{% trans 'Browse videos' %}"
+         data-browse-url="{% url 'videos:list' %}"
+         data-no-results-title="{% trans 'No matches' %}"
+         data-no-results="{% trans 'No saved audio matches your search.' %}"
+         data-clear-search="{% trans 'Clear search' %}"
+         data-remove="{% trans 'Remove download' %}"
+         data-remove-title="{% trans 'Remove this download?' %}"
+         data-remove-message="{% trans 'The saved audio will be deleted from this device. You can download it again later.' %}"
+         data-remove-all="{% trans 'Remove all' %}"
+         data-remove-all-title="{% trans 'Remove all downloads?' %}"
+         data-remove-all-message="{% trans 'Every saved audio file will be deleted from this device. You can download them again later.' %}"
+         data-play="{% trans 'Play' %}"
+         data-pause="{% trans 'Pause' %}"
+         data-playing="{% trans 'Playing' %}"
+         data-paused="{% trans 'Paused' %}"
+         data-of="{% trans 'of' %}"
+         data-saved="{% trans 'Saved' %}"
+         data-title-fallback="{% trans 'Audio' %}"
+         data-status-online="{% trans 'Saved offline' %}"
+         data-status-offline="{% trans 'Offline' %}"
+         data-removed="{% trans 'Download removed from this device.' %}"
+         data-cleared="{% trans 'All offline downloads have been removed.' %}"
+         data-clear-error="{% trans 'Could not remove the download. Try again.' %}"
+         data-play-error="{% trans 'This download could not be played. It may have been removed from this device.' %}"
+         data-mute="{% trans 'Mute' %}"
+         data-unmute="{% trans 'Unmute' %}"></div>
 
     <p class="offline-hint">
-        {% trans "Tip: open a video and press “Save offline” to keep its MP3 on this device." %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5"/>
+            <circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>{% trans "Tip: open a video and press “Save offline” to keep its MP3 on this device." %}</span>
     </p>
+
+    <div class="offline-player" id="offlinePlayer" role="region"
+         aria-label="{% trans 'Offline audio player' %}" hidden>
+        <div class="offline-player-progress">
+            <span class="offline-time" id="offlinePlayerCurrent">0:00</span>
+            <input type="range" class="offline-seek" id="offlinePlayerSeek"
+                   min="0" max="1000" step="1" value="0" aria-label="{% trans 'Seek' %}">
+            <span class="offline-time" id="offlinePlayerDuration">0:00</span>
+        </div>
+
+        <div class="offline-player-row">
+            <div class="offline-player-track">
+                <span class="offline-player-cover" id="offlinePlayerCover" aria-hidden="true">♪</span>
+                <span class="offline-player-copy">
+                    <span class="offline-player-kicker">{% trans "Now playing" %}</span>
+                    <span class="offline-player-title" id="offlinePlayerTitle">—</span>
+                    <span class="offline-player-sub" id="offlinePlayerSub"></span>
+                </span>
+            </div>
+
+            <div class="offline-player-controls">
+                <button type="button" class="offline-player-btn" id="offlinePlayerPrev"
+                        aria-label="{% trans 'Previous track' %}" title="{% trans 'Previous track' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M19 20 9 12l10-8v16Z" fill="currentColor"/>
+                        <path d="M5 4v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <button type="button" class="offline-player-btn offline-player-skip" id="offlinePlayerBack"
+                        aria-label="{% trans 'Back 10 seconds' %}" title="{% trans 'Back 10 seconds' %}">↺<span>10</span></button>
+                <button type="button" class="offline-player-btn offline-player-toggle" id="offlinePlayerToggle"
+                        aria-label="{% trans 'Play' %}" title="{% trans 'Play' %}">
+                    <svg class="offline-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                        <path d="M8 5.14v13.72c0 .9 1 1.45 1.75.97l10.5-6.86a1.14 1.14 0 0 0 0-1.94L9.75 4.17A1.14 1.14 0 0 0 8 5.14Z"/>
+                    </svg>
+                </button>
+                <button type="button" class="offline-player-btn offline-player-skip" id="offlinePlayerForward"
+                        aria-label="{% trans 'Forward 10 seconds' %}" title="{% trans 'Forward 10 seconds' %}"><span>10</span>↻</button>
+                <button type="button" class="offline-player-btn" id="offlinePlayerNext"
+                        aria-label="{% trans 'Next track' %}" title="{% trans 'Next track' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 20l10-8L5 4v16Z" fill="currentColor"/>
+                        <path d="M19 4v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="offline-player-tools">
+                <label class="offline-rate">
+                    <span class="offline-sr-only">{% trans "Playback speed" %}</span>
+                    <select id="offlinePlayerRate" aria-label="{% trans 'Playback speed' %}">
+                        <option value="0.75">0.75×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="1.25">1.25×</option>
+                        <option value="1.5">1.5×</option>
+                        <option value="2">2×</option>
+                    </select>
+                </label>
+                <div class="offline-player-volume">
+                    <button type="button" class="offline-player-btn offline-player-mute" id="offlinePlayerMute"
+                            aria-label="{% trans 'Mute' %}" title="{% trans 'Mute' %}">
+                        <svg class="offline-icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                            <path d="M18 5.5a9 9 0 0 1 0 13"/>
+                        </svg>
+                    </button>
+                    <input type="range" id="offlinePlayerVolume" min="0" max="1" step="0.05" value="1"
+                           aria-label="{% trans 'Volume' %}">
+                </div>
+                <button type="button" class="offline-player-btn offline-player-close" id="offlinePlayerClose"
+                        aria-label="{% trans 'Close player' %}" title="{% trans 'Close player' %}">×</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="offlineAudio" class="offline-audio" preload="metadata" hidden></audio>
+
+    <div class="offline-toasts" id="offlineToasts" role="status" aria-live="polite"></div>
 </div>
 {% endblock %}

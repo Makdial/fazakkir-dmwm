@@ -999,7 +999,11 @@ msgstr "عن"
 msgid "%(counter)s result"
 msgid_plural "%(counter)s result"
 msgstr[0] "%(counter)s نتيجة"
-msgstr[1] "%(counter)s نتائج"
+msgstr[1] "%(counter)s نتيجة"
+msgstr[2] "نتيجتان"
+msgstr[3] "%(counter)s نتائج"
+msgstr[4] "%(counter)s نتيجة"
+msgstr[5] "%(counter)s نتيجة"
 
 msgid "Delete permanently"
 msgstr "حذف نهائي"
@@ -1393,9 +1397,6 @@ msgstr "Confirm password"
 
 msgid "Create a new administrator account manually."
 msgstr "Create a new administrator account manually."
-
-msgid "Watch and listen to videos and audio, online or offline."
-msgstr "شاهد واستمع إلى الفيديوهات والصوتيات، عبر الإنترنت أو دون اتصال."
 
 msgid "Watch and listen to videos and audio, online or offline."
 msgstr "شاهد واستمع إلى الفيديوهات والصوتيات، عبر الإنترنت أو دون اتصال."
@@ -2512,3 +2513,118 @@ msgstr "الفئة الأصل"
 
 msgid "Top level"
 msgstr "المستوى الأعلى"
+
+# Offline library and player
+msgid "All offline downloads have been removed."
+msgstr "تمت إزالة جميع التنزيلات غير المتصلة."
+
+msgid "Browse videos"
+msgstr "تصفح الفيديوهات"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Clear search"
+msgstr "مسح البحث"
+
+msgid "Continue listening"
+msgstr "متابعة الاستماع"
+
+msgid "Could not remove the download. Try again."
+msgstr "تعذرت إزالة التنزيل. حاول مرة أخرى."
+
+msgid "Download removed from this device."
+msgstr "تمت إزالة التنزيل من هذا الجهاز."
+
+msgid "End of audio"
+msgstr "نهاية الصوت"
+
+msgid "Every saved audio file will be deleted from this device. You can download them again later."
+msgstr "ستُحذف كل ملفات الصوت المحفوظة من هذا الجهاز. يمكنك تنزيلها مرة أخرى لاحقًا."
+
+msgid "Longest first"
+msgstr "الأطول أولًا"
+
+msgid "Next track"
+msgstr "المقطع التالي"
+
+msgid "No matches"
+msgstr "لا توجد نتائج"
+
+msgid "No saved audio matches your search."
+msgstr "لا يوجد صوت محفوظ يطابق بحثك."
+
+msgid "Nothing saved yet"
+msgstr "لم يتم حفظ أي شيء بعد"
+
+msgid "Offline audio player"
+msgstr "مشغل الصوت غير المتصل"
+
+msgid "Oldest first"
+msgstr "الأقدم أولًا"
+
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+msgid "Playing"
+msgstr "قيد التشغيل"
+
+msgid "Previous track"
+msgstr "المقطع السابق"
+
+msgid "Recently saved"
+msgstr "المحفوظة حديثًا"
+
+msgid "Remove all"
+msgstr "إزالة الكل"
+
+msgid "Remove all downloads?"
+msgstr "إزالة جميع التنزيلات؟"
+
+msgid "Saved"
+msgstr "محفوظ"
+
+msgid "Search saved audio"
+msgstr "البحث في الصوت المحفوظ"
+
+msgid "Shuffle"
+msgstr "تشغيل عشوائي"
+
+msgid "Sleep at end of audio"
+msgstr "التوقف عند نهاية الصوت"
+
+msgid "Sleep timer"
+msgstr "مؤقت النوم"
+
+msgid "Sleep timer on"
+msgstr "مؤقت النوم مفعّل"
+
+msgid "Sort"
+msgstr "ترتيب"
+
+msgid "Sort saved audio"
+msgstr "ترتيب الصوت المحفوظ"
+
+msgid "This download could not be played. It may have been removed from this device."
+msgstr "تعذر تشغيل هذا التنزيل. ربما تمت إزالته من هذا الجهاز."
+
+msgid "Title A–Z"
+msgstr "العنوان أ–ي"
+
+msgid "Unmute"
+msgstr "إلغاء كتم الصوت"
+
+msgid "Your library"
+msgstr "مكتبتك"
+
+msgid "min"
+msgstr "دقيقة"
+
+msgid "of"
+msgstr "من"
+
+msgid "on this device"
+msgstr "على هذا الجهاز"
+
+msgid "saved tracks"
+msgstr "مقاطع محفوظة"

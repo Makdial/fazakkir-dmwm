@@ -4,7 +4,7 @@
  * Keeps the app shell available offline and feeds the in-app audio player from
  * a local cache for any MP3 the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v5";
+const SHELL_CACHE = "fazakkir-shell-v6";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -15,17 +15,22 @@ function asset(path) {
 const SHELL_ASSETS = [
     "{% static 'css/variables.css' %}",
     "{% static 'css/base.css' %}",
+    "{% static 'css/rtl.css' %}",
     "{% static 'css/navbar.css' %}",
+    "{% static 'css/search.css' %}",
     "{% static 'css/messages.css' %}",
     "{% static 'css/buttons.css' %}",
     "{% static 'css/forms.css' %}",
+    "{% static 'css/confirm.css' %}",
     "{% static 'css/videos.css' %}",
     "{% static 'css/offline.css' %}",
     "{% static 'js/theme.js' %}",
     "{% static 'js/navbar.js' %}",
+    "{% static 'js/confirm.js' %}",
     "{% static 'js/offline.js' %}",
     "{% static 'icons/icon.svg' %}",
     "{% static 'img/dmwm-logo-usa.jpg' %}",
+    "{% static 'img/al-janna.jpg' %}",
 ].map(asset);
 
 // The offline page is cached without cookies. It is a public shell, and a
