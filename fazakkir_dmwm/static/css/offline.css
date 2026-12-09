@@ -17,6 +17,11 @@
     padding-bottom: 120px;
 }
 
+/* A saved video expands the dock with its picture above the controls. */
+.offline-page.has-player.has-video-player {
+    padding-bottom: min(58vh, 560px);
+}
+
 /* --- Hero ---------------------------------------------------------------- */
 
 .offline-hero {
@@ -1032,8 +1037,24 @@
     color: var(--error-red);
 }
 
-.offline-audio {
+/* The dock's single media element: shown for saved videos, hidden while a
+   saved audio file plays through the same custom controls. */
+.offline-player-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: min(38vh, 320px);
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: #000;
+}
+
+.offline-player-video[hidden] {
     display: none;
+}
+
+.offline-meta-kind {
+    font-weight: 600;
 }
 
 /* --- Toasts -------------------------------------------------------------- */
@@ -1054,6 +1075,10 @@
 
 .offline-page.has-player .offline-toasts {
     inset-block-end: calc(138px + env(safe-area-inset-bottom, 0px));
+}
+
+.offline-page.has-video-player .offline-toasts {
+    inset-block-end: calc(min(58vh, 560px) + 24px + env(safe-area-inset-bottom, 0px));
 }
 
 .offline-toast {

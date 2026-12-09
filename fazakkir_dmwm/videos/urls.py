@@ -53,6 +53,7 @@ urlpatterns = [
     path("ask/feedback/", knowledge_views.feedback, name="ask_feedback"),
     path("activity/", views.my_activity, name="my_activity"),
     path("<int:video_id>/playback/", views.video_playback, name="playback"),
+    path("<int:video_id>/video-stream/", views.video_stream, name="video_stream"),
     path("<int:video_id>/audio-stream/", views.audio_stream, name="audio_stream"),
     path("<int:video_id>/audio-status/", views.audio_status, name="audio_status"),
     path("<int:video_id>/audio-generate/", views.audio_generate, name="audio_generate"),

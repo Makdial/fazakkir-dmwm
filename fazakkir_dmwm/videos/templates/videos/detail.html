@@ -119,8 +119,12 @@
                 {% endif %}
                 {% if video.has_audio %}
                 <a class="download-btn" href="{{ video.audio_download_url }}" download>⬇ {% trans "Download MP3" %}</a>
+                {% endif %}
+                {# Save offline keeps the entire file: the whole video when there is one, otherwise the whole MP3. #}
+                {% if video.has_video or video.has_audio %}
                 <button type="button" class="download-btn offline-btn" id="offlineToggle"
-                        data-offline-url="{% url 'videos:audio_stream' video.id %}"
+                        data-offline-url="{% if video.has_video %}{% url 'videos:video_stream' video.id %}{% else %}{% url 'videos:audio_stream' video.id %}{% endif %}"
+                        data-offline-kind="{% if video.has_video %}video{% else %}audio{% endif %}"
                         data-offline-title="{{ video.title }}"
                         data-label-save="{% trans 'Save offline' %}"
                         data-label-saved="{% trans 'Saved offline' %}"

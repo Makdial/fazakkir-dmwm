@@ -1306,6 +1306,78 @@ class AudioStreamTests(TestCase):
         self.assertEqual(response["Location"], "https://r2.example.com/signed.mp3")
 
 
+class VideoStreamTests(TestCase):
+    """The same-origin route that serves (and offline-saves) a whole video."""
+
+    def setUp(self):
+        self.user = make_user("owner")
+        self.video = make_video(self.user, title="With picture")
+
+    def test_no_video_file_returns_404(self):
+        audio_only = make_video(
+            self.user, title="Sound only", file_id="", video_url="", media_type="audio"
+        )
+        response = self.client.get(reverse("videos:video_stream", args=[audio_only.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_legacy_video_redirects_to_stored_url(self):
+        legacy = make_video(
+            self.user,
+            title="Legacy",
+            file_id="legacy/clip.mp4",
+            video_url="https://cdn.example.com/clip.mp4",
+        )
+        response = self.client.get(reverse("videos:video_stream", args=[legacy.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "https://cdn.example.com/clip.mp4")
+
+    @mock.patch("videos.views.get_object")
+    def test_streams_entire_video_same_origin(self, get_object):
+        # No Range header: the complete file, announced at its full length.
+        # This is the response the offline save downloads and verifies.
+        body = FakeBody([b"abc", b"def"])
+        get_object.return_value = {
+            "Body": body,
+            "ContentType": "video/mp4",
+            "ContentLength": 6,
+        }
+
+        response = self.client.get(reverse("videos:video_stream", args=[self.video.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Accept-Ranges"], "bytes")
+        self.assertEqual(response["Content-Length"], "6")
+        self.assertEqual(b"".join(response.streaming_content), b"abcdef")
+        self.assertTrue(body.closed)
+        get_object.assert_called_once_with(range_header=None, path="videos/sample.mp4")
+
+    @mock.patch("videos.views.get_object")
+    def test_range_request_is_passed_through(self, get_object):
+        get_object.return_value = {
+            "Body": FakeBody([b"abc"]),
+            "ContentType": "video/mp4",
+            "ContentLength": 3,
+            "ContentRange": "bytes 0-2/6",
+        }
+
+        response = self.client.get(
+            reverse("videos:video_stream", args=[self.video.id]),
+            HTTP_RANGE="bytes=0-2",
+        )
+
+        self.assertEqual(response.status_code, 206)
+        self.assertEqual(response["Content-Range"], "bytes 0-2/6")
+        self.assertEqual(response["Content-Length"], "3")
+
+    @mock.patch("videos.r2_storage.resolve_url")
+    @mock.patch("videos.views.get_object", side_effect=StorageError("boom"))
+    def test_falls_back_to_presigned_url(self, _get_object, resolve_url):
+        resolve_url.return_value = "https://r2.example.com/signed.mp4"
+        response = self.client.get(reverse("videos:video_stream", args=[self.video.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "https://r2.example.com/signed.mp4")
+
+
 class VideoCardDownloadTests(TestCase):
     def setUp(self):
         self.user = make_user("uploader")
@@ -1545,11 +1617,47 @@ class OfflineSupportTests(TestCase):
         self.assertEqual(User.objects.count(), users)
 
     def test_detail_page_has_offline_button_and_stream_src(self):
+        # This recording has a video file, so "Save offline" must save the
+        # entire video — picture and sound — not only its extracted MP3.
         content = self.client.get(
             reverse("videos:detail", args=[self.video.id])
         ).content.decode()
-        self.assertIn('data-offline-url="/%d/audio-stream/"' % self.video.id, content)
+        self.assertIn('data-offline-url="/%d/video-stream/"' % self.video.id, content)
+        self.assertIn('data-offline-kind="video"', content)
         self.assertIn('"audio_url": "/%d/audio-stream/"' % self.video.id, content)
+
+    def test_audio_only_detail_saves_the_entire_mp3(self):
+        # An audio-upload has no video file behind it, so the whole MP3 is
+        # what gets saved offline.
+        audio = make_video(
+            self.user,
+            title="Recitation",
+            file_id="",
+            video_url="",
+            media_type="audio",
+            audio_file_id="audio/recitation.mp3",
+        )
+        content = self.client.get(
+            reverse("videos:detail", args=[audio.id])
+        ).content.decode()
+        self.assertIn('data-offline-url="/%d/audio-stream/"' % audio.id, content)
+        self.assertIn('data-offline-kind="audio"', content)
+
+    def test_offline_save_only_stores_a_complete_file(self):
+        # A truncated or partial (206) download must never be cached as if
+        # it were the whole recording: the save reads the entire body and
+        # checks its byte count against the announced Content-Length before
+        # anything is stored.
+        root = Path(__file__).resolve().parent.parent
+        script = (root / "static" / "js" / "offline.js").read_text(encoding="utf-8")
+        self.assertIn("response.status !== 200", script)
+        self.assertIn("buffer.byteLength !== expected", script)
+        self.assertIn("new Response(buffer", script)
+
+    def test_service_worker_serves_saved_videos_and_audio(self):
+        body = self.client.get(reverse("service_worker")).content.decode()
+        self.assertIn("video-stream", body)
+        self.assertIn("audio-stream", body)
 
     def test_base_page_links_manifest(self):
         content = self.client.get(reverse("videos:list")).content.decode()

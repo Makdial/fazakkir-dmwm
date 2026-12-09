@@ -1,10 +1,11 @@
 {% load static %}/*
  * Fazakkir service worker.
  *
- * Keeps the app shell available offline and feeds the in-app audio player from
- * a local cache for any MP3 the user chose to "Save offline".
+ * Keeps the app shell available offline and feeds the in-app player from a
+ * local cache for any recording — a whole video file or a whole MP3 — that
+ * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v6";
+const SHELL_CACHE = "fazakkir-shell-v7";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -81,8 +82,14 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(request.url);
 
-    // Audio streamed through Django: serve saved files from the media cache.
-    if (url.origin === self.location.origin && /\/audio-stream\/?$/.test(url.pathname)) {
+    // Media streamed through Django: serve saved files from the media cache.
+    // A saved video (video-stream) and a saved MP3 (audio-stream) are both
+    // stored complete under their canonical URL here; partial byte ranges
+    // are sliced out of the cached body below, never stored.
+    if (
+        url.origin === self.location.origin &&
+        /\/(audio-stream|video-stream)\/?$/.test(url.pathname)
+    ) {
         event.respondWith(serveMedia(request));
         return;
     }
@@ -135,7 +142,11 @@ async function responseWithRange(request, response) {
     return new Response(slice, {
         status: 206,
         headers: {
-            "Content-Type": response.headers.get("Content-Type") || "audio/mpeg",
+            "Content-Type":
+                response.headers.get("Content-Type") ||
+                (request.url.indexOf("video-stream") !== -1
+                    ? "video/mp4"
+                    : "audio/mpeg"),
             "Content-Range": "bytes " + start + "-" + end + "/" + total,
             "Content-Length": String(slice.byteLength),
             "Accept-Ranges": "bytes",

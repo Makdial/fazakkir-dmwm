@@ -89,6 +89,8 @@
             "This download could not be played. It may have been removed from this device.",
         mute: "Mute",
         unmute: "Unmute",
+        kindVideo: "Video",
+        kindAudio: "Audio",
     };
 
     /* --- Small helpers ------------------------------------------------------ */
@@ -202,22 +204,60 @@
         });
     }
 
-    function save(url, title) {
-        return fetch(url, { credentials: "same-origin" }).then(function (response) {
-            if (!response || !response.ok) throw new Error("download failed");
-            var length = Number(response.headers.get("Content-Length"));
-            return mediaCache().then(function (cache) {
-                if (!cache) throw new Error("cache unavailable");
-                return cache.put(url, response.clone()).then(function () {
-                    upsert({
-                        url: url,
-                        title: title,
-                        savedAt: Date.now(),
-                        size: length > 0 ? length : 0,
+    function itemKind(item) {
+        if (item && item.kind === "video") return "video";
+        if (item && item.kind === "audio") return "audio";
+        var url = item && item.url ? String(item.url) : "";
+        return url.indexOf("/video-stream/") !== -1 ? "video" : "audio";
+    }
+
+    function save(url, title, kind) {
+        // The request carries no Range header, so the stream endpoints answer
+        // with the complete file. Anything else — above all a 206 partial
+        // response — must never be stored as though it were the whole
+        // recording, so the save only proceeds on a full 200 whose body we
+        // have read to the very last byte and checked against the length the
+        // server announced.
+        return fetch(url, { credentials: "same-origin", cache: "no-store" })
+            .then(function (response) {
+                if (!response || response.status !== 200) {
+                    throw new Error("download failed");
+                }
+                var expected = Number(response.headers.get("Content-Length"));
+                var contentType =
+                    response.headers.get("Content-Type") ||
+                    (kind === "video" ? "video/mp4" : "audio/mpeg");
+                return response.arrayBuffer().then(function (buffer) {
+                    if (!buffer || buffer.byteLength === 0) {
+                        throw new Error("download failed");
+                    }
+                    if (
+                        isFinite(expected) &&
+                        expected > 0 &&
+                        buffer.byteLength !== expected
+                    ) {
+                        throw new Error("incomplete download");
+                    }
+                    return mediaCache().then(function (cache) {
+                        if (!cache) throw new Error("cache unavailable");
+                        var stored = new Response(buffer, {
+                            headers: { "Content-Type": contentType },
+                        });
+                        return cache.put(url, stored).then(function () {
+                            upsert({
+                                url: url,
+                                title: title,
+                                savedAt: Date.now(),
+                                size: buffer.byteLength,
+                                kind:
+                                    kind === "video" || kind === "audio"
+                                        ? kind
+                                        : itemKind({ url: url }),
+                            });
+                        });
                     });
                 });
             });
-        });
     }
 
     function drop(url) {
@@ -369,6 +409,9 @@
         button._fzOfflineToggle = true;
 
         var url = button.getAttribute("data-offline-url");
+        var kind =
+            button.getAttribute("data-offline-kind") ||
+            (url && url.indexOf("/video-stream/") !== -1 ? "video" : "audio");
         var title = button.getAttribute("data-offline-title") || document.title;
         var labelSave = button.getAttribute("data-label-save") || "Save offline";
         var labelSaved = button.getAttribute("data-label-saved") || "Saved offline";
@@ -421,7 +464,7 @@
             ask.then(function (ok) {
                 if (!ok) return;
                 button.disabled = true;
-                var action = saved ? drop(url) : save(url, title);
+                var action = saved ? drop(url) : save(url, title, kind);
                 return action
                     .then(function () {
                         render(!saved);
@@ -641,6 +684,14 @@
                 "offline-meta-size",
                 item.size ? formatBytes(item.size) : "—"
             );
+            meta.appendChild(
+                el(
+                    "span",
+                    "offline-meta-kind",
+                    itemKind(item) === "video" ? strings.kindVideo : strings.kindAudio
+                )
+            );
+            addSeparator(meta);
             meta.appendChild(duration);
             addSeparator(meta);
             meta.appendChild(size);
@@ -881,8 +932,14 @@
             var item = durationQueue.shift();
             durationLoading = true;
 
-            if (!durationAudio) {
-                durationAudio = document.createElement("audio");
+            // A video file's duration is read reliably only by a <video>
+            // probe, so swap the probe element when the kind changes.
+            var probeTag = itemKind(item) === "video" ? "video" : "audio";
+            if (
+                !durationAudio ||
+                durationAudio.tagName.toLowerCase() !== probeTag
+            ) {
+                durationAudio = document.createElement(probeTag);
                 durationAudio.preload = "metadata";
             }
 
@@ -1092,6 +1149,13 @@
 
             state.current = item;
             audio.pause();
+            // One media element drives the dock: it is a <video>, so a saved
+            // video shows its picture in the dock while a saved audio file
+            // stays hidden and plays through the same custom controls.
+            audio.hidden = itemKind(item) !== "video";
+            if (page) {
+                page.classList.toggle("has-video-player", itemKind(item) === "video");
+            }
             audio.src = item.url;
             audio.playbackRate = prefs.rate;
             audio.volume = prefs.volume;
@@ -1292,6 +1356,8 @@
                 /* ignore */
             }
             state.current = null;
+            audio.hidden = true;
+            if (page) page.classList.remove("has-video-player");
             hidePlayer();
             clearMediaMetadata();
             updatePlayerTrack();

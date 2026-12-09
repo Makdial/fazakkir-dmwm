@@ -131,7 +131,9 @@
          data-clear-error="{% trans 'Could not remove the download. Try again.' %}"
          data-play-error="{% trans 'This download could not be played. It may have been removed from this device.' %}"
          data-mute="{% trans 'Mute' %}"
-         data-unmute="{% trans 'Unmute' %}"></div>
+         data-unmute="{% trans 'Unmute' %}"
+         data-kind-video="{% trans 'Video' %}"
+         data-kind-audio="{% trans 'Audio' %}"></div>
 
     <p class="offline-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -145,6 +147,7 @@
 
     <div class="offline-player" id="offlinePlayer" role="region"
          aria-label="{% trans 'Offline audio player' %}" hidden>
+        <video id="offlineAudio" class="offline-player-video" preload="metadata" playsinline hidden></video>
         <div class="offline-player-progress">
             <span class="offline-time" id="offlinePlayerCurrent">0:00</span>
             <input type="range" class="offline-seek" id="offlinePlayerSeek"
@@ -219,8 +222,6 @@
             </div>
         </div>
     </div>
-
-    <audio id="offlineAudio" class="offline-audio" preload="metadata" hidden></audio>
 
     <div class="offline-toasts" id="offlineToasts" role="status" aria-live="polite"></div>
 </div>

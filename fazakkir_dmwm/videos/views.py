@@ -483,8 +483,44 @@ def offline_library(request):
     return render(request, "videos/offline.html")
 
 
-# Chunk size used while streaming the MP3 back from R2.
+# Chunk size used while streaming media back from R2.
 AUDIO_CHUNK_SIZE = 64 * 1024
+
+
+def _stream_r2_object(obj, fallback_content_type):
+    """Wrap an R2 ``get_object`` result in a streaming HTTP response.
+
+    A request without a Range header gets the whole object with status 200;
+    a Range request gets exactly that slice with status 206. Keeping the
+    full-object response clearly distinguishable matters for offline saves:
+    the browser only caches a download as a complete offline copy when it
+    received status 200 and every byte the server announced.
+    """
+    body = obj.get("Body")
+    content_range = obj.get("ContentRange")
+    length = obj.get("ContentLength")
+
+    def chunks():
+        try:
+            for chunk in body.iter_chunks(chunk_size=AUDIO_CHUNK_SIZE):
+                yield chunk
+        finally:
+            close = getattr(body, "close", None)
+            if callable(close):
+                close()
+
+    response = StreamingHttpResponse(
+        chunks(),
+        status=206 if content_range else 200,
+        content_type=obj.get("ContentType") or fallback_content_type,
+    )
+    response["Accept-Ranges"] = "bytes"
+    if length is not None:
+        response["Content-Length"] = str(length)
+    if content_range:
+        response["Content-Range"] = content_range
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 @require_GET
@@ -534,31 +570,42 @@ def audio_stream(request, video_id):
             return redirect(fallback)
         raise Http404("Audio is not available right now.")
 
-    body = obj.get("Body")
-    content_range = obj.get("ContentRange")
-    length = obj.get("ContentLength")
+    return _stream_r2_object(obj, "audio/mpeg")
 
-    def chunks():
-        try:
-            for chunk in body.iter_chunks(chunk_size=AUDIO_CHUNK_SIZE):
-                yield chunk
-        finally:
-            close = getattr(body, "close", None)
-            if callable(close):
-                close()
 
-    response = StreamingHttpResponse(
-        chunks(),
-        status=206 if content_range else 200,
-        content_type=obj.get("ContentType") or "audio/mpeg",
-    )
-    response["Accept-Ranges"] = "bytes"
-    if length is not None:
-        response["Content-Length"] = str(length)
-    if content_range:
-        response["Content-Range"] = content_range
-    response["Cache-Control"] = "public, max-age=3600"
-    return response
+@require_GET
+def video_stream(request, video_id):
+    """Stream a video's entire file from R2 through this same origin.
+
+    Mirrors ``audio_stream`` for the picture file: serving it from our own
+    domain lets the offline service worker cache the complete video (not
+    just its extracted MP3), so a saved video can be watched offline with
+    sound and picture. A request without a Range header receives the whole
+    file; the player's Range requests receive exactly the slice they asked
+    for.
+    """
+    video = get_object_or_404(Video.objects, id=video_id)
+    if not video.file_id:
+        raise Http404("This recording has no video file.")
+
+    # Legacy records keep their previously stored (external) URL.
+    if not is_object_path(video.file_id):
+        if video.video_url:
+            return redirect(video.video_url)
+        raise Http404("This recording has no video file.")
+
+    range_header = request.headers.get("Range")
+    try:
+        obj = get_object(range_header=range_header, path=video.file_id)
+    except StorageError:
+        # Fall back to a presigned URL so playback still works if the direct
+        # stream fails (for example when the R2 credentials are wrong).
+        fallback = video.playback_url
+        if fallback:
+            return redirect(fallback)
+        raise Http404("Video is not available right now.")
+
+    return _stream_r2_object(obj, "video/mp4")
 
 
 @require_GET
