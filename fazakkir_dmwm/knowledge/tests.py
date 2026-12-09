@@ -12,7 +12,7 @@ import zipfile
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from library.content import extract_document_pages
@@ -366,6 +366,49 @@ class AnswerServiceTests(TestCase):
         self.assertIn("Recovered", result["answer"])
         self.assertEqual(call_provider.call_count, 2)
 
+    @patch("knowledge.answer.all_providers", return_value=[])
+    @patch("knowledge.answer.chat_provider")
+    @patch("knowledge.answer._call_provider", return_value=("Patience [S1].", ""))
+    @patch("knowledge.answer.build_context")
+    def test_answer_question_updates_the_given_interaction(
+        self, build_context, _call, chat_provider, _all
+    ):
+        chat_provider.return_value = object()
+        build_context.return_value = {
+            "text": "[S1] INTERNAL — BOOK: The Book, page 1",
+            "references": [
+                {
+                    "citation": "S1",
+                    "type": "book",
+                    "title": "The Book",
+                    "url": "/library/the-book/",
+                    "origin": "internal",
+                    "authority": "primary",
+                }
+            ],
+            "internal_count": 1,
+            "external_count": 0,
+            "retrieval_query": "q",
+        }
+        job = AskInteraction.objects.create(
+            user=self.user,
+            question="What is patience?",
+            status=AskInteraction.STATUS_PROCESSING,
+        )
+        result = answer_question(
+            question="What is patience?",
+            language="en",
+            history=[],
+            user=self.user,
+            interaction=job,
+        )
+        self.assertTrue(result["success"])
+        job.refresh_from_db()
+        self.assertEqual(job.status, AskInteraction.STATUS_ANSWERED)
+        self.assertIn("Patience", job.answer)
+        self.assertEqual(job.progress_stage, "")
+        self.assertEqual(AskInteraction.objects.count(), 1)
+
 
 class ExternalTriggerTests(TestCase):
     def test_orator_questions_always_research_externally(self):
@@ -380,7 +423,10 @@ class ExternalTriggerTests(TestCase):
         self.assertFalse(_wants_external("What is patience in Islam?", strong))
 
 
-class AskViewTests(TestCase):
+# TransactionTestCase: the ask job runs in a worker thread with its own
+# database connection, which cannot see rows created inside TestCase's
+# wrapping transaction (production autocommits, so this is test-only).
+class AskViewTests(TransactionTestCase):
     def setUp(self):
         User = get_user_model()
         self.user = User.objects.create_user(
@@ -396,34 +442,63 @@ class AskViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ask-shell")
 
-    @patch("knowledge.answer.answer_question")
-    def test_ask_send_streams_ndjson(self, answer_question_mock):
-        # The endpoint streams progress/result events so a slow model call
-        # cannot be reset by the ingress into a generic network error.
-        answer_question_mock.return_value = {
+    def _fake_answer(self, **kwargs):
+        job = kwargs["interaction"]
+        job.status = AskInteraction.STATUS_ANSWERED
+        job.answer = "Answer [S1]."
+        job.references = []
+        job.progress_stage = ""
+        job.save()
+        return {
             "success": True,
             "answer": "Answer [S1].",
             "references": [],
-            "interaction_id": 10,
+            "interaction_id": job.pk,
             "used_internal": True,
             "used_external": False,
         }
+
+    def _poll_done(self, job_id):
+        import time
+
+        for _ in range(100):
+            data = self.client.get(reverse("videos:ask_result", args=[job_id])).json()
+            if data["status"] == "done":
+                return data
+            time.sleep(0.05)
+        self.fail("ask job never completed")
+
+    @patch("knowledge.answer.answer_question")
+    def test_ask_send_starts_a_job_that_polling_completes(self, answer_question_mock):
+        # Generation runs in the background and the page polls for the
+        # result, so no single request has to survive a slow model call.
+        answer_question_mock.side_effect = self._fake_answer
         response = self.client.post(
             reverse("videos:ask_send"),
             {"question": "What is patience?", "language": "en"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("ndjson", response["Content-Type"])
-        import json as _json
+        payload = response.json()
+        self.assertTrue(payload["success"])
+        self.assertIn("job_id", payload)
 
-        lines = [
-            _json.loads(line)
-            for line in b"".join(response.streaming_content).decode().splitlines()
-            if line.strip()
-        ]
-        result = [m["data"] for m in lines if m.get("type") == "result"][0]
+        result = self._poll_done(payload["job_id"])
         self.assertTrue(result["success"])
+        self.assertIn("Answer", result["answer"])
         answer_question_mock.assert_called_once()
+
+    def test_ask_result_is_private_to_its_owner(self):
+        job = AskInteraction.objects.create(
+            user=self.user,
+            question="Q",
+            answer="A",
+            status=AskInteraction.STATUS_ANSWERED,
+        )
+        User = get_user_model()
+        other = User.objects.create_user(username="other", password="x")
+        self.client.force_login(other)
+        response = self.client.get(reverse("videos:ask_result", args=[job.pk]))
+        self.assertEqual(response.status_code, 404)
 
     def test_feedback_works_for_staff(self):
         interaction = AskInteraction.objects.create(question="Q", answer="A")
@@ -451,14 +526,7 @@ class AskViewTests(TestCase):
 
     @patch("knowledge.answer.answer_question")
     def test_ask_send_works_for_regular_visitors(self, answer_question_mock):
-        answer_question_mock.return_value = {
-            "success": True,
-            "answer": "Answer [S1].",
-            "references": [],
-            "interaction_id": 11,
-            "used_internal": True,
-            "used_external": False,
-        }
+        answer_question_mock.side_effect = self._fake_answer
         User = get_user_model()
         visitor = User.objects.create_user(username="visitor", password="x")
         self.client.force_login(visitor)
@@ -467,14 +535,9 @@ class AskViewTests(TestCase):
             {"question": "Who is Serigne Moustapha Sy?", "language": "en"},
         )
         self.assertEqual(response.status_code, 200)
-        import json as _json
-
-        lines = [
-            _json.loads(line)
-            for line in b"".join(response.streaming_content).decode().splitlines()
-            if line.strip()
-        ]
-        result = [m["data"] for m in lines if m.get("type") == "result"][0]
+        payload = response.json()
+        self.assertTrue(payload["success"])
+        result = self._poll_done(payload["job_id"])
         self.assertTrue(result["success"])
 
     def test_feedback_works_for_regular_visitors(self):

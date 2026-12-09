@@ -320,13 +320,15 @@ def answer_question(
     history: list[dict[str, str]],
     user=None,
     progress=None,
+    interaction=None,
 ) -> dict:
     """Answer one question and persist the interaction for review.
 
     ``progress``, when given, is called with a stage name ("searching",
     "research", "thinking") as the answer moves through retrieval, web
-    research and generation — the streaming endpoint forwards these so the
-    connection stays alive and the visitor sees what is happening.
+    research and generation. ``interaction``, when given, is the
+    pre-created processing row the caller polls: early failures and the
+    final answer are written back onto it instead of creating a new row.
     """
 
     def _progress(stage: str) -> None:
@@ -335,40 +337,42 @@ def answer_question(
                 progress(stage)
             except Exception:  # noqa: BLE001
                 pass
+
+    def _fail(message: str, status: int) -> dict:
+        if interaction is not None:
+            interaction.status = AskInteraction.STATUS_ERROR
+            interaction.error = message
+            interaction.progress_stage = ""
+            interaction.save(update_fields=["status", "error", "progress_stage"])
+        return {"success": False, "error": message, "status": status}
+
     question = (question or "").strip()[:MAX_QUESTION_CHARS]
     if not question:
-        return {
-            "success": False,
-            "error": "Ask a question first.",
-            "status": 400,
-        }
+        return _fail("Ask a question first.", 400)
 
     ask_settings = AskSettings.load()
     if not ask_settings.is_enabled:
-        return {
-            "success": False,
-            "error": "The AI assistant is temporarily unavailable.",
-            "status": 503,
-        }
+        return _fail("The AI assistant is temporarily unavailable.", 503)
 
     # Guard the paid API against runaway loops from one account.  Counts live
     # in the database so the limit is shared by every gunicorn worker.
     hourly_limit = int(getattr(settings, "AI_ASK_HOURLY_LIMIT", 40) or 0)
     is_staff = bool(getattr(user, "is_staff", False))
+    recent_questions = AskInteraction.objects.filter(
+        user=user, created_at__gte=timezone.now() - timedelta(hours=1)
+    )
+    if interaction is not None:
+        recent_questions = recent_questions.exclude(pk=interaction.pk)
     if (
         hourly_limit
         and getattr(user, "is_authenticated", False)
         and not is_staff
-        and AskInteraction.objects.filter(
-            user=user, created_at__gte=timezone.now() - timedelta(hours=1)
-        ).count()
-        >= hourly_limit
+        and recent_questions.count() >= hourly_limit
     ):
-        return {
-            "success": False,
-            "error": "You have reached the question limit for now. Please try again later.",
-            "status": 429,
-        }
+        return _fail(
+            "You have reached the question limit for now. Please try again later.",
+            429,
+        )
 
     provider = chat_provider()
     multi_model = bool(getattr(settings, "AI_ASK_MULTI_MODEL", False))
@@ -386,11 +390,7 @@ def answer_question(
                 providers.append(candidate)
                 seen_names.add(getattr(candidate, "name", None))
     if not providers:
-        return {
-            "success": False,
-            "error": "The AI assistant is not configured.",
-            "status": 503,
-        }
+        return _fail("The AI assistant is not configured.", 503)
     provider = providers[0]
     selected_providers = providers[: max(1, int(getattr(settings, "AI_ASK_MULTI_MAX", 3)))] if multi_model else providers[:3]
 
@@ -543,17 +543,39 @@ def answer_question(
             else AskInteraction.STATUS_NO_CONTEXT
         )
 
-    interaction = AskInteraction.objects.create(
-        user=user if getattr(user, "is_authenticated", False) else None,
-        question=question,
-        answer=answer or "",
-        language=(language or "")[:12],
-        status=status,
-        error=error,
-        references=context["references"],
-        used_internal=has_internal,
-        used_external=has_external,
-    )
+    if interaction is None:
+        interaction = AskInteraction.objects.create(
+            user=user if getattr(user, "is_authenticated", False) else None,
+            question=question,
+            answer=answer or "",
+            language=(language or "")[:12],
+            status=status,
+            error=error,
+            references=context["references"],
+            used_internal=has_internal,
+            used_external=has_external,
+        )
+    else:
+        interaction.answer = answer or ""
+        interaction.language = (language or "")[:12]
+        interaction.status = status
+        interaction.error = error
+        interaction.references = context["references"]
+        interaction.used_internal = has_internal
+        interaction.used_external = has_external
+        interaction.progress_stage = ""
+        interaction.save(
+            update_fields=[
+                "answer",
+                "language",
+                "status",
+                "error",
+                "references",
+                "used_internal",
+                "used_external",
+                "progress_stage",
+            ]
+        )
 
     # Guard against hallucinated citations: keep only markers that point to
     # sources we actually retrieved.

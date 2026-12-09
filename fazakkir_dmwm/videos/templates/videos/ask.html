@@ -895,50 +895,48 @@
             }
         }
 
+        // The answer is generated as a background job (see ask_send): the
+        // POST returns a job id at once and we poll until it lands. No
+        // single request has to survive the whole generation, so slow
+        // answers can no longer die as a generic network error.
+        const ASK_RESULT_URL = "{% url 'videos:ask_result' 999999 %}";
+        function pollResult(jobId, attempts) {
+            return fetch(ASK_RESULT_URL.replace("999999", jobId), {
+                headers: {"Accept": "application/json"},
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.status === "processing") {
+                        setThinkingStage(data.stage);
+                        if (attempts >= 90) {
+                            return {
+                                success: false,
+                                error: "{% trans 'The assistant is taking too long. Please try again.' %}",
+                            };
+                        }
+                        return new Promise(function (resolve) {
+                            setTimeout(resolve, 2000);
+                        }).then(function () {
+                            return pollResult(jobId, attempts + 1);
+                        });
+                    }
+                    return data;
+                });
+        }
+
         fetch("{% url 'videos:ask_send' %}", {
             method: "POST",
             headers: {"X-CSRFToken": csrf},
             body: body,
         })
             .then(function (response) {
-                const contentType = response.headers.get("Content-Type") || "";
-                if (
-                    response.body
-                    && typeof response.body.getReader === "function"
-                    && contentType.indexOf("ndjson") !== -1
-                ) {
-                    // Streamed answer: progress events and heartbeats keep
-                    // the connection alive while the model works, so a slow
-                    // answer can no longer die as a generic network error.
-                    const reader = response.body.getReader();
-                    const decoder = new TextDecoder();
-                    let buffer = "";
-                    let finalData = null;
-                    function pump() {
-                        return reader.read().then(function (chunk) {
-                            if (chunk.done) {
-                                return {ok: response.ok, data: finalData};
-                            }
-                            buffer += decoder.decode(chunk.value, {stream: true});
-                            const lines = buffer.split("\n");
-                            buffer = lines.pop();
-                            lines.forEach(function (line) {
-                                const trimmed = line.trim();
-                                if (!trimmed || trimmed.charAt(0) === ":") return;
-                                try {
-                                    const msg = JSON.parse(trimmed);
-                                    if (msg.type === "result") finalData = msg.data;
-                                    else if (msg.type === "progress") setThinkingStage(msg.stage);
-                                } catch (e) {}
-                            });
-                            return pump();
-                        });
-                    }
-                    return pump();
-                }
                 return response.json().then(function (data) {
-                    return {ok: response.ok, data: data};
+                    if (data.job_id) return pollResult(data.job_id, 0);
+                    return data;
                 });
+            })
+            .then(function (data) {
+                return {ok: true, data: data};
             })
             .then(function (result) {
                 thinking.remove();

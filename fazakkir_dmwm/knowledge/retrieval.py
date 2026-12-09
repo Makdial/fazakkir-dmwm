@@ -70,11 +70,18 @@ def _candidate_chunks(tokens: list[str]) -> list[KnowledgeChunk]:
     base = KnowledgeChunk.objects.select_related("book", "video", "short")
 
     candidates: list[KnowledgeChunk] = []
-    if tokens:
+    # Two-letter tokens ("sy" in an orator's name) substring-match most of
+    # the corpus and turn this prefilter into a full-table scan with a huge
+    # sort — the query that used to stall whole questions. Short tokens add
+    # nothing the reranker needs, so they never reach the database; and the
+    # LIMIT without ORDER BY lets the scan stop as soon as enough matches
+    # are found (reranking scores them anyway).
+    query_tokens = [token for token in tokens if len(token) >= 3][:8]
+    if query_tokens:
         query = Q()
-        for token in tokens[:8]:
+        for token in query_tokens:
             query |= Q(search_text__icontains=token)
-        candidates = list(base.filter(query).order_by("-updated_at")[:scan_limit])
+        candidates = list(base.filter(query)[:scan_limit])
 
     if len(candidates) < 10:
         seen = {chunk.pk for chunk in candidates}

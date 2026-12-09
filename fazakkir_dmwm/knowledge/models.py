@@ -256,10 +256,12 @@ class AskSettings(models.Model):
 class AskInteraction(models.Model):
     """One question/answer turn, including failures and unanswered questions."""
 
+    STATUS_PROCESSING = "processing"
     STATUS_ANSWERED = "answered"
     STATUS_NO_CONTEXT = "no_context"
     STATUS_ERROR = "error"
     STATUS_CHOICES = [
+        (STATUS_PROCESSING, "Processing"),
         (STATUS_ANSWERED, "Answered"),
         (STATUS_NO_CONTEXT, "Answered without matching sources"),
         (STATUS_ERROR, "Error"),
@@ -282,6 +284,9 @@ class AskInteraction(models.Model):
     references = models.JSONField(default=list, blank=True)
     used_internal = models.BooleanField(default=False)
     used_external = models.BooleanField(default=False)
+    # Current stage of a processing job ("searching" / "research" /
+    # "thinking"), polled by the Ask page while the answer is generated.
+    progress_stage = models.CharField(max_length=20, blank=True, default="")
     is_resolved = models.BooleanField(default=False)
     admin_notes = models.TextField(blank=True, default="")
     # A corrected, editor-approved answer. When ``use_as_example`` is set the

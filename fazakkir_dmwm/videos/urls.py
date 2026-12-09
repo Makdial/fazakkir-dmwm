@@ -50,6 +50,7 @@ urlpatterns = [
     path("notes/", views.my_notes, name="my_notes"),
     path("ask/", views.ask, name="ask"),
     path("ask/send/", views.ask_send, name="ask_send"),
+    path("ask/result/<int:interaction_id>/", views.ask_result, name="ask_result"),
     path("ask/feedback/", knowledge_views.feedback, name="ask_feedback"),
     path("activity/", views.my_activity, name="my_activity"),
     path("<int:video_id>/playback/", views.video_playback, name="playback"),

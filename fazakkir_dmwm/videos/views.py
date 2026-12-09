@@ -6,7 +6,6 @@ import hashlib
 import json
 import logging
 import os
-import queue as queue_module
 import re
 import tempfile
 import threading
@@ -2032,17 +2031,24 @@ _ASK_CONCURRENCY = threading.BoundedSemaphore(2)
 
 @require_POST
 def ask_send(request):
-    """Answer a question with the hybrid RAG service and log the interaction.
+    """Start answering a question in the background; return the job id at once.
 
-    The answer is streamed as NDJSON events — progress stages, heartbeat
-    comments while the model thinks, then one final result event — so an
-    ingress with a short idle timeout can never reset a slow answer into
-    the browser's generic "Network error." The generation itself runs in a
-    worker thread feeding that stream, behind the concurrency cap above.
+    Generation (library scan + web research + model call) routinely takes
+    longer than production ingresses allow a single request to live, which
+    used to surface in the browser as a generic "Network error" — and, with
+    every worker thread held by slow generations, took the whole site down
+    with it. So this returns immediately with a processing AskInteraction
+    row; a worker thread fills it in while the page polls ask_result. The
+    concurrency cap ensures Ask can never occupy every worker thread.
     """
-    from knowledge.answer import answer_question, clean_history
+    from knowledge.answer import clean_history
+    from knowledge.models import AskInteraction
 
     question = (request.POST.get("question") or "").strip()
+    if not question:
+        return JsonResponse(
+            {"success": False, "error": _("Ask a question first.")}, status=400
+        )
     language = (request.POST.get("language") or request.LANGUAGE_CODE or "en").strip()
     history = clean_history(request.POST.get("history"))
 
@@ -2055,52 +2061,69 @@ def ask_send(request):
             status=429,
         )
 
-    events = queue_module.Queue()
+    job = AskInteraction.objects.create(
+        user=request.user if request.user.is_authenticated else None,
+        question=question,
+        language=language[:12],
+        status=AskInteraction.STATUS_PROCESSING,
+        progress_stage="searching",
+    )
 
     def progress(stage):
-        events.put({"type": "progress", "stage": stage})
+        AskInteraction.objects.filter(pk=job.pk).update(progress_stage=stage)
 
     def run():
+        from knowledge.answer import answer_question
+
         try:
-            result = answer_question(
+            answer_question(
                 question=question,
                 language=language,
                 history=history,
                 user=request.user,
                 progress=progress,
+                interaction=job,
             )
         except Exception:  # noqa: BLE001
             logger.exception("Ask DMWM failed")
-            result = {
-                "success": False,
-                "error": _("The assistant could not complete that request. Please try again."),
-                "status": 502,
-            }
-        events.put({"type": "result", "data": result})
-        _ASK_CONCURRENCY.release()
-        connection.close()
+            AskInteraction.objects.filter(pk=job.pk).update(
+                status=AskInteraction.STATUS_ERROR,
+                error=_("The assistant could not complete that request. Please try again."),
+                progress_stage="",
+            )
+        finally:
+            _ASK_CONCURRENCY.release()
+            connection.close()
 
-    worker = threading.Thread(target=run, daemon=True, name="ask-dmwm")
-    worker.start()
+    threading.Thread(target=run, daemon=True, name="ask-dmwm").start()
+    return JsonResponse({"job_id": job.pk, "status": "processing", "success": True})
 
-    def generate():
-        yield json.dumps({"type": "started"}) + "\n"
-        while True:
-            try:
-                item = events.get(timeout=2)
-            except queue_module.Empty:
-                if not worker.is_alive() and events.empty():
-                    break
-                yield ": heartbeat\n"
-                continue
-            yield json.dumps(item) + "\n"
-            if item.get("type") == "result":
-                break
 
-    response = StreamingHttpResponse(generate(), content_type="application/x-ndjson")
-    response["Cache-Control"] = "no-cache"
-    response["X-Accel-Buffering"] = "no"
-    return response
+@require_GET
+def ask_result(request, interaction_id):
+    """Poll one Ask job: processing stage, or the finished answer payload."""
+    from knowledge.models import AskInteraction
+
+    job = get_object_or_404(AskInteraction, pk=interaction_id)
+    if job.user_id and job.user_id != getattr(request.user, "id", None) \
+            and not getattr(request.user, "is_staff", False):
+        raise Http404("Unknown job.")
+    if job.status == AskInteraction.STATUS_PROCESSING:
+        return JsonResponse(
+            {"status": "processing", "stage": job.progress_stage or "thinking"}
+        )
+    return JsonResponse(
+        {
+            "status": "done",
+            "success": job.status != AskInteraction.STATUS_ERROR,
+            "answer": job.answer,
+            "error": job.error,
+            "references": job.references or [],
+            "interaction_id": job.pk,
+            "used_internal": job.used_internal,
+            "used_external": job.used_external,
+        }
+    )
 
 
 def my_activity(request):

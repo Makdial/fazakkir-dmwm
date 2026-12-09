@@ -2681,3 +2681,7 @@ msgstr "À propos"
 # Ask streaming progress
 msgid "Writing the answer…"
 msgstr "Rédaction de la réponse…"
+
+# Ask job polling timeout
+msgid "The assistant is taking too long. Please try again."
+msgstr "L'assistant met trop de temps. Veuillez réessayer."
