@@ -211,6 +211,17 @@
         return url.indexOf("/video-stream/") !== -1 ? "video" : "audio";
     }
 
+    // The stable same-origin thumbnail address for a saved entry. Entries
+    // saved before thumbnails were stored have none, but their stream URL
+    // still carries the recording id it can be derived from — on desktop
+    // and mobile alike — instead of relying on a signed link that expires.
+    function thumbUrlFor(item) {
+        if (item && item.thumb) return item.thumb;
+        var url = item && item.url ? String(item.url) : "";
+        var match = /\/(\d+)\/(?:audio-stream|video-stream)\/?$/.exec(url);
+        return match ? "/" + match[1] + "/thumbnail/" : "";
+    }
+
     function save(url, title, kind, thumb) {
         // The request carries no Range header, so the stream endpoints answer
         // with the complete file. Anything else — above all a 206 partial
@@ -536,10 +547,22 @@
             toasts: document.getElementById("offlineToasts"),
         };
 
+        var storedItems = readStore().filter(function (item) {
+            return item && typeof item.url === "string" && item.url;
+        });
+        var thumbBackfilled = false;
+        storedItems.forEach(function (item) {
+            if (!item.thumb) {
+                var derivedThumb = thumbUrlFor(item);
+                if (derivedThumb) {
+                    item.thumb = derivedThumb;
+                    thumbBackfilled = true;
+                }
+            }
+        });
+
         var state = {
-            items: readStore().filter(function (item) {
-                return item && typeof item.url === "string" && item.url;
-            }),
+            items: storedItems,
             view: [],
             query: "",
             sort: prefs.sort,
@@ -555,6 +578,8 @@
             progressAt: 0,
             destroyed: false,
         };
+
+        if (thumbBackfilled) writeStore(storedItems);
 
         var durationObserver = null;
         var durationAudio = null;

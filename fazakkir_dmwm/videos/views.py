@@ -611,6 +611,24 @@ def video_stream(request, video_id):
 
 
 @require_GET
+def video_thumbnail(request, video_id):
+    """Redirect to the recording's current thumbnail URL.
+
+    A stable same-origin address for the picture: offline saves store this
+    URL, so the thumbnail keeps working long after any presigned R2 link
+    used to fetch it has expired. The service worker caches the image
+    served here next to the saved recording.
+    """
+    video = get_object_or_404(Video.objects, id=video_id)
+    url = video.display_thumbnail_url
+    if not url:
+        raise Http404("This recording has no thumbnail.")
+    response = redirect(url)
+    response["Cache-Control"] = "private, max-age=300"
+    return response
+
+
+@require_GET
 def audio_status(request, video_id):
     """JSON endpoint the video page polls while an MP3 is being generated."""
     # A sleeping host can kill the worker; release any job it abandoned.

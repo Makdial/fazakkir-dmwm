@@ -1154,6 +1154,21 @@
     border-color: transparent #fff transparent transparent;
 }
 
+/* --- Desktop ------------------------------------------------------------- */
+
+/* Roomier covers on wide screens, so a recording's thumbnail reads as a
+   thumbnail rather than a postage stamp. */
+@media (min-width: 721px) {
+    .offline-card {
+        grid-template-columns: 116px minmax(0, 1fr);
+    }
+
+    .offline-cover {
+        width: 116px;
+        height: 116px;
+    }
+}
+
 /* --- Responsive ---------------------------------------------------------- */
 
 @media (max-width: 800px) {

@@ -1448,6 +1448,51 @@ class MyActivityTests(TestCase):
         self.assertIn("No activity yet", content)
 
 
+class VideoThumbnailTests(TestCase):
+    """The stable same-origin thumbnail address stored with offline saves."""
+
+    def setUp(self):
+        self.user = make_user("owner")
+
+    def test_no_thumbnail_returns_404(self):
+        video = make_video(self.user, title="Plain")
+        response = self.client.get(reverse("videos:video_thumbnail", args=[video.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_redirects_to_the_stored_thumbnail(self):
+        video = make_video(
+            self.user,
+            title="Pictured",
+            thumbnail_url="https://cdn.example.com/thumb.jpg",
+        )
+        response = self.client.get(reverse("videos:video_thumbnail", args=[video.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "https://cdn.example.com/thumb.jpg")
+
+    def test_youtube_recording_uses_its_youtube_thumbnail(self):
+        video = make_video(
+            self.user,
+            title="From YouTube",
+            file_id="",
+            video_url="",
+            youtube_url="https://www.youtube.com/watch?v=abcdefghijk",
+        )
+        response = self.client.get(reverse("videos:video_thumbnail", args=[video.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"],
+            "https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg",
+        )
+
+    @mock.patch("videos.r2_storage.resolve_url")
+    def test_object_thumbnail_redirects_to_the_resolved_url(self, resolve_url):
+        resolve_url.return_value = "https://r2.example.com/signed-thumb.jpg"
+        video = make_video(self.user, title="Stored", thumbnail_file_id="thumbnails/x.jpg")
+        response = self.client.get(reverse("videos:video_thumbnail", args=[video.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "https://r2.example.com/signed-thumb.jpg")
+
+
 class VideoCardDownloadTests(TestCase):
     def setUp(self):
         self.user = make_user("uploader")
@@ -1698,10 +1743,9 @@ class OfflineSupportTests(TestCase):
         self.assertIn('data-offline-url="/%d/video-stream/"' % self.video.id, content)
         self.assertIn('data-offline-kind="video"', content)
         # The thumbnail is saved with the recording so its offline card can
-        # show the recording's own picture.
-        self.assertIn(
-            'data-offline-thumb="https://cdn.example.com/listen-thumb.jpg"', content
-        )
+        # show the recording's own picture — via the stable same-origin
+        # address, which keeps working after any signed link expires.
+        self.assertIn('data-offline-thumb="/%d/thumbnail/"' % self.video.id, content)
         self.assertIn('"audio_url": "/%d/audio-stream/"' % self.video.id, content)
 
     def test_audio_only_detail_saves_the_entire_mp3(self):
@@ -1735,11 +1779,19 @@ class OfflineSupportTests(TestCase):
         # offline card can render it.
         self.assertIn("data-offline-thumb", script)
         self.assertIn("offline-cover-img", script)
+        # Entries saved before thumbnails were stored derive the stable
+        # thumbnail address from their stream URL instead of showing only
+        # the generated gradient art.
+        self.assertIn("thumbUrlFor", script)
+        self.assertIn('"/thumbnail/"', script)
 
     def test_service_worker_serves_saved_videos_and_audio(self):
         body = self.client.get(reverse("service_worker")).content.decode()
         self.assertIn("video-stream", body)
         self.assertIn("audio-stream", body)
+        # ...and keeps a copy of each saved recording's thumbnail for the
+        # offline cards.
+        self.assertIn("serveSavedImage", body)
 
     def test_base_page_links_manifest(self):
         content = self.client.get(reverse("videos:list")).content.decode()

@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v9";
+const SHELL_CACHE = "fazakkir-shell-v10";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -114,14 +114,38 @@ self.addEventListener("fetch", (event) => {
     // there is one (it is what makes the offline cards show their pictures
     // without a connection); everything else goes straight to the network.
     if (request.destination === "image") {
-        event.respondWith(
-            caches
-                .open(MEDIA_CACHE)
-                .then((cache) => cache.match(request.url, { ignoreSearch: true }))
-                .then((cached) => cached || fetch(request))
-        );
+        event.respondWith(serveSavedImage(request));
     }
 });
+
+// Serves a saved recording's thumbnail from the media cache when offline.
+// Online, the stable /<id>/thumbnail/ address is fetched and its picture
+// kept next to the recording for next time — best effort, since a
+// cross-origin response without CORS can be displayed but not stored.
+async function serveSavedImage(request) {
+    const cache = await caches.open(MEDIA_CACHE);
+    const cached = await cache.match(request.url, { ignoreSearch: true });
+    if (cached) return cached;
+
+    let response;
+    try {
+        response = await fetch(request.url, { mode: "cors" });
+    } catch (e) {
+        response = await fetch(request);
+    }
+    if (
+        response &&
+        response.ok &&
+        /\/thumbnail\/?$/.test(new URL(request.url).pathname)
+    ) {
+        try {
+            await cache.put(request.url, response.clone());
+        } catch (e) {
+            /* storing is best effort; the picture still shows online */
+        }
+    }
+    return response;
+}
 
 async function serveMedia(request) {
     const cache = await caches.open(MEDIA_CACHE);

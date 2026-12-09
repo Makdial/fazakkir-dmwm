@@ -125,7 +125,7 @@
                 <button type="button" class="download-btn offline-btn" id="offlineToggle"
                         data-offline-url="{% if video.has_video %}{% url 'videos:video_stream' video.id %}{% else %}{% url 'videos:audio_stream' video.id %}{% endif %}"
                         data-offline-kind="{% if video.has_video %}video{% else %}audio{% endif %}"
-                        data-offline-thumb="{{ video.display_thumbnail_url }}"
+                        data-offline-thumb="{% if video.display_thumbnail_url %}{% url 'videos:video_thumbnail' video.id %}{% endif %}"
                         data-offline-title="{{ video.title }}"
                         data-label-save="{% trans 'Save offline' %}"
                         data-label-saved="{% trans 'Saved offline' %}"
