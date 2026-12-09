@@ -4354,6 +4354,14 @@ class BackgroundPlaybackTests(TestCase):
             "showRelatedPreview",
             "Loop this video",
             "upnext-overlay",
+            # The preview appears in the closing seconds (not only at the
+            # end event), the countdown is deadline-based, an autoplay
+            # hand-off is retried when metadata arrives, and a listing's
+            # next card is the fallback in the mini player.
+            "maybeShowUpNextPreview",
+            "nextVideoInList",
+            "autoplayWanted",
+            "deadline",
         ):
             self.assertIn(needle, content)
 

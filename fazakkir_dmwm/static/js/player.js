@@ -64,6 +64,11 @@
     let upNextTimer = null
     let upNextOnPlay = null
     let upNextOnLoop = null
+    let upNextDismissed = false
+    // Set when the current item must start playing (an autoplay hand-off);
+    // retried once metadata arrives if the first play() was refused.
+    let autoplayWanted = false
+    let autoplayAttempts = 0
 
     const NOW_KEY = "fazakkir-now"
     const SUBTITLE_KEY = "fazakkir-subtitle"
@@ -428,7 +433,11 @@
         } else {
             attach(data, options.resumeAt || 0)
         }
-        if (options.autoplay) playNow()
+        if (options.autoplay) {
+            autoplayWanted = true
+            autoplayAttempts = 0
+            playNow()
+        }
     }
 
     function attach(data, resume) {
@@ -437,6 +446,10 @@
         resumeAt = 0
         pendingSeek = resume || 0
         resetRepeatPoints()
+        upNextDismissed = false
+        hideUpNextPreview()
+        autoplayWanted = false
+        autoplayAttempts = 0
 
         videoPlayer.pause()
         audioPlayer.pause()
@@ -487,8 +500,13 @@
         const attempt = activePlayer.play()
         if (attempt && typeof attempt.catch === "function") {
             attempt.catch(err => {
-                // Usually the browser's autoplay policy. Reveal the bar so the
-                // play button is reachable rather than failing silently.
+                // Usually the browser's autoplay policy, or a play() issued
+                // before the new source could load (its load was then
+                // interrupted). Keep the intent: the retry on
+                // loadedmetadata/canplay starts it as soon as it can.
+                autoplayAttempts += 1
+                // Reveal the bar so the play button is reachable rather than
+                // failing silently.
                 showControls()
                 console.warn("playback was refused", err)
             })
@@ -689,7 +707,10 @@
         cancelBtn.className = "upnext-btn upnext-close"
         cancelBtn.textContent = "×"
         cancelBtn.setAttribute("aria-label", labels.cancel || "Cancel")
-        cancelBtn.addEventListener("click", hideUpNextPreview)
+        cancelBtn.addEventListener("click", () => {
+            upNextDismissed = true
+            hideUpNextPreview()
+        })
 
         actions.appendChild(playNowBtn)
         actions.appendChild(loopBtnEl)
@@ -719,7 +740,7 @@
     // YouTube's autoplay dialog: the following video starts when the count
     // reaches zero, "Play now" starts it at once, "Loop this video" replays
     // the current one instead, and cancelling simply stays put.
-    function showUpNextPreview(options) {
+    function showUpNextPreview(options, seconds) {
         options = options || {}
         const ui = ensureUpNextOverlay()
         if (!ui || typeof options.onPlay !== "function") return false
@@ -738,10 +759,13 @@
         }
         ui.root.hidden = false
 
-        let remaining = 5
-        ui.count.textContent = String(remaining)
+        // Deadline-based rather than tick-counting: a throttled timer in a
+        // background tab still fires the hand-off once the moment has passed.
+        const total = Math.max(1, Math.round(Number(seconds) || 5))
+        const deadline = Date.now() + total * 1000
+        ui.count.textContent = String(total)
         upNextTimer = setInterval(() => {
-            remaining -= 1
+            const remaining = Math.ceil((deadline - Date.now()) / 1000)
             if (remaining <= 0) {
                 const cb = upNextOnPlay
                 hideUpNextPreview()
@@ -749,7 +773,7 @@
                 return
             }
             ui.count.textContent = String(remaining)
-        }, 1000)
+        }, 250)
         return true
     }
 
@@ -761,7 +785,7 @@
         if (attempt && typeof attempt.catch === "function") attempt.catch(() => {})
     }
 
-    function showQueuePreview() {
+    function showQueuePreview(seconds) {
         const queue = window.FZ && window.FZ.queue
         if (!queue || typeof queue.items !== "function") return false
         const entries = queue.items()
@@ -772,10 +796,10 @@
             thumb: entry.thumbnail_url || "",
             onPlay: () => playNextFromQueue(),
             onLoop: replayCurrentWithLoop,
-        })
+        }, seconds)
     }
 
-    function showRelatedPreview(link) {
+    function showRelatedPreview(link, seconds) {
         const href = link.getAttribute("href")
         if (!href) return false
         const titleEl = link.querySelector(".related-title")
@@ -793,7 +817,58 @@
                 }
             },
             onLoop: replayCurrentWithLoop,
-        })
+        }, seconds)
+    }
+
+    // The preview appears in the last few seconds, like YouTube's end
+    // screen, rather than after the end event: by then the countdown is
+    // already running and the hand-off happens the moment playback ends.
+    // Seeking back out of the closing seconds dismisses it again.
+    function maybeShowUpNextPreview(element) {
+        if (!element || element !== activePlayer || !item || !docked) return
+        const duration = Number(element.duration)
+        if (!isFinite(duration) || duration <= 0) return
+        const remaining = duration - (Number(element.currentTime) || 0)
+        if (remaining > 6) {
+            upNextDismissed = false
+            if (upNextOverlay && !upNextOverlay.root.hidden) hideUpNextPreview()
+            return
+        }
+        if (upNextDismissed || sleepAtEnd || loopOne) return
+        if (upNextOverlay && !upNextOverlay.root.hidden) return
+        if (remaining > 5.5 || remaining <= 0) return
+        const seconds = Math.max(1, Math.ceil(remaining))
+        if (queueCount()) {
+            showQueuePreview(seconds)
+            return
+        }
+        const nextLink = document.querySelector(".related-card")
+        if (nextLink && nextLink.getAttribute("href")) {
+            showRelatedPreview(nextLink, seconds)
+        }
+    }
+
+    // In a grid (home/search/category) the "next video on the list" is the
+    // card after the current one, which is how the mini player carries on
+    // when there is no queue and no Up next sidebar.
+    function nextVideoInList() {
+        if (!item) return null
+        let cards
+        try {
+            cards = document.querySelectorAll(".video-card")
+        } catch (e) {
+            return null
+        }
+        let at = -1
+        for (let i = 0; i < cards.length; i++) {
+            const href = cards[i].getAttribute && cards[i].getAttribute("href")
+            if (href && href.replace(/\/$/, "") === "/" + item.id) {
+                at = i
+                break
+            }
+        }
+        if (at === -1 || at + 1 >= cards.length) return null
+        return cards[at + 1].getAttribute("href")
     }
 
     function onEnded() {
@@ -807,6 +882,13 @@
             try { activePlayer.currentTime = 0 } catch (e) {}
             const attempt = activePlayer.play()
             if (attempt && typeof attempt.catch === "function") attempt.catch(() => {})
+            return
+        }
+        // The preview was already counting down before the end: carry on now.
+        if (upNextOverlay && !upNextOverlay.root.hidden && upNextOnPlay) {
+            const cb = upNextOnPlay
+            hideUpNextPreview()
+            cb()
             return
         }
         if (queueCount()) {
@@ -828,6 +910,18 @@
                 window.FZ.nav.navigate(nextUrl)
             } else {
                 window.location.href = nextUrl
+            }
+            return
+        }
+        // Mini player over a listing: carry on with the next card in it.
+        var listNextUrl = nextVideoInList()
+        if (listNextUrl) {
+            pendingAutoplay = true
+            var listUrl = withAutoplay(listNextUrl)
+            if (window.FZ && window.FZ.nav && typeof window.FZ.nav.navigate === "function") {
+                window.FZ.nav.navigate(listUrl)
+            } else {
+                window.location.href = listUrl
             }
         }
     }
@@ -1328,6 +1422,7 @@
                 ) {
                     try { activePlayer.currentTime = abStart } catch (e) {}
                 }
+                maybeShowUpNextPreview(element)
             })
             ;["seeked", "ratechange", "loadedmetadata", "play"].forEach(name =>
                 element.addEventListener(name, captionTick))
@@ -1343,6 +1438,18 @@
                     const rate = savedRate()
                     if (rateSelect) rateSelect.value = String(rate)
                     element.playbackRate = rate
+                    // An autoplay hand-off whose first play() was issued
+                    // before the source could load gets its second chance now.
+                    if (autoplayWanted && element.paused && autoplayAttempts < 3) {
+                        autoplayAttempts += 1
+                        playNow()
+                    }
+                }
+            })
+            element.addEventListener("canplay", () => {
+                if (element === activePlayer && autoplayWanted && element.paused && autoplayAttempts < 3) {
+                    autoplayAttempts += 1
+                    playNow()
                 }
             })
             element.addEventListener("pause", saveNow)
@@ -1351,6 +1458,8 @@
             element.addEventListener("ended", onEnded)
             element.addEventListener("play", () => {
                 hideUpNextPreview()
+                autoplayWanted = false
+                autoplayAttempts = 0
                 refreshBigPlay()
                 if (shouldAutoHide()) hideControls()
                 refreshPlayPauseIcon()
