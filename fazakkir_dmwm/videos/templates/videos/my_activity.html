@@ -9,37 +9,90 @@
 
 {% block content %}
 <div class="activity-page">
-    <h1>{% trans "My activity" %}</h1>
-    <p class="activity-intro">{% trans "A timeline of what you have watched, liked, commented on and saved." %}</p>
+    <div class="activity-hero">
+        <div class="activity-hero-copy">
+            <h1>{% trans "My activity" %}</h1>
+            <p class="activity-intro">{% trans "A timeline of what you have watched, liked, commented on and saved." %}</p>
+        </div>
+    </div>
+
+    {% if total_count %}
+    <nav class="activity-filters" aria-label="{% trans 'My activity' %}">
+        <a href="{% url 'videos:my_activity' %}" class="activity-chip{% if not active_verb %} is-active{% endif %}"{% if not active_verb %} aria-current="true"{% endif %}>
+            {% trans "All activity" %} <span class="activity-chip-count">{{ total_count }}</span>
+        </a>
+        {% for filter in verb_filters %}
+        <a href="{% url 'videos:my_activity' %}?verb={{ filter.verb }}" class="activity-chip{% if active_verb == filter.verb %} is-active{% endif %}"{% if active_verb == filter.verb %} aria-current="true"{% endif %}>
+            {{ filter.label }} <span class="activity-chip-count">{{ filter.count }}</span>
+        </a>
+        {% endfor %}
+    </nav>
 
     {% if activities %}
-    <ul class="activity-list">
-        {% for a in activities %}
-        <li class="activity-item">
-            <span class="activity-icon">
-                {% if a.verb == "watched" %}▶
-                {% elif a.verb == "liked" %}👍
-                {% elif a.verb == "disliked" %}👎
-                {% elif a.verb == "commented" %}💬
-                {% elif a.verb == "noted" %}📝
-                {% elif a.verb == "playlist_add" %}📋
-                {% elif a.verb == "uploaded" %}⬆
-                {% elif a.verb == "downloaded" %}⬇
-                {% else %}•{% endif %}
-            </span>
-            <div class="activity-body">
-                <span class="activity-verb">{{ a.get_verb_display }}</span>
-                {% if a.video %}
-                <a href="{% url 'videos:detail' a.video.id %}" class="activity-title">{{ a.title }}</a>
-                {% else %}
-                <span class="activity-title">{{ a.title }}</span>
-                {% endif %}
-                {% if a.detail %}<span class="activity-detail">— {{ a.detail }}</span>{% endif %}
-                <span class="activity-date">{{ a.created_at|date:"M d, Y H:i" }}</span>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
+    {% regroup activities by created_at.date as day_groups %}
+    {% for day in day_groups %}
+    <section class="activity-day" aria-label="{{ day.grouper|date:'M d, Y' }}">
+        <h2 class="activity-day-title">
+            {% if day.grouper == today %}{% trans "Today" %}
+            {% elif day.grouper == yesterday %}{% trans "Yesterday" %}
+            {% else %}{{ day.grouper|date:"M d, Y" }}{% endif %}
+        </h2>
+        <ul class="activity-grid">
+            {% for a in day.list %}
+            <li class="activity-card">
+                <div class="video-thumbnail activity-thumb">
+                    {% if a.video %}
+                    <a class="activity-thumb-link" href="{% url 'videos:detail' a.video.id %}" aria-label="{{ a.video.title }}">
+                        {% if a.video.display_thumbnail_url %}
+                        <img src="{{ a.video.display_thumbnail_url }}" alt="" loading="lazy">
+                        {% else %}
+                        <span class="thumbnail-placeholder">▶</span>
+                        {% endif %}
+                    </a>
+                    {% else %}
+                    <span class="activity-thumb-letter" aria-hidden="true">{{ a.title|slice:":1" }}</span>
+                    {% endif %}
+                    {% if a.video.duration_seconds %}
+                    <span class="video-duration">{{ a.video.duration_formatted }}</span>
+                    {% endif %}
+                    {% if a.video.has_audio %}
+                    <span class="audio-badge" title="{% trans 'Audio available' %}">🎵</span>
+                    {% endif %}
+                    <span class="activity-verb-pill">
+                        {% if a.verb == "watched" %}▶
+                        {% elif a.verb == "liked" %}👍
+                        {% elif a.verb == "disliked" %}👎
+                        {% elif a.verb == "commented" %}💬
+                        {% elif a.verb == "noted" %}📝
+                        {% elif a.verb == "playlist_add" %}📋
+                        {% elif a.verb == "uploaded" %}⬆
+                        {% elif a.verb == "downloaded" %}⬇
+                        {% else %}•{% endif %}
+                        {{ a.get_verb_display }}
+                    </span>
+                </div>
+                <div class="activity-card-body">
+                    {% if a.video %}
+                    <a href="{% url 'videos:detail' a.video.id %}" class="activity-title">{{ a.title }}</a>
+                    {% else %}
+                    <span class="activity-title">{{ a.title }}</span>
+                    {% endif %}
+                    {% if a.detail %}<p class="activity-detail">{{ a.detail }}</p>{% endif %}
+                    <span class="activity-date">{{ a.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">📊</span>
+        <h2>{% trans "Nothing here yet" %}</h2>
+        <p>{% trans "Try a different filter, or come back after you have watched, liked or commented on a recording." %}</p>
+        <a href="{% url 'videos:my_activity' %}" class="btn-small">{% trans "All activity" %}</a>
+    </div>
+    {% endif %}
     {% else %}
     <div class="empty-state">
         <span class="empty-icon">📊</span>

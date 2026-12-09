@@ -211,7 +211,7 @@
         return url.indexOf("/video-stream/") !== -1 ? "video" : "audio";
     }
 
-    function save(url, title, kind) {
+    function save(url, title, kind, thumb) {
         // The request carries no Range header, so the stream endpoints answer
         // with the complete file. Anything else — above all a 206 partial
         // response — must never be stored as though it were the whole
@@ -253,7 +253,21 @@
                                     kind === "video" || kind === "audio"
                                         ? kind
                                         : itemKind({ url: url }),
+                                thumb: thumb || "",
                             });
+                            if (!thumb) return;
+                            // Best effort: keep a copy of the thumbnail so the
+                            // card still shows it with no connection. A failed
+                            // image fetch never undoes the completed media save.
+                            return fetch(thumb, { mode: "cors" })
+                                .then(function (imageResponse) {
+                                    if (imageResponse && imageResponse.ok) {
+                                        return cache.put(thumb, imageResponse.clone());
+                                    }
+                                })
+                                .catch(function () {
+                                    /* gradient cover art remains the fallback */
+                                });
                         });
                     });
                 });
@@ -412,6 +426,7 @@
         var kind =
             button.getAttribute("data-offline-kind") ||
             (url && url.indexOf("/video-stream/") !== -1 ? "video" : "audio");
+        var thumb = button.getAttribute("data-offline-thumb") || "";
         var title = button.getAttribute("data-offline-title") || document.title;
         var labelSave = button.getAttribute("data-label-save") || "Save offline";
         var labelSaved = button.getAttribute("data-label-saved") || "Saved offline";
@@ -464,7 +479,7 @@
             ask.then(function (ok) {
                 if (!ok) return;
                 button.disabled = true;
-                var action = saved ? drop(url) : save(url, title, kind);
+                var action = saved ? drop(url) : save(url, title, kind, thumb);
                 return action
                     .then(function () {
                         render(!saved);
@@ -649,6 +664,26 @@
             badge.appendChild(equalizer);
 
             cover.appendChild(letter);
+
+            // The recording's own thumbnail, when one was stored with the
+            // save. It sits over the gradient letter and removes itself if
+            // it cannot be loaded (for example a long-expired signed URL),
+            // leaving the generated cover art as the fallback.
+            if (item.thumb) {
+                var thumbImg = document.createElement("img");
+                thumbImg.className = "offline-cover-img";
+                thumbImg.src = item.thumb;
+                thumbImg.alt = "";
+                thumbImg.loading = "lazy";
+                thumbImg.setAttribute("aria-hidden", "true");
+                thumbImg.addEventListener("error", function () {
+                    if (thumbImg.parentNode) {
+                        thumbImg.parentNode.removeChild(thumbImg);
+                    }
+                });
+                cover.appendChild(thumbImg);
+            }
+
             cover.appendChild(badge);
             cover.addEventListener("click", function () {
                 toggleItem(item);
@@ -1013,8 +1048,20 @@
             var title = safeTitle(item, strings.titleFallback);
             refs.title.textContent = title;
             refs.title.title = title;
-            refs.cover.textContent = firstLetter(item.title);
-            refs.cover.style.backgroundImage = coverGradient(item.title);
+            if (item.thumb) {
+                refs.cover.textContent = "";
+                refs.cover.style.backgroundImage =
+                    'url("' +
+                    String(item.thumb)
+                        .replace(/\\/g, "%5C")
+                        .replace(/"/g, "%22")
+                        .replace(/\(/g, "%28")
+                        .replace(/\)/g, "%29") +
+                    '")';
+            } else {
+                refs.cover.textContent = firstLetter(item.title);
+                refs.cover.style.backgroundImage = coverGradient(item.title);
+            }
             updatePlayerSub();
         }
 

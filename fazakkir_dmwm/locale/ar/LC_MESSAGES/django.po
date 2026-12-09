@@ -2628,3 +2628,16 @@ msgstr "على هذا الجهاز"
 
 msgid "saved tracks"
 msgstr "مقاطع محفوظة"
+
+# My activity cards
+msgid "All activity"
+msgstr "كل النشاط"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "Nothing here yet"
+msgstr "لا يوجد شيء هنا بعد"
+
+msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
+msgstr "جرّب مرشحًا آخر، أو عُد بعد مشاهدة أو إعجاب أو تعليق على تسجيل."

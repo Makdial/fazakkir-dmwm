@@ -1,6 +1,7 @@
 import base64
 import binascii
 import hashlib
+from datetime import timedelta
 import hashlib
 import logging
 import os
@@ -15,6 +16,7 @@ from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpRespon
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
@@ -1992,12 +1994,46 @@ def ask_send(request):
 def my_activity(request):
     if not request.user.is_authenticated:
         return redirect("accounts:login")
+
+    # Optional ?verb= filter (for example ?verb=watched). An unknown value is
+    # ignored rather than erroring, so a stale bookmark just shows everything.
+    verb_labels = dict(Activity.VERB_CHOICES)
+    selected_verb = request.GET.get("verb", "")
+    if selected_verb not in verb_labels:
+        selected_verb = ""
+
+    user_activities = Activity.objects.filter(user=request.user)
+
+    # Filter chips with their counts, in the model's verb order.
+    counts = {
+        row["verb"]: row["n"] for row in user_activities.values("verb").annotate(n=Count("id"))
+    }
+    verb_filters = [
+        {"verb": verb, "label": label, "count": counts[verb]}
+        for verb, label in Activity.VERB_CHOICES
+        if verb in counts
+    ]
+
+    if selected_verb:
+        user_activities = user_activities.filter(verb=selected_verb)
+
     activities = (
-        Activity.objects.filter(user=request.user)
-        .select_related("video")
-        .order_by("-created_at")[:200]
+        user_activities.select_related("video").order_by("-created_at")[:200]
     )
-    return render(request, "videos/my_activity.html", {"activities": activities})
+
+    today = timezone.localdate()
+    return render(
+        request,
+        "videos/my_activity.html",
+        {
+            "activities": activities,
+            "verb_filters": verb_filters,
+            "active_verb": selected_verb,
+            "total_count": sum(counts.values()),
+            "today": today,
+            "yesterday": today - timedelta(days=1),
+        },
+    )
 
 
 # --- Watch Later ---------------------------------------------------------------

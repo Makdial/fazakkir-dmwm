@@ -26,7 +26,7 @@ from . import transcription
 from . import audio
 from .audio import AudioExtractionError
 from .audio_tasks import generate_audio, schedule_audio_generation
-from .models import Comment, Playlist, PlaylistItem, SubtitleTrack, Video
+from .models import Activity, Comment, Playlist, PlaylistItem, SubtitleTrack, Video
 from .subtitles import label_for, parse_vtt
 from . import r2_storage
 from .r2_storage import StorageError
@@ -1378,6 +1378,76 @@ class VideoStreamTests(TestCase):
         self.assertEqual(response["Location"], "https://r2.example.com/signed.mp4")
 
 
+class MyActivityTests(TestCase):
+    """The timeline page: cards with thumbnails and a verb filter."""
+
+    def setUp(self):
+        self.user = make_user("viewer")
+        self.client.force_login(self.user)
+        self.video = make_video(
+            self.user,
+            title="Recitation",
+            audio_file_id="audio/track.mp3",
+            thumbnail_url="https://cdn.example.com/recitation-thumb.jpg",
+            duration_seconds=95,
+        )
+        Activity.objects.create(
+            user=self.user, verb=Activity.VERB_WATCHED, video=self.video, title="Watched One"
+        )
+        Activity.objects.create(
+            user=self.user,
+            verb=Activity.VERB_LIKED,
+            video=self.video,
+            title="Liked One",
+            detail="Warmly recommended",
+        )
+        Activity.objects.create(
+            user=self.user, verb=Activity.VERB_UPLOADED, video=None, title="Standalone Upload"
+        )
+
+    def test_renders_cards_with_thumbnails(self):
+        content = self.client.get(reverse("videos:my_activity")).content.decode()
+
+        self.assertIn("activity-card", content)
+        self.assertIn("https://cdn.example.com/recitation-thumb.jpg", content)
+        self.assertIn("activity-verb-pill", content)
+        self.assertIn("Watched One", content)
+        self.assertIn("Liked One", content)
+        self.assertIn("Warmly recommended", content)
+        self.assertIn("Standalone Upload", content)
+        # Duration badge from the recording, like the home-page cards.
+        self.assertIn("1:35", content)
+
+    def test_filter_shows_only_that_verb(self):
+        content = self.client.get(
+            reverse("videos:my_activity"), {"verb": "liked"}
+        ).content.decode()
+
+        self.assertIn("Liked One", content)
+        self.assertNotIn("Watched One", content)
+        self.assertNotIn("Standalone Upload", content)
+        # The chips stay visible with their counts while filtering.
+        self.assertIn("activity-chip", content)
+        self.assertIn("All activity", content)
+
+    def test_unknown_verb_is_ignored(self):
+        content = self.client.get(
+            reverse("videos:my_activity"), {"verb": "bogus"}
+        ).content.decode()
+
+        self.assertIn("Watched One", content)
+        self.assertIn("Liked One", content)
+
+    def test_visitors_only_see_their_own_activity(self):
+        # A fresh client is signed in as a new guest by the site's middleware;
+        # that guest's timeline must not contain this user's entries.
+        response = Client().get(reverse("videos:my_activity"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertNotIn("Watched One", content)
+        self.assertIn("No activity yet", content)
+
+
 class VideoCardDownloadTests(TestCase):
     def setUp(self):
         self.user = make_user("uploader")
@@ -1540,7 +1610,10 @@ class OfflineSupportTests(TestCase):
     def setUp(self):
         self.user = make_user("viewer")
         self.video = make_video(
-            self.user, title="Listen", audio_file_id="audio/track.mp3"
+            self.user,
+            title="Listen",
+            audio_file_id="audio/track.mp3",
+            thumbnail_url="https://cdn.example.com/listen-thumb.jpg",
         )
 
     def test_manifest_is_served(self):
@@ -1624,6 +1697,11 @@ class OfflineSupportTests(TestCase):
         ).content.decode()
         self.assertIn('data-offline-url="/%d/video-stream/"' % self.video.id, content)
         self.assertIn('data-offline-kind="video"', content)
+        # The thumbnail is saved with the recording so its offline card can
+        # show the recording's own picture.
+        self.assertIn(
+            'data-offline-thumb="https://cdn.example.com/listen-thumb.jpg"', content
+        )
         self.assertIn('"audio_url": "/%d/audio-stream/"' % self.video.id, content)
 
     def test_audio_only_detail_saves_the_entire_mp3(self):
@@ -1653,6 +1731,10 @@ class OfflineSupportTests(TestCase):
         self.assertIn("response.status !== 200", script)
         self.assertIn("buffer.byteLength !== expected", script)
         self.assertIn("new Response(buffer", script)
+        # ...and the recording's thumbnail is stored on the entry so the
+        # offline card can render it.
+        self.assertIn("data-offline-thumb", script)
+        self.assertIn("offline-cover-img", script)
 
     def test_service_worker_serves_saved_videos_and_audio(self):
         body = self.client.get(reverse("service_worker")).content.decode()

@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v7";
+const SHELL_CACHE = "fazakkir-shell-v8";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -107,6 +107,19 @@ self.addEventListener("fetch", (event) => {
     // Static assets: always fresh when online, cached when offline.
     if (url.origin === self.location.origin && url.pathname.indexOf("/static/") === 0) {
         event.respondWith(networkFirst(request));
+        return;
+    }
+
+    // Thumbnails kept next to a saved recording: serve the stored copy when
+    // there is one (it is what makes the offline cards show their pictures
+    // without a connection); everything else goes straight to the network.
+    if (request.destination === "image") {
+        event.respondWith(
+            caches
+                .open(MEDIA_CACHE)
+                .then((cache) => cache.match(request.url, { ignoreSearch: true }))
+                .then((cached) => cached || fetch(request))
+        );
     }
 });
 

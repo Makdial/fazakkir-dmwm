@@ -4305,3 +4305,16 @@ msgstr "su questo dispositivo"
 
 msgid "saved tracks"
 msgstr "brani salvati"
+
+# My activity cards
+msgid "All activity"
+msgstr "Tutte le attività"
+
+msgid "Yesterday"
+msgstr "Ieri"
+
+msgid "Nothing here yet"
+msgstr "Niente qui per ora"
+
+msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
+msgstr "Prova un altro filtro o torna dopo aver guardato, messo mi piace o commentato una registrazione."

@@ -2603,3 +2603,16 @@ msgstr "sur cet appareil"
 
 msgid "saved tracks"
 msgstr "pistes enregistrées"
+
+# My activity cards
+msgid "All activity"
+msgstr "Toute l'activité"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "Nothing here yet"
+msgstr "Rien ici pour le moment"
+
+msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
+msgstr "Essayez un autre filtre, ou revenez après avoir regardé, aimé ou commenté un enregistrement."

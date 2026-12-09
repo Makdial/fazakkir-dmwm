@@ -2600,3 +2600,16 @@ msgstr "sur cet appareil"
 
 msgid "saved tracks"
 msgstr "Pistes enregistrées"
+
+# My activity cards
+msgid "All activity"
+msgstr "Xeew yépp"
+
+msgid "Yesterday"
+msgstr "Téem"
+
+msgid "Nothing here yet"
+msgstr "Amul dara"
+
+msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
+msgstr "Essayez un autre filtre, ou revenez après avoir regardé, aimé ou commenté un enregistrement."

@@ -4306,3 +4306,16 @@ msgstr "en este dispositivo"
 
 msgid "saved tracks"
 msgstr "pistas guardadas"
+
+# My activity cards
+msgid "All activity"
+msgstr "Toda la actividad"
+
+msgid "Yesterday"
+msgstr "Ayer"
+
+msgid "Nothing here yet"
+msgstr "Nada por aquí todavía"
+
+msgid "Try a different filter, or come back after you have watched, liked or commented on a recording."
+msgstr "Prueba otro filtro o vuelve después de haber visto, marcado como me gusta o comentado una grabación."
