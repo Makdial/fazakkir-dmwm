@@ -31,6 +31,24 @@ class ChatProvider:
     kind: str = "openai"
 
 
+# Model ids that stopped working (retired free OpenRouter slugs, and the
+# Gemini full-flash route that hangs through the OpenAI-compatible endpoint
+# for this project's keys). A stale env var naming one of these is remapped
+# to its working replacement instead of failing every answer; set any other
+# model explicitly and it is used as-is.
+_MODEL_RENAMES = {
+    "gemini-3.5-flash": "gemini-3.5-flash-lite",
+    "meta-llama/llama-3.3-70b-instruct:free": "meta-llama/llama-3.3-70b-instruct",
+    "google/gemma-4-31b-it:free": "meta-llama/llama-3.3-70b-instruct",
+    "openai/gpt-oss-20b:free": "openai/gpt-oss-20b",
+}
+
+
+def _resolved_model(configured: str, fallback: str) -> str:
+    model = (configured or "").strip() or fallback
+    return _MODEL_RENAMES.get(model, model)
+
+
 def chat_provider() -> ChatProvider | None:
     """Pick the configured chat provider.
 
@@ -63,7 +81,7 @@ def chat_provider() -> ChatProvider | None:
             name="gemini",
             url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
             key=gemini_key,
-            model=getattr(settings, "GEMINI_ASK_MODEL", "gemini-3.5-flash"),
+            model=_resolved_model(getattr(settings, "GEMINI_ASK_MODEL", ""), "gemini-3.5-flash-lite"),
         )
     if anthropic_key:
         return ChatProvider(
@@ -78,7 +96,7 @@ def chat_provider() -> ChatProvider | None:
             name="openrouter",
             url="https://openrouter.ai/api/v1/chat/completions",
             key=openrouter_key,
-            model=getattr(settings, "OPENROUTER_ASK_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+            model=_resolved_model(getattr(settings, "OPENROUTER_ASK_MODEL", ""), "meta-llama/llama-3.3-70b-instruct"),
         )
     if groq_key:
         return ChatProvider(
@@ -107,11 +125,11 @@ def all_providers() -> list[ChatProvider]:
     openai_key = (getattr(settings, "OPENAI_API_KEY", "") or os.environ.get("OPENAI_API_KEY", "")).strip()
 
     if gemini_key:
-        result.append(ChatProvider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", gemini_key, getattr(settings, "GEMINI_ASK_MODEL", "gemini-3.5-flash")))
+        result.append(ChatProvider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", gemini_key, _resolved_model(getattr(settings, "GEMINI_ASK_MODEL", ""), "gemini-3.5-flash-lite")))
     if anthropic_key:
         result.append(ChatProvider("claude", "https://api.anthropic.com/v1/messages", anthropic_key, getattr(settings, "ANTHROPIC_ASK_MODEL", "claude-sonnet-4-5"), "anthropic"))
     if openrouter_key:
-        result.append(ChatProvider("openrouter", "https://openrouter.ai/api/v1/chat/completions", openrouter_key, getattr(settings, "OPENROUTER_ASK_MODEL", "google/gemma-4-31b-it:free")))
+        result.append(ChatProvider("openrouter", "https://openrouter.ai/api/v1/chat/completions", openrouter_key, _resolved_model(getattr(settings, "OPENROUTER_ASK_MODEL", ""), "meta-llama/llama-3.3-70b-instruct")))
     if groq_key:
         result.append(ChatProvider("groq", "https://api.groq.com/openai/v1/chat/completions", groq_key, getattr(settings, "GROQ_ASK_MODEL", "openai/gpt-oss-20b")))
     if openai_key:

@@ -69,9 +69,9 @@ Add these variables to `.env` (local) or the Northflank environment:
 | `GROQ_API_KEY` | empty | Free chat provider, preferred when set. |
 | `GROQ_ASK_MODEL` | `openai/gpt-oss-20b` | Groq model used for answers. |
 | `GEMINI_API_KEY` | empty | Free Google Gemini chat provider (preferred). |
-| `GEMINI_ASK_MODEL` | `gemini-3.5-flash` | Gemini model used for answers. |
+| `GEMINI_ASK_MODEL` | `gemini-3.5-flash-lite` | Gemini model used for answers. |
 | `OPENROUTER_API_KEY` | empty | Free OpenRouter chat provider (Llama and others). |
-| `OPENROUTER_ASK_MODEL` | `meta-llama/llama-3.3-70b-instruct:free` | OpenRouter model used for answers. |
+| `OPENROUTER_ASK_MODEL` | `meta-llama/llama-3.3-70b-instruct` | OpenRouter model used for answers. |
 | `ANTHROPIC_API_KEY` | empty | Anthropic Claude chat provider. |
 | `ANTHROPIC_ASK_MODEL` | `claude-sonnet-4-5` | Claude model used for answers. |
 | `OPENAI_API_KEY` | empty | Fallback chat provider, embeddings and translation. |
