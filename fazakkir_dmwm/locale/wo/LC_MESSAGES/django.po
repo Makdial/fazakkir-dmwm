@@ -2682,3 +2682,220 @@ msgstr "Rédaction de la réponse…"
 # Ask job polling timeout
 msgid "The assistant is taking too long. Please try again."
 msgstr "L'assistant met trop de temps. Veuillez réessayer."
+
+# Orator photo albums
+msgid "Add pictures"
+msgstr "Yokk foto yi"
+
+msgid "Add pictures now (optional)"
+msgstr "Yokk foto yi léegi (optional)"
+
+msgid "All albums"
+msgstr "Album yépp"
+
+msgid "All orators"
+msgstr "Orateur yépp"
+
+msgid "Caption"
+msgstr "Legende"
+
+msgid "Caption for these pictures"
+msgstr "Legende bu foto yi"
+
+msgid "Caption for these pictures (optional)"
+msgstr "Legende bu foto yi (optional)"
+
+msgid "Cover"
+msgstr "Couverture"
+
+msgid "Create album"
+msgstr "Sos album"
+
+msgid "Create the first album and add pictures for visitors to enjoy."
+msgstr "Sos album bu njëkk bi te yokk foto ngir gàll yi"
+
+msgid "Delete album"
+msgstr "Supprimer album"
+
+msgid "Delete photo"
+msgstr "Supprimer foto"
+
+msgid "Delete this album and all its pictures. This cannot be undone."
+msgstr "Supprimer album bii ak foto yépp mu am. Mënul dellu gis."
+
+msgid "Delete this album?"
+msgstr "Supprimer album bii ?"
+
+msgid "Delete this photo?"
+msgstr "Supprimer foto bii ?"
+
+msgid "Drop pictures here, or click to choose"
+msgstr "Wàccal foto yi fi, wala màndënga tall"
+
+msgid "Drop pictures here, or click to choose · JPEG, PNG, WebP or GIF · up to 12 MB each"
+msgstr "Wàccal foto yi fi, wala màndënga tall · JPEG, PNG, WebP wala GIF · 12 MB rékk bu népp"
+
+msgid "Edit album"
+msgstr "Soppi album"
+
+msgid "Give the album a title, then add its first pictures right away — or upload them later from the album page."
+msgstr "Joxe album bi tur, te yokk foto mu njëkk yi léegi — wala yees léen gannaaw ci xëtum album bi."
+
+msgid "JPEG, PNG, WebP or GIF · up to 12 MB each · several at once"
+msgstr "JPEG, PNG, WebP wala GIF · 12 MB rékk bu népp · lu bare ndàkk"
+
+msgid "New album"
+msgstr "Album bees"
+
+msgid "New photo album"
+msgstr "Album foto bees"
+
+msgid "Next photo"
+msgstr "Foto bi topp"
+
+msgid "No photo albums yet"
+msgstr "Amul benn album foto léegi"
+
+msgid "No pictures yet"
+msgstr "Amul benn foto léegi"
+
+msgid "Optional — otherwise each picture keeps its file name"
+msgstr "Optional — te boo deful, xàll bu népp dina am turu dosyeem"
+
+msgid "Photo album"
+msgstr "Album foto"
+
+msgid "Photo albums"
+msgstr "Album foto yi"
+
+msgid "Photo albums of %(name)s"
+msgstr "Album foto yu %(name)s"
+
+msgid "Photos"
+msgstr "Foto yi"
+
+msgid "Pictures of this orator will appear here soon."
+msgstr "Foto yu orateur bii dina feeñ fi léegi léegi."
+
+msgid "Pictures will appear here soon."
+msgstr "Foto yi dina feeñ fi léegi léegi."
+
+msgid "Previous photo"
+msgstr "Foto bu jiitu"
+
+msgid "Rename the album or change its description. Pictures are managed on the album page itself."
+msgstr "Soppi turu album bi wala soppi biñ bi. Foto yi dañu séddale ci xëtum album bi."
+
+msgid "Rename this album or change its description."
+msgstr "Soppi turu album bii wala soppi biñ bi."
+
+msgid "Save caption"
+msgstr "Denc legende"
+
+msgid "Saving…"
+msgstr "Denc…"
+
+msgid "Set as cover"
+msgstr "Tànn ko ngir kuituur"
+
+msgid "The album and every picture in it will be removed from the site."
+msgstr "Album bi ak foto yépp dina far ci biir sayt bi."
+
+msgid "The picture will be removed from this album and from storage."
+msgstr "Foto bi dina far ci album bii ak ci biir stock bi."
+
+msgid "Upload one picture or several at once. The first picture of an empty album becomes its cover."
+msgstr "Yees foto benn wala foto yu bare ndàkk. Foto bu njëkk bu album bu amul foto dina gën kuituur bi."
+
+msgid "Upload pictures"
+msgstr "Yees foto yi"
+
+msgid "Uploading…"
+msgstr "Yees…"
+
+msgid "Use the panel above to upload the first pictures of this album."
+msgstr "Jàppal pannoo bu kaw bii ngir yees foto yu njëkk yu album bii."
+
+msgid "View album"
+msgstr "Xool album"
+
+msgid "View all albums"
+msgstr "Xool album yépp"
+
+msgid "View photo"
+msgstr "Xool foto"
+
+msgid "Choose at least one picture to upload."
+msgstr "Tàll benn foto wala ñaari ngir yees."
+
+msgid "%(name)s is too large. Please choose pictures under 12 MB."
+msgstr "%(name)s mag na lool. Tàll foto yu néew 12 MB."
+
+msgid "%(name)s is not a picture the site can show. Please choose a JPEG, PNG, WebP or GIF image."
+msgstr "%(name)s foto la, sayt bi mënul won. Tàll foto JPEG, PNG, WebP wala GIF."
+
+msgid "Album created."
+msgstr "Album bi sos nañu ko."
+
+msgid "Album updated."
+msgstr "Album bi soppi nañu ko."
+
+msgid "Album deleted."
+msgstr "Album bi far nañu ko."
+
+msgid "Photo deleted."
+msgstr "Foto bi far nañu ko."
+
+msgid "Cover updated."
+msgstr "Kuituur bi soppi nañu ko."
+
+msgid "Caption updated."
+msgstr "Legende bi soppi nañu ko."
+
+msgid "e.g. Gamou 2025 at Tivaouane"
+msgstr "nàmm: Gamou 2025 Tivaouane"
+
+msgid "A few words about these pictures… (optional)"
+msgstr "Àlluwaay yu néew ci foto yii… (optional)"
+
+msgid "Album title"
+msgstr "Turu album"
+
+msgid "%(counter)s photo"
+msgid_plural "%(counter)s photos"
+msgstr[0] "%(counter)s foto"
+msgstr[1] "%(counter)s foto yi"
+
+msgid "One album"
+msgid_plural "%(counter)s albums"
+msgstr[0] "Album benn"
+msgstr[1] "%(counter)s album"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "foto yi"
+
+msgid "%(count)d photo added."
+msgid_plural "%(count)d photos added."
+msgstr[0] "%(count)d foto yokk na."
+msgstr[1] "%(count)d foto yokk nañu."
+
+# Dashboard orator pictures
+msgid "Orator pictures"
+msgstr "Foto yu orateur yi"
+
+msgid "Manage pictures"
+msgstr "Sëddale foto yi"
+
+msgid "Choose an orator"
+msgstr "Tàll orateur"
+
+msgid "Only read & write staff can upload pictures."
+msgstr "Sécc yi am yoonu jàng ak bind rékk mën nañu yees foto yi."
+
+msgid "Upload pictures for each orator and manage their albums here."
+msgstr "Yees foto yu népp orateur te séddale album yi fi."
+
+msgid "Give your picture album a name."
+msgstr "Joxe sa album foto tur."

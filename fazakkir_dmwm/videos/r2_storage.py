@@ -35,12 +35,20 @@ from botocore.exceptions import BotoCoreError, ClientError
 
 DEFAULT_BUCKET = "fazakkir"
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".avi", ".mkv", ".m4v", ".ogv"}
-ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 ALLOWED_AUDIO_EXTENSIONS = {".mp3"}
 
 # Object keys created by this app. Used to tell R2 objects apart from legacy
 # records (e.g. old ImageKit paths) that should keep their stored URL.
-OBJECT_PREFIXES = ("videos/", "thumbnails/", "audio/", "playlist-covers/", "books/", "covers/")
+OBJECT_PREFIXES = (
+    "videos/",
+    "thumbnails/",
+    "audio/",
+    "playlist-covers/",
+    "books/",
+    "covers/",
+    "orator-photos/",
+)
 
 # Anything larger than this is uploaded as a multipart upload, which is what R2
 # recommends for files over a few megabytes. 16 MB parts keep memory use low

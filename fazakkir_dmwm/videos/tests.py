@@ -26,7 +26,17 @@ from . import transcription
 from . import audio
 from .audio import AudioExtractionError
 from .audio_tasks import generate_audio, schedule_audio_generation
-from .models import Activity, Comment, Orator, Playlist, PlaylistItem, SubtitleTrack, Video
+from .models import (
+    Activity,
+    Comment,
+    Orator,
+    OratorAlbum,
+    OratorPhoto,
+    Playlist,
+    PlaylistItem,
+    SubtitleTrack,
+    Video,
+)
 from .subtitles import label_for, parse_vtt
 from . import r2_storage
 from .r2_storage import StorageError
@@ -1556,6 +1566,248 @@ class OratorTests(TestCase):
         self.assertContains(
             response, "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
         )
+
+
+class OratorAlbumTests(TestCase):
+    """Photo albums on orator pages: public gallery, admin-only management."""
+
+    def setUp(self):
+        self.admin = make_user("album-admin")
+        Profile.objects.filter(user=self.admin).update(access_level=Profile.Access.WRITE)
+        self.member = make_user("album-member")
+        self.orator = Orator.objects.get(slug="sy-al-maktoum")
+
+    @staticmethod
+    def jpeg(name="photo.jpg"):
+        # Starts with the JPEG signature so ``is_image`` accepts it.
+        return SimpleUploadedFile(
+            name, b"\xff\xd8\xff\xe0" + b"0" * 32, content_type="image/jpeg"
+        )
+
+    def make_album(self, title="Gamou 2025", **kwargs):
+        return OratorAlbum.objects.create(orator=self.orator, title=title, **kwargs)
+
+    def make_photo(self, album, caption="La foule à Tivaouane", order=1, **kwargs):
+        defaults = {
+            "file_id": "",
+            "url": "https://example.com/photo.jpg",
+            "caption": caption,
+            "order": order,
+        }
+        defaults.update(kwargs)
+        return OratorPhoto.objects.create(album=album, **defaults)
+
+    def detail_url(self, album):
+        return reverse(
+            "videos:orator_album_detail", args=[self.orator.slug, album.slug]
+        )
+
+    def test_album_slug_is_generated_and_unique(self):
+        first = self.make_album()
+        second = self.make_album()
+        self.assertEqual(first.slug, "gamou-2025")
+        self.assertEqual(second.slug, "gamou-2025-2")
+
+    def test_public_pages_show_the_albums(self):
+        album = self.make_album()
+        self.make_photo(album)
+
+        # On the orator's profile, as a card linking to the album.
+        content = self.client.get(
+            reverse("videos:orator_detail", args=[self.orator.slug])
+        ).content.decode()
+        self.assertIn("Photo albums", content)
+        self.assertIn("Gamou 2025", content)
+        self.assertIn(f"/orators/sy-al-maktoum/albums/{album.slug}/", content)
+
+        # On the albums index for this orator.
+        content = self.client.get(
+            reverse("videos:orator_albums", args=[self.orator.slug])
+        ).content.decode()
+        self.assertIn("Gamou 2025", content)
+        self.assertIn("1 photo", content)
+
+        # On the album page itself, with the lightbox.
+        content = self.client.get(self.detail_url(album)).content.decode()
+        self.assertIn("La foule à Tivaouane", content)
+        self.assertIn('id="albumLightbox"', content)
+        self.assertIn("https://example.com/photo.jpg", content)
+
+    def test_upload_panel_is_admin_only(self):
+        album = self.make_album()
+        self.make_photo(album)
+
+        self.client.login(username="album-admin", password="pw12345678")
+        content = self.client.get(self.detail_url(album)).content.decode()
+        self.assertIn("Add pictures", content)
+        self.assertIn('name="photos"', content)
+        self.assertIn('name="caption"', content)
+
+        self.client.login(username="album-member", password="pw12345678")
+        content = self.client.get(self.detail_url(album)).content.decode()
+        self.assertNotIn("Add pictures", content)
+        self.assertNotIn('name="photos"', content)
+
+    def test_member_and_anonymous_cannot_create_or_upload(self):
+        album = self.make_album()
+        create = reverse("videos:orator_album_create", args=[self.orator.slug])
+        upload = reverse(
+            "videos:orator_album_photo_upload", args=[self.orator.slug, album.slug]
+        )
+
+        # Anonymous visitors are sent to sign in.
+        response = self.client.post(create, {"title": "Nope"})
+        self.assertEqual(response.status_code, 302)
+        response = self.client.post(upload, {"photos": self.jpeg()})
+        self.assertEqual(response.status_code, 302)
+
+        # Signed-in members are refused outright.
+        self.client.login(username="album-member", password="pw12345678")
+        self.assertEqual(self.client.post(create, {"title": "Nope"}).status_code, 403)
+        self.assertEqual(
+            self.client.post(upload, {"photos": self.jpeg()}).status_code, 403
+        )
+        self.assertEqual(
+            self.client.get(create).status_code, 403
+        )
+        self.assertFalse(OratorAlbum.objects.filter(title="Nope").exists())
+        self.assertEqual(album.photos.count(), 0)
+
+    @mock.patch("videos.views.upload_thumbnail")
+    def test_admin_creates_an_album_with_pictures(self, upload_thumbnail):
+        upload_thumbnail.side_effect = [
+            {"path": "orator-photos/one.jpg", "url": "https://example.com/one.jpg"},
+            {"path": "orator-photos/two.jpg", "url": "https://example.com/two.jpg"},
+        ]
+        self.client.login(username="album-admin", password="pw12345678")
+        response = self.client.post(
+            reverse("videos:orator_album_create", args=[self.orator.slug]),
+            {
+                "title": "Retraite spirituelle",
+                "description": "Souvenirs de la retraite.",
+                "caption": "Une procession",
+                "photos": [self.jpeg("one.jpg"), self.jpeg("two.jpg")],
+            },
+        )
+        album = OratorAlbum.objects.get(title="Retraite spirituelle")
+        self.assertRedirects(response, self.detail_url(album), fetch_redirect_response=False)
+        self.assertEqual(album.slug, "retraite-spirituelle")
+        self.assertEqual(album.photos.count(), 2)
+        self.assertEqual(
+            list(album.photos.values_list("caption", flat=True)),
+            ["Une procession", "Une procession"],
+        )
+        # The first uploaded picture became the cover automatically.
+        self.assertEqual(album.cover_photo, album.photos.first())
+        for call in upload_thumbnail.call_args_list:
+            self.assertEqual(call.kwargs["folder"], "orator-photos")
+
+    @mock.patch("videos.views.upload_thumbnail")
+    def test_admin_uploads_more_pictures_and_bad_files_are_skipped(self, upload_thumbnail):
+        upload_thumbnail.return_value = {
+            "path": "orator-photos/new.jpg",
+            "url": "https://example.com/new.jpg",
+        }
+        album = self.make_album()
+        self.make_photo(album)
+        self.client.login(username="album-admin", password="pw12345678")
+
+        not_a_picture = SimpleUploadedFile(
+            "notes.txt", b"plain text", content_type="text/plain"
+        )
+        response = self.client.post(
+            reverse(
+                "videos:orator_album_photo_upload",
+                args=[self.orator.slug, album.slug],
+            ),
+            {"photos": [self.jpeg("my-second-photo.jpg"), not_a_picture]},
+            follow=True,
+        )
+        content = response.content.decode()
+        self.assertIn("1 photo added.", content)
+        self.assertIn("is not a picture", content)
+        self.assertEqual(album.photos.count(), 2)
+        added = album.photos.order_by("-id").first()
+        # Without a batch caption, the picture takes its file name.
+        self.assertEqual(added.caption, "my second photo")
+        self.assertEqual(added.file_id, "orator-photos/new.jpg")
+
+    def test_admin_edits_caption_sets_cover_and_deletes_photos(self):
+        album = self.make_album()
+        first = self.make_photo(album, caption="Before", order=1)
+        second = self.make_photo(album, caption="Second", order=2)
+        album.cover_photo = first
+        album.save()
+        self.client.login(username="album-admin", password="pw12345678")
+
+        self.client.post(
+            reverse(
+                "videos:orator_photo_caption",
+                args=[self.orator.slug, album.slug, second.id],
+            ),
+            {"caption": "Après la prière"},
+        )
+        second.refresh_from_db()
+        self.assertEqual(second.caption, "Après la prière")
+
+        self.client.post(
+            reverse(
+                "videos:orator_photo_cover",
+                args=[self.orator.slug, album.slug, second.id],
+            )
+        )
+        album.refresh_from_db()
+        self.assertEqual(album.cover_photo, second)
+
+        # Deleting the cover picture clears it (the next one takes over on
+        # the public pages).
+        self.client.post(
+            reverse(
+                "videos:orator_photo_delete",
+                args=[self.orator.slug, album.slug, second.id],
+            )
+        )
+        self.assertFalse(OratorPhoto.objects.filter(id=second.id).exists())
+        album.refresh_from_db()
+        self.assertIsNone(album.cover_photo_id)
+        self.assertEqual(album.display_cover_url, "https://example.com/photo.jpg")
+
+    def test_admin_deletes_an_album_with_its_photos(self):
+        album = self.make_album()
+        photo = self.make_photo(album)
+        self.client.login(username="album-admin", password="pw12345678")
+        response = self.client.post(
+            reverse(
+                "videos:orator_album_delete", args=[self.orator.slug, album.slug]
+            )
+        )
+        self.assertRedirects(
+            response,
+            reverse("videos:orator_albums", args=[self.orator.slug]),
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(OratorAlbum.objects.filter(id=album.id).exists())
+        self.assertFalse(OratorPhoto.objects.filter(id=photo.id).exists())
+
+    def test_admin_renames_an_album(self):
+        album = self.make_album()
+        self.client.login(username="album-admin", password="pw12345678")
+        response = self.client.post(
+            reverse("videos:orator_album_edit", args=[self.orator.slug, album.slug]),
+            {"title": "Gamou 2026", "description": "La nouvelle édition."},
+        )
+        self.assertRedirects(response, self.detail_url(album), fetch_redirect_response=False)
+        album.refresh_from_db()
+        self.assertEqual(album.title, "Gamou 2026")
+        self.assertEqual(album.description, "La nouvelle édition.")
+
+    def test_album_belongs_to_its_orator_only(self):
+        album = self.make_album()
+        other = Orator.objects.get(slug="moustapha-sy")
+        response = self.client.get(
+            reverse("videos:orator_album_detail", args=[other.slug, album.slug])
+        )
+        self.assertEqual(response.status_code, 404)
 
 
 class VideoCardDownloadTests(TestCase):

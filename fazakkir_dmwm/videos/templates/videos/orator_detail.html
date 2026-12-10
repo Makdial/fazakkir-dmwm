@@ -6,6 +6,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/videos.css' %}">
 <link rel="stylesheet" href="{% static 'css/orators.css' %}">
+<link rel="stylesheet" href="{% static 'css/orator-albums.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -31,6 +32,12 @@
                     <strong>{{ total_views }}</strong>
                     <span>{% blocktrans count counter=total_views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}</span>
                 </span>
+                {% if photo_count %}
+                <span class="orator-stat">
+                    <strong>{{ photo_count }}</strong>
+                    <span>{% blocktrans count counter=photo_count %}photo{% plural %}photos{% endblocktrans %}</span>
+                </span>
+                {% endif %}
             </div>
             <div class="orator-ctas">
                 <a class="orator-btn orator-btn-primary" href="{% url 'videos:ask' %}?q={{ ask_question|urlencode }}">{% trans "Ask DMWM about this orator" %}</a>
@@ -60,6 +67,35 @@
             </div>
             {% endfor %}
         </div>
+    </section>
+    {% endif %}
+
+    {% if albums or can_write %}
+    <section class="orator-section" aria-labelledby="oratorAlbumsTitle">
+        <div class="album-section-head">
+            <h2 id="oratorAlbumsTitle">{% trans "Photo albums" %}</h2>
+            <div class="album-section-actions">
+                {% if albums %}
+                <a class="orator-btn" href="{% url 'videos:orator_albums' orator.slug %}">{% trans "View all albums" %}</a>
+                {% endif %}
+                {% if can_write %}
+                <a class="orator-btn orator-btn-primary" href="{% url 'videos:orator_album_create' orator.slug %}">＋ {% trans "New album" %}</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if albums %}
+        <div class="album-grid">
+            {% for album in albums %}
+                {% include "videos/_orator_album_card.html" with album=album orator=orator %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">📷</span>
+            <h2>{% trans "No photo albums yet" %}</h2>
+            <p>{% trans "Create the first album and add pictures for visitors to enjoy." %}</p>
+        </div>
+        {% endif %}
     </section>
     {% endif %}
 

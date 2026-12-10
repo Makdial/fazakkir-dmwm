@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% trans "Orator pictures" %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/social.css' %}">
+<link rel="stylesheet" href="{% static 'css/manage.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/orator-albums.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>{% trans "Orator pictures" %}</h1>
+    <p class="section-subtitle">{% trans "Upload pictures for each orator and manage their albums here." %}</p>
+</div>
+
+{% include 'dashboard/_tabs.html' %}
+
+<p class="section-subtitle" style="margin-bottom:14px">{% trans "Choose an orator" %}</p>
+<div class="dash-orators-grid">
+    {% for orator in orators %}
+    <a class="dash-orator-choice{% if selected_orator and orator.slug == selected_orator.slug %} is-active{% endif %}"
+       href="{% url 'dashboard:orator_pictures' %}?orator={{ orator.slug }}">
+        <span class="dash-orator-avatar">
+            <span class="dash-orator-avatar-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
+            {% if orator.image_path %}
+            <img src="{% static orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">
+            {% endif %}
+        </span>
+        <span>
+            <span class="dash-orator-choice-name">{{ orator.name }}</span>
+            <span class="dash-orator-choice-meta">
+                {% blocktrans count counter=orator.album_count %}One album{% plural %}{{ counter }} albums{% endblocktrans %}
+                · 📷 {% blocktrans count counter=orator.photo_count %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}
+            </span>
+        </span>
+    </a>
+    {% endfor %}
+</div>
+
+{% if not can_write %}
+<p class="dash-hint" style="margin-bottom:16px">{% trans "Only read & write staff can upload pictures." %}</p>
+{% endif %}
+
+{% if selected_orator %}
+<section aria-labelledby="dashSelectedOrator">
+    <div class="dash-panel-head">
+        <h2 id="dashSelectedOrator">{{ selected_orator.name }}</h2>
+        <a class="link-more" href="{% url 'videos:orator_detail' selected_orator.slug %}">{% trans "View profile" %} ↗</a>
+    </div>
+
+    {% if can_write %}
+    <div class="dash-panel">
+        <h2>＋ {% trans "New album" %}</h2>
+        <p class="section-subtitle">{% trans "Upload one picture or several at once. The first picture of an empty album becomes its cover." %}</p>
+        <form class="dash-picture-create-form" method="post" enctype="multipart/form-data"
+              action="{% url 'dashboard:orator_picture_album_create' %}" data-photo-upload>
+            {% csrf_token %}
+            <input type="hidden" name="orator" value="{{ selected_orator.slug }}">
+            <div class="dash-form-grid" style="margin:0">
+                <label>
+                    <span>{% trans "Album title" %}</span>
+                    <input type="text" name="title" class="form-input" maxlength="160" required
+                           placeholder="{% trans 'e.g. Gamou 2025 at Tivaouane' %}">
+                </label>
+                <label>
+                    <span>{% trans "Description" %}</span>
+                    <input type="text" name="description" class="form-input" maxlength="500"
+                           placeholder="{% trans 'A few words about these pictures… (optional)' %}">
+                </label>
+            </div>
+            <label class="album-dropzone" for="dashCreatePhotos">
+                <span class="album-dropzone-icon" aria-hidden="true">🖼️</span>
+                <strong>{% trans "Drop pictures here, or click to choose" %}</strong>
+                <small>{% trans "JPEG, PNG, WebP or GIF · up to 12 MB each · several at once" %}</small>
+                <input type="file" id="dashCreatePhotos" name="photos" accept="image/*" multiple hidden>
+            </label>
+            <div class="album-photo-preview" data-photo-preview aria-live="polite"></div>
+            <div class="album-upload-row">
+                <input type="text" class="form-input" name="caption" maxlength="200"
+                       placeholder="{% trans 'Caption for these pictures (optional)' %}"
+                       aria-label="{% trans 'Caption for these pictures (optional)' %}">
+                <button type="submit" class="btn-primary" data-uploading="{% trans 'Uploading…' %}">＋ {% trans "Create album" %}</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if albums %}
+    {% for album in albums %}
+    <div class="dash-panel dash-album-panel">
+        <div class="dash-album-head">
+            <span class="dash-album-cover">
+                {% if album.display_cover_url %}
+                <img src="{{ album.display_cover_url }}" alt="" loading="lazy">
+                {% else %}📷{% endif %}
+            </span>
+            <div>
+                <h3 class="dash-album-title">{{ album.title }}</h3>
+                <p class="dash-album-meta">
+                    {% blocktrans count counter=album.photo_count %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}
+                    · {{ album.created_at|date:"F Y" }}
+                    {% if album.description %}· {{ album.description }}{% endif %}
+                </p>
+            </div>
+            <div class="dash-album-actions">
+                <a class="btn-small" href="{% url 'videos:orator_album_detail' selected_orator.slug album.slug %}">{% trans "View album" %}</a>
+                {% if can_write %}
+                <a class="btn-small" href="{% url 'videos:orator_album_edit' selected_orator.slug album.slug %}">✎ {% trans "Edit album" %}</a>
+                <form method="post" action="{% url 'dashboard:orator_picture_album_delete' album.id %}"
+                      data-confirm="{% trans 'Delete this album?' %}"
+                      data-confirm-title="{% trans 'Delete this album?' %}"
+                      data-confirm-message="{% trans 'The album and every picture in it will be removed from the site.' %}"
+                      data-confirm-label="{% trans 'Delete album' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-small btn-danger">🗑 {% trans "Delete album" %}</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if album.photos.all %}
+        <div class="dash-album-photos">
+            {% for photo in album.photos.all %}
+            <figure class="dash-album-photo">
+                <a class="dash-album-photo-media" href="{% url 'videos:orator_album_detail' selected_orator.slug album.slug %}"
+                   title="{% trans 'View album' %}">
+                    {% if photo.display_url %}<img src="{{ photo.display_url }}" alt="{{ photo.caption|default:album.title }}" loading="lazy">{% endif %}
+                    {% if album.cover_photo_id == photo.id %}
+                    <span class="dash-album-photo-cover">{% trans "Cover" %}</span>
+                    {% endif %}
+                </a>
+                {% if can_write %}
+                <div class="dash-album-photo-admin">
+                    <form class="dash-album-photo-caption" method="post"
+                          action="{% url 'dashboard:orator_picture_photo_caption' photo.id %}">
+                        {% csrf_token %}
+                        <input type="text" class="form-input" name="caption" maxlength="200" value="{{ photo.caption }}"
+                               placeholder="{% trans 'Caption' %}" aria-label="{% trans 'Caption' %}">
+                        <button type="submit" class="btn-small" title="{% trans 'Save caption' %}">✓</button>
+                    </form>
+                    <div class="dash-album-photo-actions">
+                        {% if album.cover_photo_id != photo.id %}
+                        <form method="post" action="{% url 'dashboard:orator_picture_photo_cover' photo.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-small">🖼 {% trans "Set as cover" %}</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'dashboard:orator_picture_photo_delete' photo.id %}"
+                              data-confirm="{% trans 'Delete this photo?' %}"
+                              data-confirm-title="{% trans 'Delete this photo?' %}"
+                              data-confirm-message="{% trans 'The picture will be removed from this album and from storage.' %}"
+                              data-confirm-label="{% trans 'Delete photo' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-small btn-danger">🗑 {% trans "Delete" %}</button>
+                        </form>
+                    </div>
+                </div>
+                {% elif photo.caption %}
+                <div class="dash-album-photo-admin"><span class="dash-hint">{{ photo.caption }}</span></div>
+                {% endif %}
+            </figure>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="dash-hint" style="margin-top:12px">{% trans "No pictures yet" %}</p>
+        {% endif %}
+
+        {% if can_write %}
+        <details class="dash-album-upload">
+            <summary>⬆ {% trans "Add pictures" %}</summary>
+            <form class="album-upload-form" method="post" enctype="multipart/form-data"
+                  action="{% url 'dashboard:orator_picture_upload' album.id %}" data-photo-upload>
+                {% csrf_token %}
+                <input type="hidden" name="orator" value="{{ selected_orator.slug }}">
+                <label class="album-dropzone" for="dashUpload-{{ album.id }}">
+                    <span class="album-dropzone-icon" aria-hidden="true">🖼️</span>
+                    <strong>{% trans "Drop pictures here, or click to choose" %}</strong>
+                    <small>{% trans "JPEG, PNG, WebP or GIF · up to 12 MB each · several at once" %}</small>
+                    <input type="file" id="dashUpload-{{ album.id }}" name="photos" accept="image/*" multiple hidden required>
+                </label>
+                <div class="album-photo-preview" data-photo-preview aria-live="polite"></div>
+                <div class="album-upload-row">
+                    <input type="text" class="form-input" name="caption" maxlength="200"
+                           placeholder="{% trans 'Caption for these pictures (optional)' %}"
+                           aria-label="{% trans 'Caption for these pictures (optional)' %}">
+                    <button type="submit" class="btn-primary" data-uploading="{% trans 'Uploading…' %}">⬆ {% trans "Upload pictures" %}</button>
+                </div>
+            </form>
+        </details>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="dash-panel">
+        <h2>📷 {% trans "No photo albums yet" %}</h2>
+        <p class="section-subtitle">{% trans "Create the first album and add pictures for visitors to enjoy." %}</p>
+    </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/orator-albums.js' %}"></script>
+{% endblock %}

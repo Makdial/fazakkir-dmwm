@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% blocktrans with name=orator.name %}Photo albums of {{ name }}{% endblocktrans %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+<link rel="stylesheet" href="{% static 'css/orators.css' %}">
+<link rel="stylesheet" href="{% static 'css/orator-albums.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orator-page">
+    <div class="orators-intro">
+        <p class="orator-eyebrow">{{ orator.name }}</p>
+        <h1>{% trans "Photo albums" %}</h1>
+        <p>
+            {% blocktrans count counter=album_count %}One album{% plural %}{{ counter }} albums{% endblocktrans %}
+            · {% blocktrans count counter=photo_count %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}
+        </p>
+        <p class="album-backlinks" style="margin-top:10px">
+            <a href="{% url 'videos:orator_detail' orator.slug %}">← {{ orator.name }}</a>
+            <a href="{% url 'videos:orator_list' %}">{% trans "All orators" %}</a>
+        </p>
+    </div>
+
+    {% if can_write %}
+    <div class="album-section-actions" style="margin-bottom:18px">
+        <a class="orator-btn orator-btn-primary" href="{% url 'videos:orator_album_create' orator.slug %}">＋ {% trans "New album" %}</a>
+    </div>
+    {% endif %}
+
+    {% if albums %}
+    <div class="album-grid">
+        {% for album in albums %}
+            {% include "videos/_orator_album_card.html" with album=album orator=orator %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">📷</span>
+        <h2>{% trans "No photo albums yet" %}</h2>
+        {% if can_write %}
+        <p>{% trans "Create the first album and add pictures for visitors to enjoy." %}</p>
+        <p><a class="orator-btn orator-btn-primary" href="{% url 'videos:orator_album_create' orator.slug %}">＋ {% trans "New album" %}</a></p>
+        {% else %}
+        <p>{% trans "Pictures of this orator will appear here soon." %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

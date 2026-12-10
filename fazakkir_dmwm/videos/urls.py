@@ -63,6 +63,47 @@ urlpatterns = [
     path("channel/<str:username>/", views.channel_videos, name="channel"),
     path("orators/", views.orator_list, name="orator_list"),
     path("orators/<slug:slug>/", views.orator_detail, name="orator_detail"),
+    path("orators/<slug:slug>/albums/", views.orator_albums, name="orator_albums"),
+    path(
+        "orators/<slug:slug>/albums/new/",
+        views.orator_album_create,
+        name="orator_album_create",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/",
+        views.orator_album_detail,
+        name="orator_album_detail",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/edit/",
+        views.orator_album_edit,
+        name="orator_album_edit",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/delete/",
+        views.orator_album_delete,
+        name="orator_album_delete",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/photos/",
+        views.orator_album_photo_upload,
+        name="orator_album_photo_upload",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/photos/<int:photo_id>/delete/",
+        views.orator_photo_delete,
+        name="orator_photo_delete",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/photos/<int:photo_id>/cover/",
+        views.orator_photo_cover,
+        name="orator_photo_cover",
+    ),
+    path(
+        "orators/<slug:slug>/albums/<slug:album_slug>/photos/<int:photo_id>/caption/",
+        views.orator_photo_caption,
+        name="orator_photo_caption",
+    ),
     path("<int:video_id>/delete/", views.delete_video, name="delete"),
     path("<int:video_id>/edit/", views.video_edit, name="edit"),
     path("<int:video_id>/vote/", views.video_vote, name="vote"),

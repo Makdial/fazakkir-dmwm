@@ -34,6 +34,37 @@ urlpatterns = [
     path("videos/audio/status/", views.audio_status, name="audio_status"),
     path("videos/subtitles/generate/", views.subtitle_generate, name="subtitle_generate"),
     path("videos/subtitles/status/", views.subtitle_status, name="subtitle_status"),
+    path("pictures/", views.orator_pictures, name="orator_pictures"),
+    path(
+        "pictures/albums/create/",
+        views.orator_picture_album_create,
+        name="orator_picture_album_create",
+    ),
+    path(
+        "pictures/albums/<int:album_id>/upload/",
+        views.orator_picture_upload,
+        name="orator_picture_upload",
+    ),
+    path(
+        "pictures/albums/<int:album_id>/delete/",
+        views.orator_picture_album_delete,
+        name="orator_picture_album_delete",
+    ),
+    path(
+        "pictures/photos/<int:photo_id>/delete/",
+        views.orator_picture_photo_delete,
+        name="orator_picture_photo_delete",
+    ),
+    path(
+        "pictures/photos/<int:photo_id>/cover/",
+        views.orator_picture_photo_cover,
+        name="orator_picture_photo_cover",
+    ),
+    path(
+        "pictures/photos/<int:photo_id>/caption/",
+        views.orator_picture_photo_caption,
+        name="orator_picture_photo_caption",
+    ),
     path("comments/", views.comment_manage, name="comments"),
     path("usage/", views.usage, name="usage"),
     path("users/", views.users, name="users"),

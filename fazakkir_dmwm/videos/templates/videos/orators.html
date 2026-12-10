@@ -29,6 +29,9 @@
                 {% if orator.tagline %}<span class="orator-card-tagline">{{ orator.tagline }}</span>{% endif %}
                 <span class="orator-card-stats">
                     <strong>{{ orator.video_count }}</strong> {% trans "Videos" %}
+                    {% if orator.photo_count %}
+                    · 📷 <strong>{{ orator.photo_count }}</strong> {% trans "Photos" %}
+                    {% endif %}
                 </span>
                 <span class="orator-card-link">{% trans "View profile" %} →</span>
             </span>

@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Category
+from .models import Category, OratorAlbum
 
 MAX_VIDEO_SIZE = 3 * 1024 * 1024 * 1024  # 3 GB
 MAX_IMAGE_SIZE = 8 * 1024 * 1024  # 8 MB
@@ -18,6 +18,36 @@ ALLOWED_IMAGE_TYPES = [
     "image/webp",
     "image/gif",
 ]
+
+
+class OratorAlbumForm(forms.ModelForm):
+    """Title and description for an orator photo album (create and edit)."""
+
+    class Meta:
+        model = OratorAlbum
+        fields = ["title", "description"]
+        widgets = {
+            "title": forms.TextInput(
+                attrs={
+                    "class": "form-input",
+                    "placeholder": _("e.g. Gamou 2025 at Tivaouane"),
+                    "maxlength": "160",
+                    "required": "required",
+                    "autofocus": "autofocus",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-input",
+                    "placeholder": _("A few words about these pictures… (optional)"),
+                    "rows": "4",
+                }
+            ),
+        }
+        labels = {
+            "title": _("Album title"),
+            "description": _("Description"),
+        }
 
 
 class VideoUploadForm(forms.Form):

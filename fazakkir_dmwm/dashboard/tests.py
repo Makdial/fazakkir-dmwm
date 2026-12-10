@@ -2,11 +2,12 @@ import json
 from unittest import mock
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Profile
-from videos.models import Playlist, Video
+from videos.models import Orator, OratorAlbum, OratorPhoto, Playlist, Video
 
 from . import storage
 from .models import StorageMonitor
@@ -528,3 +529,195 @@ class VideoOrderTests(DashboardBaseTests):
         self.assertEqual(
             self.client.get(reverse("dashboard:video_order_save")).status_code, 405
         )
+
+
+class OratorPicturesDashboardTests(DashboardBaseTests):
+    """The "Orator pictures" tab: upload each orator's pictures from /manage/."""
+
+    def setUp(self):
+        super().setUp()
+        self.orator = Orator.objects.get(slug="sy-al-maktoum")
+        self.other_orator = Orator.objects.get(slug="moustapha-sy")
+
+    @staticmethod
+    def jpeg(name="photo.jpg"):
+        return SimpleUploadedFile(
+            name, b"\xff\xd8\xff\xe0" + b"0" * 32, content_type="image/jpeg"
+        )
+
+    def make_album(self, title="Gamou 2025", orator=None):
+        return OratorAlbum.objects.create(
+            orator=orator or self.orator, title=title, created_by=self.admin
+        )
+
+    def make_photo(self, album, caption="La foule", order=1):
+        return OratorPhoto.objects.create(
+            album=album,
+            url="https://example.com/photo.jpg",
+            caption=caption,
+            order=order,
+        )
+
+    def page_url(self, orator=None):
+        url = reverse("dashboard:orator_pictures")
+        return f"{url}?orator={(orator or self.orator).slug}"
+
+    def test_member_cannot_open_and_reader_cannot_upload(self):
+        self.client.login(username="member", password="pw12345678")
+        self.assertEqual(
+            self.client.get(reverse("dashboard:orator_pictures")).status_code, 403
+        )
+
+        self.client.login(username="reader", password="pw12345678")
+        response = self.client.get(reverse("dashboard:orator_pictures"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("Orator pictures", content)
+        self.assertIn("Only read & write staff can upload pictures.", content)
+        self.assertNotIn('name="photos"', content)
+
+        self.assertEqual(
+            self.client.post(
+                reverse("dashboard:orator_picture_album_create"),
+                {"orator": self.orator.slug, "title": "Nope"},
+            ).status_code,
+            403,
+        )
+        self.assertFalse(OratorAlbum.objects.filter(title="Nope").exists())
+
+    def test_page_lists_each_orator_and_the_selected_albums(self):
+        album = self.make_album()
+        self.make_photo(album)
+        self.make_album("Autre album", orator=self.other_orator)
+
+        self.client.login(username="root", password="pw12345678")
+        content = self.client.get(self.page_url()).content.decode()
+        # Every orator is offered as a choice, with the selected one active.
+        self.assertIn(self.orator.name, content)
+        self.assertIn(self.other_orator.name, content)
+        # The selected orator's album is shown; the other orator's is not.
+        self.assertIn("Gamou 2025", content)
+        self.assertIn("La foule", content)
+        self.assertNotIn("Autre album", content)
+
+        content = self.client.get(self.page_url(self.other_orator)).content.decode()
+        self.assertIn("Autre album", content)
+        # The other orator's album link must not appear here (its title also
+        # occurs in the create-form placeholder, so check the URL instead).
+        self.assertNotIn("/albums/gamou-2025/", content)
+
+        # An unknown slug falls back to the first orator.
+        content = self.client.get(
+            f"{reverse('dashboard:orator_pictures')}?orator=nope"
+        ).content.decode()
+        self.assertIn("Gamou 2025", content)
+
+    def test_home_page_links_to_the_pictures_section(self):
+        self.client.login(username="root", password="pw12345678")
+        content = self.client.get(reverse("dashboard:home")).content.decode()
+        self.assertIn("Orator pictures", content)
+        self.assertIn("Manage pictures", content)
+        self.assertIn(f"/manage/pictures/?orator={self.orator.slug}", content)
+
+    @mock.patch("videos.views.upload_thumbnail")
+    def test_admin_creates_album_and_uploads_from_dashboard(self, upload_thumbnail):
+        upload_thumbnail.side_effect = [
+            {"path": "orator-photos/one.jpg", "url": "https://example.com/one.jpg"},
+            {"path": "orator-photos/two.jpg", "url": "https://example.com/two.jpg"},
+        ]
+        self.client.login(username="root", password="pw12345678")
+        response = self.client.post(
+            reverse("dashboard:orator_picture_album_create"),
+            {
+                "orator": self.orator.slug,
+                "title": "Retraite 2026",
+                "description": "Souvenirs.",
+                "caption": "En procession",
+                "photos": [self.jpeg("one.jpg"), self.jpeg("two.jpg")],
+            },
+        )
+        self.assertRedirects(
+            response, self.page_url(), fetch_redirect_response=False
+        )
+        album = OratorAlbum.objects.get(title="Retraite 2026")
+        self.assertEqual(album.orator, self.orator)
+        self.assertEqual(album.photos.count(), 2)
+        self.assertEqual(album.cover_photo, album.photos.first())
+        self.assertEqual(
+            list(album.photos.values_list("caption", flat=True)),
+            ["En procession", "En procession"],
+        )
+
+    @mock.patch("videos.views.upload_thumbnail")
+    def test_admin_uploads_into_existing_album_from_dashboard(self, upload_thumbnail):
+        upload_thumbnail.return_value = {
+            "path": "orator-photos/new.jpg",
+            "url": "https://example.com/new.jpg",
+        }
+        album = self.make_album()
+        self.make_photo(album)
+        self.client.login(username="root", password="pw12345678")
+        response = self.client.post(
+            reverse("dashboard:orator_picture_upload", args=[album.id]),
+            {
+                "orator": self.orator.slug,
+                "photos": self.jpeg("family.jpg"),
+            },
+        )
+        self.assertRedirects(
+            response, self.page_url(), fetch_redirect_response=False
+        )
+        self.assertEqual(album.photos.count(), 2)
+
+    def test_upload_must_match_the_album_orator(self):
+        album = self.make_album()
+        self.client.login(username="root", password="pw12345678")
+        response = self.client.post(
+            reverse("dashboard:orator_picture_upload", args=[album.id]),
+            {"orator": self.other_orator.slug, "photos": self.jpeg()},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(album.photos.count(), 0)
+
+    def test_create_without_a_title_is_refused_with_a_message(self):
+        self.client.login(username="root", password="pw12345678")
+        response = self.client.post(
+            reverse("dashboard:orator_picture_album_create"),
+            {"orator": self.orator.slug, "title": "  "},
+            follow=True,
+        )
+        self.assertIn("Give your picture album a name.", response.content.decode())
+        self.assertEqual(OratorAlbum.objects.count(), 0)
+
+    def test_admin_manages_caption_cover_and_deletes_from_dashboard(self):
+        album = self.make_album()
+        first = self.make_photo(album, caption="Before", order=1)
+        second = self.make_photo(album, caption="Second", order=2)
+        self.client.login(username="root", password="pw12345678")
+
+        self.client.post(
+            reverse("dashboard:orator_picture_photo_caption", args=[second.id]),
+            {"caption": "Après"},
+        )
+        second.refresh_from_db()
+        self.assertEqual(second.caption, "Après")
+
+        self.client.post(
+            reverse("dashboard:orator_picture_photo_cover", args=[second.id])
+        )
+        album.refresh_from_db()
+        self.assertEqual(album.cover_photo, second)
+
+        self.client.post(
+            reverse("dashboard:orator_picture_photo_delete", args=[second.id])
+        )
+        self.assertFalse(OratorPhoto.objects.filter(id=second.id).exists())
+
+        response = self.client.post(
+            reverse("dashboard:orator_picture_album_delete", args=[album.id])
+        )
+        self.assertRedirects(
+            response, self.page_url(), fetch_redirect_response=False
+        )
+        self.assertFalse(OratorAlbum.objects.filter(id=album.id).exists())
+        self.assertFalse(OratorPhoto.objects.filter(id=first.id).exists())

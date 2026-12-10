@@ -13,11 +13,13 @@ import logging
 
 from django.utils import timezone
 
+from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext, gettext as _
 from django.views.decorators.http import require_POST
 
@@ -28,7 +30,7 @@ from videos.audio_tasks import (
     eligible_audio_queryset,
     start_audio_sweep,
 )
-from videos.models import Category, Comment, Video
+from videos.models import Category, Comment, Orator, OratorAlbum, OratorPhoto, Video
 from videos.transcription import (
     audio_sweep_status as subtitle_sweep_status,
     subtitle_progress,
@@ -109,7 +111,13 @@ def home(request):
         "users": User.objects.exclude(profile__is_guest=True).count(),
         "comments": Comment.objects.count(),
         "objects": report.object_count,
+        "photos": OratorPhoto.objects.count(),
     }
+
+    orators = Orator.objects.annotate(
+        album_count=Count("albums", distinct=True),
+        photo_count=Count("albums__photos", distinct=True),
+    ).order_by("order", "name")
 
     return render(
         request,
@@ -118,6 +126,7 @@ def home(request):
             "report": report,
             "monitor": monitor,
             "stats": stats,
+            "orators": orators,
             "top_videos": report.videos[:8],
             "media_used_display": format_bytes(report.media_used),
             "media_quota_display": format_bytes(report.media_quota),
@@ -360,6 +369,154 @@ def category_delete(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
     category.delete()
     return redirect("dashboard:categories")
+
+
+# --- Orator pictures ---------------------------------------------------------
+#
+# The part of the dashboard where an administrator uploads pictures for each
+# orator. The public album pages (videos:orator_album_detail) are where the
+# pictures are shown; everything written here lands in the same albums, and
+# the actual storing/validation is shared with the videos app so the rules
+# never drift apart.
+
+
+def _pictures_url(orator):
+    return f"{reverse('dashboard:orator_pictures')}?orator={orator.slug}"
+
+
+def _dashboard_orators():
+    return Orator.objects.annotate(
+        album_count=Count("albums", distinct=True),
+        photo_count=Count("albums__photos", distinct=True),
+    ).order_by("order", "name")
+
+
+def _selected_orator(request, orators):
+    slug = (request.GET.get("orator") or request.POST.get("orator") or "").strip()
+    for orator in orators:
+        if orator.slug == slug:
+            return orator
+    return orators[0] if orators else None
+
+
+@read_required
+def orator_pictures(request):
+    """Every orator and their albums, ready for picture uploads."""
+    orators = list(_dashboard_orators())
+    selected = _selected_orator(request, orators)
+    albums = []
+    if selected is not None:
+        albums = list(
+            OratorAlbum.objects.filter(orator=selected)
+            .select_related("cover_photo", "created_by")
+            .prefetch_related("photos")
+            .annotate(photo_count=Count("photos", distinct=True))
+            .order_by("order", "-created_at")
+        )
+    return render(
+        request,
+        "dashboard/orator_pictures.html",
+        {
+            "active_tab": "orator_pictures",
+            "orators": orators,
+            "selected_orator": selected,
+            "albums": albums,
+            "total_photos": OratorPhoto.objects.count(),
+        },
+    )
+
+
+def _album_photo_helpers():
+    # Imported lazily: videos.views is a big module, and keeping the import
+    # local makes it obvious the storing rules live there, not here.
+    from videos.views import _report_photo_upload, _store_orator_photos
+
+    return _store_orator_photos, _report_photo_upload
+
+
+@write_required
+@require_POST
+def orator_picture_album_create(request):
+    """Create an album for the chosen orator, with optional first pictures."""
+    orator = get_object_or_404(Orator, slug=(request.POST.get("orator") or "").strip())
+    title = (request.POST.get("title") or "").strip()[:160]
+    if not title:
+        messages.error(request, _("Give your picture album a name."))
+        return redirect(_pictures_url(orator))
+    album = OratorAlbum.objects.create(
+        orator=orator,
+        title=title,
+        description=(request.POST.get("description") or "").strip(),
+        created_by=request.user,
+    )
+    if request.FILES.getlist("photos"):
+        store, report = _album_photo_helpers()
+        added, errors = store(request, album)
+        report(request, added, errors)
+    messages.success(request, _("Album created."))
+    return redirect(_pictures_url(orator))
+
+
+@write_required
+@require_POST
+def orator_picture_upload(request, album_id):
+    """Add pictures to one album, from the dashboard."""
+    orator = get_object_or_404(Orator, slug=(request.POST.get("orator") or "").strip())
+    album = get_object_or_404(OratorAlbum, id=album_id, orator=orator)
+    store, report = _album_photo_helpers()
+    added, errors = store(request, album)
+    report(request, added, errors)
+    return redirect(_pictures_url(orator))
+
+
+@write_required
+@require_POST
+def orator_picture_album_delete(request, album_id):
+    album = get_object_or_404(
+        OratorAlbum.objects.select_related("orator"), id=album_id
+    )
+    orator = album.orator
+    album.delete_stored_files()
+    album.delete()
+    messages.success(request, _("Album deleted."))
+    return redirect(_pictures_url(orator))
+
+
+@write_required
+@require_POST
+def orator_picture_photo_delete(request, photo_id):
+    photo = get_object_or_404(
+        OratorPhoto.objects.select_related("album__orator"), id=photo_id
+    )
+    orator = photo.album.orator
+    photo.delete_stored_file()
+    photo.delete()
+    messages.success(request, _("Photo deleted."))
+    return redirect(_pictures_url(orator))
+
+
+@write_required
+@require_POST
+def orator_picture_photo_cover(request, photo_id):
+    photo = get_object_or_404(
+        OratorPhoto.objects.select_related("album__orator"), id=photo_id
+    )
+    photo.album.cover_photo = photo
+    photo.album.save(update_fields=["cover_photo", "updated_at"])
+    messages.success(request, _("Cover updated."))
+    return redirect(_pictures_url(photo.album.orator))
+
+
+@write_required
+@require_POST
+def orator_picture_photo_caption(request, photo_id):
+    photo = get_object_or_404(
+        OratorPhoto.objects.select_related("album__orator"), id=photo_id
+    )
+    photo.caption = (request.POST.get("caption") or "").strip()[:200]
+    photo.save(update_fields=["caption"])
+    messages.success(request, _("Caption updated."))
+    return redirect(_pictures_url(photo.album.orator))
 
 
 @write_required

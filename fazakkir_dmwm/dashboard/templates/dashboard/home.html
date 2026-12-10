@@ -54,6 +54,30 @@
         <span class="stat-value">{{ stats.objects }}</span>
         <span class="stat-label">{% trans "Stored files" %}</span>
     </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.photos }}</span>
+        <span class="stat-label">{% trans "Photos" %}</span>
+    </div>
+</div>
+
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <h2>📷 {% trans "Orator pictures" %}</h2>
+        <a href="{% url 'dashboard:orator_pictures' %}" class="link-more">{% trans "Manage pictures" %} →</a>
+    </div>
+    <p class="section-subtitle">{% trans "Upload pictures for each orator and manage their albums here." %}</p>
+    <div class="dash-orator-rows">
+        {% for orator in orators %}
+        <div class="dash-orator-row">
+            <strong>{{ orator.name }}</strong>
+            <span class="dash-orator-choice-meta">
+                {% blocktrans count counter=orator.album_count %}One album{% plural %}{{ counter }} albums{% endblocktrans %}
+                · 📷 {% blocktrans count counter=orator.photo_count %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}
+            </span>
+            <a class="link-more" href="{% url 'dashboard:orator_pictures' %}?orator={{ orator.slug }}">{% trans "Manage pictures" %} →</a>
+        </div>
+        {% endfor %}
+    </div>
 </div>
 
 <div class="storage-card state-{{ report.alert_state }}">

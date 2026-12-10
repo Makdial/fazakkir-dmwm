@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{{ album.title }} - {{ orator.name }} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+<link rel="stylesheet" href="{% static 'css/orators.css' %}">
+<link rel="stylesheet" href="{% static 'css/orator-albums.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orator-page">
+    <section class="album-hero">
+        {% if album.display_cover_url %}
+        <img class="album-hero-bg" src="{{ album.display_cover_url }}" alt="" aria-hidden="true">
+        <span class="album-hero-shade" aria-hidden="true"></span>
+        {% endif %}
+        <div class="album-hero-copy">
+            <p class="orator-eyebrow">{% trans "Photo album" %} · {{ orator.name }}</p>
+            <h1>{{ album.title }}</h1>
+            {% if album.description %}<p>{{ album.description }}</p>{% endif %}
+            <div class="album-hero-meta">
+                <span class="orator-stat">📷 {% blocktrans count counter=photos|length %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}</span>
+                <span class="orator-stat">{{ album.created_at|date:"F Y" }}</span>
+            </div>
+            <div class="album-backlinks">
+                <a href="{% url 'videos:orator_albums' orator.slug %}">← {% trans "All albums" %}</a>
+                <a href="{% url 'videos:orator_detail' orator.slug %}">{{ orator.name }}</a>
+            </div>
+        </div>
+    </section>
+
+    {% if can_write %}
+    <section class="album-admin-panel" aria-labelledby="albumAdminTitle">
+        <h2 id="albumAdminTitle">{% trans "Add pictures" %}</h2>
+        <p>{% trans "Upload one picture or several at once. The first picture of an empty album becomes its cover." %}</p>
+
+        <form class="album-upload-form" method="post" enctype="multipart/form-data"
+              action="{% url 'videos:orator_album_photo_upload' orator.slug album.slug %}" data-photo-upload>
+            {% csrf_token %}
+            <label class="album-dropzone" for="albumPhotoInput">
+                <span class="album-dropzone-icon" aria-hidden="true">🖼️</span>
+                <strong>{% trans "Drop pictures here, or click to choose" %}</strong>
+                <small>{% trans "JPEG, PNG, WebP or GIF · up to 12 MB each · several at once" %}</small>
+                <input type="file" id="albumPhotoInput" name="photos" accept="image/*" multiple hidden required>
+            </label>
+            <div class="album-photo-preview" data-photo-preview aria-live="polite"></div>
+            <div class="album-upload-row">
+                <input type="text" class="form-input" name="caption" maxlength="200"
+                       placeholder="{% trans 'Caption for these pictures (optional)' %}"
+                       aria-label="{% trans 'Caption for these pictures (optional)' %}">
+                <button type="submit" class="orator-btn orator-btn-primary" data-uploading="{% trans 'Uploading…' %}">⬆ {% trans "Upload pictures" %}</button>
+            </div>
+        </form>
+
+        <div class="album-danger-zone">
+            <span>{% trans "Rename this album or change its description." %}</span>
+            <span class="album-section-actions">
+                <a class="orator-btn" href="{% url 'videos:orator_album_edit' orator.slug album.slug %}">✎ {% trans "Edit album" %}</a>
+            </span>
+        </div>
+        <div class="album-danger-zone">
+            <span>{% trans "Delete this album and all its pictures. This cannot be undone." %}</span>
+            <form method="post" action="{% url 'videos:orator_album_delete' orator.slug album.slug %}"
+                  data-confirm="{% trans 'Delete this album?' %}"
+                  data-confirm-title="{% trans 'Delete this album?' %}"
+                  data-confirm-message="{% trans 'The album and every picture in it will be removed from the site.' %}"
+                  data-confirm-label="{% trans 'Delete album' %}">
+                {% csrf_token %}
+                <button type="submit" class="orator-btn">🗑 {% trans "Delete album" %}</button>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if photos %}
+    <div class="album-gallery">
+        {% for photo in photos %}
+        <figure class="album-photo" data-album-photo
+                data-full="{{ photo.display_url }}"
+                data-caption="{{ photo.caption }}"
+                {% if photo.download_url %}data-download="{{ photo.download_url }}"{% endif %}>
+            <div class="album-photo-media">
+                <button type="button" class="album-photo-btn" data-album-open
+                        aria-label="{% trans 'View photo' %}{% if photo.caption %}: {{ photo.caption }}{% endif %}">
+                    {% if photo.display_url %}
+                    <img src="{{ photo.display_url }}" alt="{{ photo.caption|default:album.title }}" loading="lazy">
+                    {% endif %}
+                </button>
+                {% if album.cover_photo_id == photo.id %}
+                <span class="album-photo-cover-badge">{% trans "Cover" %}</span>
+                {% endif %}
+                {% if photo.caption %}
+                <figcaption class="album-photo-caption">{{ photo.caption }}</figcaption>
+                {% endif %}
+            </div>
+
+            {% if can_write %}
+            <div class="album-photo-admin">
+                <form class="album-photo-admin-caption" method="post"
+                      action="{% url 'videos:orator_photo_caption' orator.slug album.slug photo.id %}">
+                    {% csrf_token %}
+                    <input type="text" class="form-input" name="caption" maxlength="200" value="{{ photo.caption }}"
+                           placeholder="{% trans 'Caption' %}" aria-label="{% trans 'Caption' %}">
+                    <button type="submit" class="orator-btn" title="{% trans 'Save caption' %}">✓</button>
+                </form>
+                <div class="album-photo-admin-actions">
+                    {% if album.cover_photo_id != photo.id %}
+                    <form method="post" action="{% url 'videos:orator_photo_cover' orator.slug album.slug photo.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="orator-btn">🖼 {% trans "Set as cover" %}</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'videos:orator_photo_delete' orator.slug album.slug photo.id %}"
+                          data-confirm="{% trans 'Delete this photo?' %}"
+                          data-confirm-title="{% trans 'Delete this photo?' %}"
+                          data-confirm-message="{% trans 'The picture will be removed from this album and from storage.' %}"
+                          data-confirm-label="{% trans 'Delete photo' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="orator-btn">🗑 {% trans "Delete" %}</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </figure>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">📷</span>
+        <h2>{% trans "No pictures yet" %}</h2>
+        {% if can_write %}
+        <p>{% trans "Use the panel above to upload the first pictures of this album." %}</p>
+        {% else %}
+        <p>{% trans "Pictures will appear here soon." %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if photos %}
+    <div class="album-lightbox" id="albumLightbox" role="dialog" aria-modal="true"
+         aria-label="{{ album.title }}" hidden>
+        <button type="button" class="album-lightbox-btn album-lightbox-close" aria-label="{% trans 'Close' %}">✕</button>
+        <div class="album-lightbox-stage">
+            <button type="button" class="album-lightbox-btn album-lightbox-nav album-lightbox-prev" aria-label="{% trans 'Previous photo' %}">‹</button>
+            <img class="album-lightbox-img" src="" alt="">
+            <button type="button" class="album-lightbox-btn album-lightbox-nav album-lightbox-next" aria-label="{% trans 'Next photo' %}">›</button>
+        </div>
+        <p class="album-lightbox-caption" hidden></p>
+        <div class="album-lightbox-meta">
+            <span class="album-lightbox-counter"></span>
+            <a class="album-lightbox-download" href="#" download>{% trans "Download" %} ⬇</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/orator-albums.js' %}"></script>
+{% endblock %}

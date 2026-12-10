@@ -1,0 +1,21 @@
+{% load i18n %}
+<a class="album-card" href="{% url 'videos:orator_album_detail' orator.slug album.slug %}">
+    <span class="album-card-cover">
+        {% if album.display_cover_url %}
+        <img src="{{ album.display_cover_url }}" alt="{{ album.title }}" loading="lazy">
+        {% else %}
+        <span class="album-card-cover-fallback" aria-hidden="true">📷</span>
+        {% endif %}
+    </span>
+    {% if album.photo_count %}
+    <span class="album-card-count">📷 {{ album.photo_count }}</span>
+    {% endif %}
+    <span class="album-card-body">
+        <span class="album-card-title">{{ album.title }}</span>
+        <span class="album-card-meta">
+            {% blocktrans count counter=album.photo_count %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktrans %}
+            · {{ album.created_at|date:"Y" }}
+        </span>
+        <span class="album-card-open">{% trans "View album" %} →</span>
+    </span>
+</a>

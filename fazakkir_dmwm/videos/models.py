@@ -310,6 +310,127 @@ class Orator(models.Model):
         )
 
 
+class OratorAlbum(models.Model):
+    """A photo album on an orator's profile page.
+
+    Administrators (read & write staff) create albums and upload pictures
+    into them; visitors browse them from the orator's page and open each
+    picture in a lightbox. The pictures themselves live in R2, exactly like
+    playlist covers and video thumbnails.
+    """
+
+    orator = models.ForeignKey(
+        Orator, on_delete=models.CASCADE, related_name="albums"
+    )
+    title = models.CharField(max_length=160)
+    slug = models.SlugField(max_length=170, unique=True, blank=True)
+    description = models.TextField(blank=True, default="")
+    # The picture shown on album cards. Empty means "the first picture in
+    # the album", the way a playlist falls back to its first video.
+    cover_photo = models.ForeignKey(
+        "OratorPhoto",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    created_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="orator_albums"
+    )
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+
+            base = (slugify(self.title) or "album")[:160]
+            slug = base
+            i = 2
+            while OratorAlbum.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                suffix = "-%d" % i
+                slug = base[: 170 - len(suffix)] + suffix
+                i += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    # List pages annotate ``photo_count`` (see videos.views._annotated_albums);
+    # a property of the same name would clash with the annotation.
+
+    @property
+    def display_cover_url(self):
+        """The picture to show for the album, or an empty string."""
+        if self.cover_photo_id:
+            url = self.cover_photo.display_url
+            if url:
+                return url
+        for photo in self.photos.all():
+            if photo.display_url:
+                return photo.display_url
+        return ""
+
+    def delete_stored_files(self) -> None:
+        """Best-effort removal of every R2 object that belongs to this album."""
+        for photo in self.photos.all():
+            photo.delete_stored_file()
+
+
+class OratorPhoto(models.Model):
+    """One picture inside an :class:`OratorAlbum`."""
+
+    album = models.ForeignKey(
+        OratorAlbum, on_delete=models.CASCADE, related_name="photos"
+    )
+    # ``file_id`` stores the Cloudflare R2 object path (used for deletion),
+    # while ``url`` is the public URL used by the browser.
+    file_id = models.CharField(max_length=200, blank=True, default="")
+    url = models.URLField(max_length=500, blank=True, default="")
+    caption = models.CharField(max_length=200, blank=True, default="")
+    order = models.PositiveIntegerField(default=0)
+    uploaded_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="orator_photos"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "created_at", "id"]
+
+    def __str__(self):
+        return self.caption or f"Photo {self.pk}"
+
+    @property
+    def display_url(self):
+        """Public or presigned URL for this picture, or an empty string."""
+        return r2_storage.resolve_url(self.file_id, self.url)
+
+    @property
+    def download_url(self):
+        """A URL that downloads the picture under its caption, if it has one."""
+        if not self.file_id:
+            return self.url
+        suffix = Path(self.file_id).suffix or ".jpg"
+        name = self.caption or "photo"
+        return r2_storage.download_url(self.file_id, f"{name}{suffix}", self.url)
+
+    def delete_stored_file(self) -> None:
+        """Best-effort removal of this picture's R2 object."""
+        if not self.file_id:
+            return
+        try:
+            r2_storage.delete_file(self.file_id)
+        except Exception:  # noqa: BLE001 - storage cleanup must never block a delete
+            logger.warning(
+                "Could not remove R2 object %r", self.file_id, exc_info=True
+            )
+
+
 class SubtitleTrack(models.Model):
     """A subtitle or lyrics track attached to a video.
 

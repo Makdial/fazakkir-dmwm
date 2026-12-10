@@ -447,3 +447,272 @@
         display: none;
     }
 }
+
+/* --- Orator pictures -------------------------------------------------------- */
+/* Pick an orator, then create albums and upload their pictures here. */
+
+.dash-orators-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.dash-orator-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.dash-orator-choice:hover {
+    border-color: var(--accent-red);
+    transform: translateY(-2px);
+}
+
+.dash-orator-choice.is-active {
+    border-color: var(--accent-red);
+    box-shadow: 0 0 0 1px var(--accent-red);
+}
+
+.dash-orator-avatar {
+    position: relative;
+    flex: none;
+    width: 54px;
+    height: 54px;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 2px solid var(--accent-red);
+    background: var(--bg-tertiary);
+}
+
+.dash-orator-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dash-orator-avatar-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.dash-orator-choice-name {
+    display: block;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dash-orator-choice-meta {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.dash-album-panel {
+    margin-bottom: 20px;
+}
+
+.dash-album-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.dash-album-cover {
+    flex: none;
+    width: 104px;
+    height: 76px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+}
+
+.dash-album-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dash-album-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.dash-album-meta {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.dash-album-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.dash-album-actions form {
+    display: inline-flex;
+}
+
+.dash-album-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.dash-album-photo {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+}
+
+.dash-album-photo-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-tertiary);
+    color: inherit;
+    text-decoration: none;
+}
+
+.dash-album-photo-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-normal);
+}
+
+.dash-album-photo-media:hover img {
+    transform: scale(1.05);
+}
+
+.dash-album-photo-cover {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dash-album-photo-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+}
+
+.dash-album-photo-caption {
+    display: flex;
+    gap: 6px;
+}
+
+.dash-album-photo-caption .form-input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px;
+    font-size: 0.82rem;
+}
+
+.dash-album-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dash-album-photo-actions form {
+    display: inline-flex;
+}
+
+.dash-album-upload {
+    margin-top: 14px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+}
+
+.dash-album-upload summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--accent-red-light);
+}
+
+.dash-album-upload form {
+    margin-top: 12px;
+}
+
+.dash-picture-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.dash-orator-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dash-orator-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+}
+
+.dash-orator-row .dash-orator-choice-meta {
+    margin-top: 0;
+}
+
+.dash-orator-row .link-more {
+    margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-orator-choice,
+    .dash-album-photo-media img {
+        transition: none;
+    }
+
+    .dash-orator-choice:hover,
+    .dash-album-photo-media:hover img {
+        transform: none;
+    }
+}

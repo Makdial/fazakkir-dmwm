@@ -14,13 +14,14 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from django.db import connection
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Max, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import login_required, user_can_write, write_required
@@ -35,8 +36,20 @@ from .audio import (
 )
 from .audio_tasks import clear_stale_jobs, schedule_audio_generation
 from .duration_tasks import schedule_missing_durations
-from .forms import VideoEditForm, VideoUploadForm
-from .models import Activity, Comment, Orator, Playlist, PlaylistItem, SubtitleTrack, Video, VideoLike, VideoNote
+from .forms import OratorAlbumForm, VideoEditForm, VideoUploadForm
+from .models import (
+    Activity,
+    Comment,
+    Orator,
+    OratorAlbum,
+    OratorPhoto,
+    Playlist,
+    PlaylistItem,
+    SubtitleTrack,
+    Video,
+    VideoLike,
+    VideoNote,
+)
 from .r2_storage import (
     StorageError,
     delete_file,
@@ -485,7 +498,14 @@ def channel_videos(request, username):
 
 def orator_list(request):
     """The three featured orators, for visitors arriving from their portraits."""
-    orators = list(Orator.objects.select_related("category").order_by("order", "name"))
+    orators = list(
+        Orator.objects.select_related("category")
+        .annotate(
+            album_count=Count("albums", distinct=True),
+            photo_count=Count("albums__photos", distinct=True),
+        )
+        .order_by("order", "name")
+    )
     for orator in orators:
         videos = orator.related_videos()
         orator.video_count = videos.count()
@@ -493,24 +513,289 @@ def orator_list(request):
     return render(request, "videos/orators.html", {"orators": orators})
 
 
+def _annotated_albums(orator):
+    """An orator's albums with their photo counts, newest covers ready to use."""
+    return (
+        orator.albums.select_related("cover_photo")
+        .prefetch_related("photos")
+        .annotate(photo_count=Count("photos", distinct=True))
+        .order_by("order", "-created_at")
+    )
+
+
 def orator_detail(request, slug):
-    """One orator's page: portrait, biography, achievements and recordings."""
+    """One orator's page: portrait, biography, achievements, albums, recordings."""
     orator = get_object_or_404(
         Orator.objects.select_related("category"), slug=slug
     )
     videos_qs = orator.related_videos()
     schedule_missing_durations(videos_qs)
     videos = list(videos_qs)
+    albums = list(_annotated_albums(orator))
     return render(
         request,
         "videos/orator_detail.html",
         {
             "orator": orator,
             "videos": videos,
+            "albums": albums,
+            "album_count": len(albums),
+            "photo_count": sum(album.photo_count for album in albums),
             "video_count": len(videos),
             "total_views": sum(v.views for v in videos),
             "ask_question": f"Who is {orator.name}? Tell me about his life, his teachings and his main achievements.",
         },
+    )
+
+
+# --- Orator photo albums ----------------------------------------------------
+#
+# Visitors browse an orator's albums from the profile page and open each
+# picture in a lightbox. Only administrators (read & write staff) may create
+# albums or upload, caption, cover or delete pictures.
+
+MAX_PHOTO_BYTES = 12 * 1024 * 1024  # 12 MB per picture, like video thumbnails
+
+
+def _get_album_or_404(orator, album_slug):
+    return get_object_or_404(
+        OratorAlbum.objects.select_related("orator", "cover_photo"),
+        orator=orator,
+        slug=album_slug,
+    )
+
+
+def _store_orator_photos(request, album):
+    """Upload every picture in the ``photos`` file field into ``album``.
+
+    Returns ``(added_count, error_messages)``. A picture that is too large,
+    is not really a picture, or cannot be stored is skipped and reported, so
+    one bad file never blocks the rest of the batch. The optional ``caption``
+    field captions the whole batch; without one, each picture is captioned
+    from its file name.
+    """
+    uploads = [upload for upload in request.FILES.getlist("photos") if upload]
+    if not uploads:
+        return 0, [_("Choose at least one picture to upload.")]
+
+    caption = (request.POST.get("caption") or "").strip()[:200]
+    next_order = album.photos.aggregate(value=Max("order"))["value"] or 0
+    added = 0
+    first_added = None
+    errors = []
+
+    for upload in uploads:
+        name = upload.name or "photo.jpg"
+        if upload.size and upload.size > MAX_PHOTO_BYTES:
+            errors.append(
+                _("%(name)s is too large. Please choose pictures under 12 MB.")
+                % {"name": name}
+            )
+            continue
+        raw = upload.read()
+        if not raw or not is_image(raw):
+            errors.append(
+                _("%(name)s is not a picture the site can show. Please choose a JPEG, PNG, WebP or GIF image.")
+                % {"name": name}
+            )
+            continue
+        try:
+            result = upload_thumbnail(
+                file_data=raw, file_name=name, folder="orator-photos"
+            )
+        except StorageError as exc:
+            errors.append(str(exc))
+            continue
+
+        next_order += 1
+        photo_caption = caption or re.sub(
+            r"[-_]+", " ", Path(name).stem
+        ).strip()
+        photo = OratorPhoto.objects.create(
+            album=album,
+            file_id=result["path"],
+            url=result["url"],
+            caption=photo_caption[:200],
+            order=next_order,
+            uploaded_by=request.user if request.user.is_authenticated else None,
+        )
+        if first_added is None:
+            first_added = photo
+        added += 1
+
+    # The first picture of a fresh album becomes its cover straight away.
+    if added and first_added is not None and not album.cover_photo_id:
+        album.cover_photo = first_added
+        album.save(update_fields=["cover_photo", "updated_at"])
+    return added, errors
+
+
+def _report_photo_upload(request, added, errors):
+    if added:
+        messages.success(
+            request,
+            ngettext(
+                "%(count)d photo added.",
+                "%(count)d photos added.",
+                added,
+            )
+            % {"count": added},
+        )
+    for error in errors:
+        messages.error(request, error)
+
+
+def orator_albums(request, slug):
+    """All photo albums of one orator, as cover cards."""
+    orator = get_object_or_404(Orator, slug=slug)
+    albums = list(_annotated_albums(orator))
+    return render(
+        request,
+        "videos/orator_albums.html",
+        {
+            "orator": orator,
+            "albums": albums,
+            "album_count": len(albums),
+            "photo_count": sum(album.photo_count for album in albums),
+        },
+    )
+
+
+def orator_album_detail(request, slug, album_slug):
+    """One album: a responsive gallery with a lightbox for every picture."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    photos = list(album.photos.all())
+    return render(
+        request,
+        "videos/orator_album_detail.html",
+        {
+            "orator": orator,
+            "album": album,
+            "photos": photos,
+        },
+    )
+
+
+@write_required
+def orator_album_create(request, slug):
+    """Create an album for an orator, optionally with its first pictures."""
+    orator = get_object_or_404(Orator, slug=slug)
+    if request.method == "POST":
+        form = OratorAlbumForm(request.POST)
+        if form.is_valid():
+            album = form.save(commit=False)
+            album.orator = orator
+            album.created_by = request.user
+            album.save()
+            if request.FILES.getlist("photos"):
+                added, errors = _store_orator_photos(request, album)
+                _report_photo_upload(request, added, errors)
+            messages.success(request, _("Album created."))
+            return redirect(
+                "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
+            )
+    else:
+        form = OratorAlbumForm()
+    return render(
+        request,
+        "videos/orator_album_form.html",
+        {"orator": orator, "form": form, "editing": False},
+    )
+
+
+@write_required
+def orator_album_edit(request, slug, album_slug):
+    """Rename an album or change its description."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    if request.method == "POST":
+        form = OratorAlbumForm(request.POST, instance=album)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Album updated."))
+            return redirect(
+                "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
+            )
+    else:
+        form = OratorAlbumForm(instance=album)
+    return render(
+        request,
+        "videos/orator_album_form.html",
+        {"orator": orator, "album": album, "form": form, "editing": True},
+    )
+
+
+@write_required
+@require_POST
+def orator_album_delete(request, slug, album_slug):
+    """Delete an album and every picture stored for it."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    album.delete_stored_files()
+    album.delete()
+    messages.success(request, _("Album deleted."))
+    return redirect("videos:orator_albums", slug=orator.slug)
+
+
+@write_required
+@require_POST
+def orator_album_photo_upload(request, slug, album_slug):
+    """Add pictures to an album from its upload panel."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    added, errors = _store_orator_photos(request, album)
+    _report_photo_upload(request, added, errors)
+    return redirect(
+        "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
+    )
+
+
+def _get_album_photo_or_404(album, photo_id):
+    return get_object_or_404(OratorPhoto, album=album, id=photo_id)
+
+
+@write_required
+@require_POST
+def orator_photo_delete(request, slug, album_slug, photo_id):
+    """Remove one picture from an album (and from R2)."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    photo = _get_album_photo_or_404(album, photo_id)
+    photo.delete_stored_file()
+    photo.delete()
+    messages.success(request, _("Photo deleted."))
+    return redirect(
+        "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
+    )
+
+
+@write_required
+@require_POST
+def orator_photo_cover(request, slug, album_slug, photo_id):
+    """Make one picture the album's cover."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    album.cover_photo = _get_album_photo_or_404(album, photo_id)
+    album.save(update_fields=["cover_photo", "updated_at"])
+    messages.success(request, _("Cover updated."))
+    return redirect(
+        "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
+    )
+
+
+@write_required
+@require_POST
+def orator_photo_caption(request, slug, album_slug, photo_id):
+    """Change one picture's caption."""
+    orator = get_object_or_404(Orator, slug=slug)
+    album = _get_album_or_404(orator, album_slug)
+    photo = _get_album_photo_or_404(album, photo_id)
+    photo.caption = (request.POST.get("caption") or "").strip()[:200]
+    photo.save(update_fields=["caption"])
+    messages.success(request, _("Caption updated."))
+    return redirect(
+        "videos:orator_album_detail", slug=orator.slug, album_slug=album.slug
     )
 
 

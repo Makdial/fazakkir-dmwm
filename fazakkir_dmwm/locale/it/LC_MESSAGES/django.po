@@ -4387,3 +4387,220 @@ msgstr "Scrittura della risposta…"
 # Ask job polling timeout
 msgid "The assistant is taking too long. Please try again."
 msgstr "L'assistente sta impiegando troppo tempo. Riprova."
+
+# Orator photo albums
+msgid "Add pictures"
+msgstr "Aggiungi foto"
+
+msgid "Add pictures now (optional)"
+msgstr "Aggiungi foto ora (facoltativo)"
+
+msgid "All albums"
+msgstr "Tutti gli album"
+
+msgid "All orators"
+msgstr "Tutti gli oratori"
+
+msgid "Caption"
+msgstr "Didascalia"
+
+msgid "Caption for these pictures"
+msgstr "Didascalia per queste foto"
+
+msgid "Caption for these pictures (optional)"
+msgstr "Didascalia per queste foto (facoltativo)"
+
+msgid "Cover"
+msgstr "Copertina"
+
+msgid "Create album"
+msgstr "Crea album"
+
+msgid "Create the first album and add pictures for visitors to enjoy."
+msgstr "Crea il primo album e aggiungi foto per i visitatori."
+
+msgid "Delete album"
+msgstr "Elimina album"
+
+msgid "Delete photo"
+msgstr "Elimina foto"
+
+msgid "Delete this album and all its pictures. This cannot be undone."
+msgstr "Elimina questo album e tutte le sue foto. Questa azione non può essere annullata."
+
+msgid "Delete this album?"
+msgstr "Eliminare questo album?"
+
+msgid "Delete this photo?"
+msgstr "Eliminare questa foto?"
+
+msgid "Drop pictures here, or click to choose"
+msgstr "Trascina qui le foto oppure fai clic per scegliere"
+
+msgid "Drop pictures here, or click to choose · JPEG, PNG, WebP or GIF · up to 12 MB each"
+msgstr "Trascina qui le foto oppure fai clic per scegliere · JPEG, PNG, WebP o GIF · fino a 12 MB ciascuna"
+
+msgid "Edit album"
+msgstr "Modifica album"
+
+msgid "Give the album a title, then add its first pictures right away — or upload them later from the album page."
+msgstr "Dai un titolo all'album e aggiungi subito le prime foto — oppure caricale in seguito dalla pagina dell'album."
+
+msgid "JPEG, PNG, WebP or GIF · up to 12 MB each · several at once"
+msgstr "JPEG, PNG, WebP o GIF · fino a 12 MB ciascuna · più alla volta"
+
+msgid "New album"
+msgstr "Nuovo album"
+
+msgid "New photo album"
+msgstr "Nuovo album fotografico"
+
+msgid "Next photo"
+msgstr "Foto successiva"
+
+msgid "No photo albums yet"
+msgstr "Nessun album fotografico ancora"
+
+msgid "No pictures yet"
+msgstr "Nessuna foto ancora"
+
+msgid "Optional — otherwise each picture keeps its file name"
+msgstr "Facoltativo — altrimenti ogni foto conserva il nome del file"
+
+msgid "Photo album"
+msgstr "Album fotografico"
+
+msgid "Photo albums"
+msgstr "Album fotografici"
+
+msgid "Photo albums of %(name)s"
+msgstr "Album fotografici di %(name)s"
+
+msgid "Photos"
+msgstr "Foto"
+
+msgid "Pictures of this orator will appear here soon."
+msgstr "Le foto di questo oratore appariranno qui presto."
+
+msgid "Pictures will appear here soon."
+msgstr "Le foto appariranno qui presto."
+
+msgid "Previous photo"
+msgstr "Foto precedente"
+
+msgid "Rename the album or change its description. Pictures are managed on the album page itself."
+msgstr "Rinomina l'album o cambiane la descrizione. Le foto si gestiscono dalla pagina dell'album."
+
+msgid "Rename this album or change its description."
+msgstr "Rinomina questo album o cambiane la descrizione."
+
+msgid "Save caption"
+msgstr "Salva didascalia"
+
+msgid "Saving…"
+msgstr "Salvataggio…"
+
+msgid "Set as cover"
+msgstr "Imposta come copertina"
+
+msgid "The album and every picture in it will be removed from the site."
+msgstr "L'album e tutte le sue foto verranno rimossi dal sito."
+
+msgid "The picture will be removed from this album and from storage."
+msgstr "La foto verrà rimossa da questo album e dall'archiviazione."
+
+msgid "Upload one picture or several at once. The first picture of an empty album becomes its cover."
+msgstr "Carica una foto o più foto alla volta. La prima foto di un album vuoto ne diventa la copertina."
+
+msgid "Upload pictures"
+msgstr "Carica foto"
+
+msgid "Uploading…"
+msgstr "Caricamento…"
+
+msgid "Use the panel above to upload the first pictures of this album."
+msgstr "Usa il pannello qui sopra per caricare le prime foto di questo album."
+
+msgid "View album"
+msgstr "Vedi album"
+
+msgid "View all albums"
+msgstr "Vedi tutti gli album"
+
+msgid "View photo"
+msgstr "Vedi foto"
+
+msgid "Choose at least one picture to upload."
+msgstr "Scegli almeno una foto da caricare."
+
+msgid "%(name)s is too large. Please choose pictures under 12 MB."
+msgstr "%(name)s è troppo grande. Scegli foto sotto i 12 MB."
+
+msgid "%(name)s is not a picture the site can show. Please choose a JPEG, PNG, WebP or GIF image."
+msgstr "%(name)s non è un'immagine che il sito può mostrare. Scegli un'immagine JPEG, PNG, WebP o GIF."
+
+msgid "Album created."
+msgstr "Album creato."
+
+msgid "Album updated."
+msgstr "Album aggiornato."
+
+msgid "Album deleted."
+msgstr "Album eliminato."
+
+msgid "Photo deleted."
+msgstr "Foto eliminata."
+
+msgid "Cover updated."
+msgstr "Copertina aggiornata."
+
+msgid "Caption updated."
+msgstr "Didascalia aggiornata."
+
+msgid "e.g. Gamou 2025 at Tivaouane"
+msgstr "es.: Gamou 2025 a Tivaouane"
+
+msgid "A few words about these pictures… (optional)"
+msgstr "Qualche parola su queste foto… (facoltativo)"
+
+msgid "Album title"
+msgstr "Titolo dell'album"
+
+msgid "%(counter)s photo"
+msgid_plural "%(counter)s photos"
+msgstr[0] "%(counter)s foto"
+msgstr[1] "%(counter)s foto"
+
+msgid "One album"
+msgid_plural "%(counter)s albums"
+msgstr[0] "Un album"
+msgstr[1] "%(counter)s album"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "foto"
+
+msgid "%(count)d photo added."
+msgid_plural "%(count)d photos added."
+msgstr[0] "%(count)d foto aggiunta."
+msgstr[1] "%(count)d foto aggiunte."
+
+# Dashboard orator pictures
+msgid "Orator pictures"
+msgstr "Foto degli oratori"
+
+msgid "Manage pictures"
+msgstr "Gestisci foto"
+
+msgid "Choose an orator"
+msgstr "Scegli un oratore"
+
+msgid "Only read & write staff can upload pictures."
+msgstr "Solo il personale con accesso in lettura e scrittura può caricare foto."
+
+msgid "Upload pictures for each orator and manage their albums here."
+msgstr "Carica le foto di ciascun oratore e gestisci qui i suoi album."
+
+msgid "Give your picture album a name."
+msgstr "Dai un nome al tuo album fotografico."
