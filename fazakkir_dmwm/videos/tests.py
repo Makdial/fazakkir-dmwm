@@ -1528,7 +1528,11 @@ class OratorTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
         # Description and achievements from the profile.
-        self.assertIn("Khalife général", content)
+        self.assertIn(
+            "Grand-père de tous les Moustarchidina et Moustarchidaty", content
+        )
+        self.assertNotIn("Khalife général", content)
+        self.assertNotIn("5e Khalife", content)
         self.assertIn("Ambassadeur du Sénégal en Égypte", content)
         # Their recording is listed; other orators' and unrelated ones are not.
         self.assertIn("Conférence de Serigne Cheikh Ahmad Tidiane Sy Al Maktoum", content)

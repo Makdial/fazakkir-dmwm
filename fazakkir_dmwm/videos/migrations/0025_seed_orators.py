@@ -5,11 +5,12 @@ ORATORS = [
     {
         "name": "Serigne Cheikh Ahmad Tidiane Sy Al Maktoum",
         "slug": "sy-al-maktoum",
-        "tagline": "5e Khalife général de la confrérie Tidiane (2012–2017)",
+        "tagline": "Grand-père de tous les Moustarchidina et Moustarchidaty",
         "summary": (
-            "Khalife général de la confrérie Tidiane du Sénégal, intellectuel "
-            "surnommé le « marabout intellectuel », fils de Serigne Babacar Sy "
-            "et petit-fils d'El Hadji Malick Sy, fondateur de Tivaouane."
+            "Grand-père de tous les Moustarchidina et Moustarchidaty, "
+            "intellectuel surnommé le « marabout intellectuel », fils de "
+            "Serigne Babacar Sy et petit-fils d'El Hadji Malick Sy, "
+            "fondateur de Tivaouane."
         ),
         "biography": (
             "Né le 29 décembre 1925 à Saint-Louis du Sénégal, Serigne Cheikh "
@@ -22,17 +23,17 @@ ORATORS = [
             "son pays comme ambassadeur du Sénégal en Égypte, tout en "
             "poursuivant son engagement de prédicateur, d'enseignant et "
             "d'homme d'affaires.\n\n"
-            "En 2012, après son frère Serigne Mansour Sy, il devient le 5e "
-            "Khalife général de la confrérie Tidiane. Il œuvre à l'unité des "
-            "disciples et au rayonnement spirituel de la voie, prônant la "
-            "fidélité aux enseignements du Prophète ﷺ et l'éducation des jeunes.\n\n"
+            "Grand-père de tous les Moustarchidina et Moustarchidaty, il "
+            "œuvre à l'unité des disciples et au rayonnement spirituel de "
+            "la voie, prônant la fidélité aux enseignements du Prophète ﷺ "
+            "et l'éducation des jeunes.\n\n"
             "Il s'éteint le 15 mars 2017 et transmet le flambeau à Serigne "
             "Abdoul Aziz Sy Al Amine. Son héritage spirituel et intellectuel "
             "continue de nourrir les disciples tidianes au Sénégal et dans "
             "le monde."
         ),
         "achievements": [
-            "5e Khalife général de la confrérie Tidiane du Sénégal (2012–2017)",
+            "Grand-père de tous les Moustarchidina et Moustarchidaty",
             "Ambassadeur du Sénégal en Égypte au début des années 1960",
             "Cofondateur du Parti de la Solidarité Sénégalaise (PSS)",
             "Surnommé le « marabout intellectuel du Sénégal »",
@@ -95,7 +96,7 @@ ORATORS = [
             "Serigne Cheikh Ahmed Tidiane Sy « Capitaine » est le fils aîné "
             "de Serigne Moustapha Sy, responsable moral du DMWM. Il porte le "
             "nom de son grand-père, Serigne Cheikh Ahmed Tidiane Sy Al "
-            "Maktoum, 5e Khalife général des Tidianes.\n\n"
+            "Maktoum.\n\n"
             "Sa parole publique s'est construite progressivement jusqu'à "
             "s'imposer dans l'espace public sénégalais, notamment lors des "
             "débats et célébrations autour du Gamou de Tivaouane. La presse "
