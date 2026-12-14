@@ -3758,13 +3758,13 @@ msgid "You cannot delete this note."
 msgstr "No puedes eliminar esta nota."
 
 msgid "Scroll"
-msgstr ""
+msgstr "Desplazar"
 
 msgid "Scroll up"
-msgstr ""
+msgstr "Desplazar hacia arriba"
 
 msgid "Scroll down"
-msgstr ""
+msgstr "Desplazar hacia abajo"
 
 msgid "AI Ask"
 msgstr ""
@@ -3797,7 +3797,7 @@ msgid "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
 msgstr ""
 
 msgid "Ask a question…"
-msgstr ""
+msgstr "Haz una pregunta…"
 
 msgid "Ask about the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site."
 msgstr ""
@@ -3806,10 +3806,10 @@ msgid "Copied"
 msgstr ""
 
 msgid "Send"
-msgstr ""
+msgstr "Enviar"
 
 msgid "Clear conversation"
-msgstr ""
+msgstr "Borrar la conversación"
 
 msgid "Copy"
 msgstr ""
@@ -3827,7 +3827,7 @@ msgid "Action"
 msgstr "Acción"
 
 msgid "Add a comment…"
-msgstr ""
+msgstr "Añadir un comentario…"
 
 msgid "Add selected"
 msgstr ""
@@ -3875,7 +3875,7 @@ msgid "Assistant is enabled"
 msgstr "El asistente está activado"
 
 msgid "Audio available"
-msgstr ""
+msgstr "Audio disponible"
 
 msgid "Authority"
 msgstr "Autoridad"
@@ -4061,7 +4061,7 @@ msgid "Reviewed"
 msgstr "Revisado"
 
 msgid "Save as playlist"
-msgstr ""
+msgstr "Guardar como lista de reproducción"
 
 msgid "Save domain"
 msgstr "Guardar dominio"
@@ -4094,7 +4094,7 @@ msgid "System prompt"
 msgstr "Prompt del sistema"
 
 msgid "Take a note on this video…"
-msgstr ""
+msgstr "Toma una nota sobre este video…"
 
 msgid "Temperature"
 msgstr "Temperatura"

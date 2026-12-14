@@ -367,7 +367,7 @@ msgstr ""
 #: .\videos\templates\videos\detail.html:1065
 #: .\videos\templates\videos\detail.html:1148
 msgid "Delete"
-msgstr ""
+msgstr "Elimina"
 
 #: .\accounts\templates\accounts\manage_users.html:100
 msgid ""
@@ -699,7 +699,7 @@ msgstr ""
 #: .\videos\templates\videos\search.html:4
 #: .\videos\templates\videos\search.html:17
 msgid "Search"
-msgstr ""
+msgstr "Cerca"
 
 #: .\dashboard\templates\dashboard\comments.html:26
 #: .\dashboard\templates\dashboard\videos.html:77
@@ -1728,7 +1728,7 @@ msgstr ""
 #: .\videos\forms.py:122 .\videos\templates\videos\upload.html:58
 #: .\videos\templates\videos\upload.html:115
 msgid "Title"
-msgstr ""
+msgstr "Titolo"
 
 #: .\library\templates\library\admin_dashboard.html:24
 #: .\library\templates\library\book_detail.html:53
@@ -1819,7 +1819,7 @@ msgstr ""
 #: .\videos\templates\videos\upload.html:65
 #: .\videos\templates\videos\upload.html:119
 msgid "Description"
-msgstr ""
+msgstr "Descrizione"
 
 #: .\library\templates\library\book_detail.html:70
 #: .\library\templates\library\manage_books.html:52
@@ -1836,7 +1836,7 @@ msgstr ""
 #: .\videos\templates\videos\playlist_detail.html:79
 #: .\videos\templates\videos\playlist_detail.html:158
 msgid "Remove"
-msgstr ""
+msgstr "Rimuovi"
 
 #: .\library\templates\library\book_detail.html:93
 msgid "Reviews"
@@ -2008,7 +2008,7 @@ msgstr ""
 #: .\library\templates\library\manage_books.html:36
 #: .\library\templates\library\upload.html:27 .\templates\base.html:94
 msgid "Language"
-msgstr ""
+msgstr "Lingua"
 
 #: .\library\templates\library\manage_categories.html:4
 msgid "Manage categories"
@@ -2058,7 +2058,7 @@ msgstr ""
 
 #: .\library\templates\library\read.html:17
 msgid "Back"
-msgstr ""
+msgstr "Indietro"
 
 #: .\library\templates\library\read.html:21
 msgid "Translation"
@@ -2070,7 +2070,7 @@ msgstr ""
 #: .\videos\templates\videos\composition.html:31
 #: .\videos\templates\videos\composition.html:71
 msgid "Close"
-msgstr ""
+msgstr "Chiudi"
 
 #: .\library\templates\library\read.html:29
 msgid "Prev"
@@ -2112,7 +2112,7 @@ msgstr ""
 #: .\shorts\templates\shorts\detail.html:73
 #: .\shorts\templates\shorts\list.html:81
 msgid "Download"
-msgstr ""
+msgstr "Scarica"
 
 #: .\library\templates\library\read.html:66
 msgid "Open PDF directly"
@@ -2126,7 +2126,7 @@ msgstr ""
 #: .\videos\templates\videos\_player.html:80
 #: .\videos\templates\videos\_queue.html:11
 msgid "Fullscreen"
-msgstr ""
+msgstr "Schermo intero"
 
 #: .\library\templates\library\read.html:69
 msgid "Use native viewer"
@@ -2134,7 +2134,7 @@ msgstr ""
 
 #: .\library\templates\library\read.html:75 .\templates\base.html:70
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: .\library\templates\library\read.html:85
 msgid "Loading..."
@@ -2165,7 +2165,7 @@ msgstr ""
 #: .\videos\templates\videos\detail.html:157
 #: .\videos\templates\videos\playlist_detail.html:46
 msgid "Save"
-msgstr ""
+msgstr "Salva"
 
 #: .\library\templates\library\translation_history.html:44
 msgid "No translations."
@@ -2219,7 +2219,7 @@ msgstr ""
 #: .\library\templates\library\upload.html:69
 #: .\videos\templates\videos\edit.html:69
 msgid "Save changes"
-msgstr ""
+msgstr "Salva modifiche"
 
 #: .\library\templates\library\upload.html:69
 #: .\shorts\templates\shorts\upload.html:21 .\templates\base.html:113
@@ -2325,7 +2325,7 @@ msgstr ""
 #: .\shorts\templates\shorts\detail.html:27
 #: .\shorts\templates\shorts\list.html:32
 msgid "Mute/Unmute"
-msgstr ""
+msgstr "Disattiva/attiva audio"
 
 #: .\shorts\templates\shorts\detail.html:42
 #: .\shorts\templates\shorts\list.html:50
@@ -2345,7 +2345,7 @@ msgstr[1] ""
 #: .\shorts\templates\shorts\list.html:76
 #: .\videos\templates\videos\detail.html:167
 msgid "Share"
-msgstr ""
+msgstr "Condividi"
 
 #: .\shorts\templates\shorts\detail.html:71
 #: .\shorts\templates\shorts\list.html:79
@@ -2354,13 +2354,13 @@ msgstr ""
 #: .\videos\templates\videos\list.html:46
 #: .\videos\templates\videos\search.html:65 .\videos\tests.py:1365
 msgid "Download MP3"
-msgstr ""
+msgstr "Scarica MP3"
 
 #: .\shorts\templates\shorts\detail.html:86
 #: .\shorts\templates\shorts\list.html:92
 #: .\videos\templates\videos\detail.html:121
 msgid "Listen (MP3)"
-msgstr ""
+msgstr "Ascolta (MP3)"
 
 #: .\shorts\templates\shorts\detail.html:116
 msgid "No comments yet."
@@ -2369,7 +2369,7 @@ msgstr ""
 #: .\shorts\templates\shorts\detail.html:121
 #: .\shorts\templates\shorts\list.html:121
 msgid "Add a comment..."
-msgstr ""
+msgstr "Aggiungi un commento..."
 
 #: .\shorts\templates\shorts\detail.html:122
 #: .\shorts\templates\shorts\list.html:122
@@ -2385,11 +2385,11 @@ msgstr ""
 #: .\shorts\templates\shorts\upload.html:3
 #: .\shorts\templates\shorts\upload.html:11
 msgid "Upload short"
-msgstr ""
+msgstr "Carica uno short"
 
 #: .\shorts\templates\shorts\list.html:15
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #: .\shorts\templates\shorts\list.html:41
 msgid "Follow"
@@ -2397,7 +2397,7 @@ msgstr ""
 
 #: .\shorts\templates\shorts\list.html:94
 msgid "Sound"
-msgstr ""
+msgstr "Audio"
 
 #: .\shorts\templates\shorts\list.html:102
 msgid "No Shorts Yet"
@@ -2459,11 +2459,11 @@ msgstr ""
 #: .\videos\templates\videos\composition.html:36
 #: .\videos\templates\videos\search.html:16
 msgid "Search videos"
-msgstr ""
+msgstr "Cerca video"
 
 #: .\templates\base.html:105 .\templates\base.html:106
 msgid "Toggle light and dark mode"
-msgstr ""
+msgstr "Attiva/disattiva modalità chiara e scura"
 
 #: .\templates\base.html:117
 msgid "Playlists"
@@ -2472,13 +2472,13 @@ msgstr ""
 #: .\templates\base.html:118 .\videos\templates\videos\detail.html:162
 #: .\videos\templates\videos\detail.html:1179
 msgid "Watch later"
-msgstr ""
+msgstr "Guarda più tardi"
 
 #: .\templates\base.html:122 .\videos\templates\videos\_queue.html:32
 #: .\videos\templates\videos\_queue.html:34
 #: .\videos\templates\videos\detail.html:397
 msgid "Queue"
-msgstr ""
+msgstr "Coda"
 
 #: .\templates\base.html:128
 msgid "My Library"
@@ -2534,11 +2534,11 @@ msgstr ""
 #: .\videos\templates\videos\_queue.html:9
 #: .\videos\templates\videos\composition.html:61
 msgid "Play"
-msgstr ""
+msgstr "Riproduci"
 
 #: .\videos\composition_views.py:169 .\videos\templates\videos\_queue.html:10
 msgid "Pause"
-msgstr ""
+msgstr "Pausa"
 
 #: .\videos\composition_views.py:170
 msgid "Add a video or audio to the timeline to start."
@@ -2660,12 +2660,12 @@ msgstr ""
 #: .\videos\templates\videos\upload.html:60
 #: .\videos\templates\videos\upload.html:116
 msgid "Enter video title"
-msgstr ""
+msgstr "Inserisci il titolo del video"
 
 #: .\videos\forms.py:50 .\videos\forms.py:136
 #: .\videos\templates\videos\upload.html:67
 msgid "Enter video description"
-msgstr ""
+msgstr "Inserisci la descrizione del video"
 
 #: .\videos\forms.py:56 .\videos\templates\videos\upload.html:71
 msgid "Video File"
@@ -2753,52 +2753,52 @@ msgstr ""
 
 #: .\videos\templates\videos\_player.html:36
 msgid "Show or hide the player controls"
-msgstr ""
+msgstr "Mostra o nascondi i comandi del lettore"
 
 #: .\videos\templates\videos\_player.html:43
 msgid "Seek"
-msgstr ""
+msgstr "Vai a"
 
 #: .\videos\templates\videos\_player.html:48
 #: .\videos\templates\videos\_player.html:94
 msgid "Next in queue"
-msgstr ""
+msgstr "Successivo in coda"
 
 #: .\videos\templates\videos\_player.html:50
 msgid "Back 10 seconds"
-msgstr ""
+msgstr "Indietro di 10 secondi"
 
 #: .\videos\templates\videos\_player.html:52
 msgid "Forward 10 seconds"
-msgstr ""
+msgstr "Avanti di 10 secondi"
 
 #: .\videos\templates\videos\_player.html:55
 msgid "Mute"
-msgstr ""
+msgstr "Disattiva audio"
 
 #: .\videos\templates\videos\_player.html:57
 #: .\videos\templates\videos\composition.html:86
 msgid "Volume"
-msgstr ""
+msgstr "Volume"
 
 #: .\videos\templates\videos\_player.html:58
 msgid "Playback speed"
-msgstr ""
+msgstr "Velocità di riproduzione"
 
 #: .\videos\templates\videos\_player.html:67
 msgid "Picture in picture"
-msgstr ""
+msgstr "Picture-in-picture"
 
 #: .\videos\templates\videos\_player.html:72
 #: .\videos\templates\videos\_queue.html:13
 #: .\videos\templates\videos\detail.html:51
 msgid "Subtitles"
-msgstr ""
+msgstr "Sottotitoli"
 
 #: .\videos\templates\videos\_player.html:74
 #: .\videos\templates\videos\detail.html:57
 msgid "Caption language"
-msgstr ""
+msgstr "Lingua dei sottotitoli"
 
 #: .\videos\templates\videos\_player.html:76
 #: .\videos\templates\videos\_queue.html:7
@@ -2809,15 +2809,15 @@ msgstr ""
 
 #: .\videos\templates\videos\_player.html:87
 msgid "Back to the video"
-msgstr ""
+msgstr "Torna al video"
 
 #: .\videos\templates\videos\_player.html:96
 msgid "Show queue"
-msgstr ""
+msgstr "Mostra coda"
 
 #: .\videos\templates\videos\_player.html:98
 msgid "Close player"
-msgstr ""
+msgstr "Chiudi il lettore"
 
 #: .\videos\templates\videos\_queue.html:8
 #: .\videos\templates\videos\detail.html:75
@@ -2826,7 +2826,7 @@ msgstr ""
 
 #: .\videos\templates\videos\_queue.html:12
 msgid "Exit fullscreen"
-msgstr ""
+msgstr "Esci da schermo intero"
 
 #: .\videos\templates\videos\_queue.html:14
 msgid "This video could not be played, so it was skipped."
@@ -2839,7 +2839,7 @@ msgstr ""
 #: .\videos\templates\videos\_queue.html:16
 #: .\videos\templates\videos\_queue_menu.html:20
 msgid "Play next"
-msgstr ""
+msgstr "Riproduci successivo"
 
 #: .\videos\templates\videos\_queue.html:19
 msgid "Move to end"
@@ -2861,7 +2861,7 @@ msgstr ""
 #: .\videos\templates\videos\_queue_menu.html:14
 #: .\videos\templates\videos\_queue_menu.html:15
 msgid "Queue options"
-msgstr ""
+msgstr "Opzioni della coda"
 
 #: .\videos\templates\videos\_queue.html:24
 msgid "In queue"
@@ -2881,7 +2881,7 @@ msgstr ""
 
 #: .\videos\templates\videos\_queue.html:28
 msgid "Clear the queue?"
-msgstr ""
+msgstr "Svuotare la coda?"
 
 #: .\videos\templates\videos\_queue.html:29
 msgid ""
@@ -2898,7 +2898,7 @@ msgstr ""
 #: .\videos\templates\videos\_queue.html:39
 #: .\videos\templates\videos\playlist_detail.html:55
 msgid "Play all"
-msgstr ""
+msgstr "Riproduci tutto"
 
 #: .\videos\templates\videos\_queue.html:46
 msgid "Your queue is empty. Use the â°+ button on any video to add it."
@@ -2906,7 +2906,7 @@ msgstr ""
 
 #: .\videos\templates\videos\_queue_menu.html:23
 msgid "Add to queue"
-msgstr ""
+msgstr "Aggiungi alla coda"
 
 #: .\videos\templates\videos\channel.html:57
 #: .\videos\templates\videos\list.html:54
@@ -2920,39 +2920,39 @@ msgstr ""
 #: .\videos\templates\videos\composition.html:13
 #: .\videos\templates\videos\playlist_not_found.html:11
 msgid "Back to videos"
-msgstr ""
+msgstr "Torna ai video"
 
 #: .\videos\templates\videos\composition.html:14
 #: .\videos\templates\videos\composition.html:30
 #: .\videos\templates\videos\composition.html:33
 msgid "Media"
-msgstr ""
+msgstr "Media"
 
 #: .\videos\templates\videos\composition.html:16
 msgid "Untitled project"
-msgstr ""
+msgstr "Progetto senza titolo"
 
 #: .\videos\templates\videos\composition.html:16
 msgid "Project name"
-msgstr ""
+msgstr "Nome del progetto"
 
 #: .\videos\templates\videos\composition.html:18
 msgid "Undo"
-msgstr ""
+msgstr "Annulla"
 
 #: .\videos\templates\videos\composition.html:19
 msgid "Redo"
-msgstr ""
+msgstr "Ripeti"
 
 #: .\videos\templates\videos\composition.html:21
 msgid "Canvas"
-msgstr ""
+msgstr "Tela"
 
 #: .\videos\templates\videos\composition.html:26
 #: .\videos\templates\videos\composition.html:70
 #: .\videos\templates\videos\composition.html:72
 msgid "Properties"
-msgstr ""
+msgstr "Proprietà"
 
 #: .\videos\templates\videos\composition.html:27
 msgid "Export"
@@ -2980,11 +2980,11 @@ msgstr ""
 
 #: .\videos\templates\videos\composition.html:60
 msgid "Go to start"
-msgstr ""
+msgstr "Vai all'inizio"
 
 #: .\videos\templates\videos\composition.html:62
 msgid "Go to end"
-msgstr ""
+msgstr "Vai alla fine"
 
 #: .\videos\templates\videos\composition.html:73
 msgid "Select a clip on the timeline to edit it."
@@ -3009,23 +3009,23 @@ msgstr ""
 
 #: .\videos\templates\videos\composition.html:96
 msgid "Timeline"
-msgstr ""
+msgstr "Timeline"
 
 #: .\videos\templates\videos\composition.html:98
 msgid "Split at playhead"
-msgstr ""
+msgstr "Dividi alla testina"
 
 #: .\videos\templates\videos\composition.html:101
 msgid "Zoom out"
-msgstr ""
+msgstr "Riduci"
 
 #: .\videos\templates\videos\composition.html:102
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 #: .\videos\templates\videos\composition.html:103
 msgid "Zoom in"
-msgstr ""
+msgstr "Ingrandisci"
 
 #: .\videos\templates\videos\composition.html:114
 msgid "Tap + on a video in Media to add it."
@@ -3067,7 +3067,7 @@ msgstr ""
 
 #: .\videos\templates\videos\detail.html:117
 msgid "Playback mode"
-msgstr ""
+msgstr "Modalità di riproduzione"
 
 #: .\videos\templates\videos\detail.html:126
 msgid "Download video"
@@ -3102,14 +3102,14 @@ msgstr ""
 #: .\videos\templates\videos\detail.html:196
 #: .\videos\templates\videos\playlists.html:19
 msgid "New playlist name"
-msgstr ""
+msgstr "Nome della nuova playlist"
 
 #: .\videos\templates\videos\detail.html:199
 #: .\videos\templates\videos\detail.html:201
 #: .\videos\templates\videos\playlists.html:20
 #: .\videos\templates\videos\playlists.html:22
 msgid "Cover photo"
-msgstr ""
+msgstr "Foto di copertina"
 
 #: .\videos\templates\videos\detail.html:208
 msgid "Share this video"
@@ -3165,7 +3165,7 @@ msgstr ""
 
 #: .\videos\templates\videos\detail.html:327
 msgid "Timestamp (seconds)"
-msgstr ""
+msgstr "Timestamp (secondi)"
 
 #: .\videos\templates\videos\detail.html:329
 msgid "Take a note on this videoâ¦"
@@ -3203,7 +3203,7 @@ msgstr ""
 
 #: .\videos\templates\videos\detail.html:368
 msgid "Subtitle language"
-msgstr ""
+msgstr "Lingua dei sottotitoli"
 
 #: .\videos\templates\videos\detail.html:374
 msgid "Upload subtitle"
@@ -3216,7 +3216,7 @@ msgstr ""
 #: .\videos\templates\videos\detail.html:394
 #: .\videos\templates\videos\detail.html:404
 msgid "Up next"
-msgstr ""
+msgstr "Avanti"
 
 #: .\videos\templates\videos\detail.html:596
 msgid ""
@@ -3299,7 +3299,7 @@ msgstr ""
 #: .\videos\templates\videos\my_activity.html:4
 #: .\videos\templates\videos\my_activity.html:12
 msgid "My activity"
-msgstr ""
+msgstr "La mia attività"
 
 #: .\videos\templates\videos\my_activity.html:13
 msgid "A timeline of what you have watched, liked, commented on and saved."
@@ -3420,7 +3420,7 @@ msgstr ""
 
 #: .\videos\templates\videos\search.html:15
 msgid "Search by title, name or year"
-msgstr ""
+msgstr "Cerca per titolo, nome o anno"
 
 #: .\videos\templates\videos\search.html:22
 msgid ""
@@ -3537,7 +3537,7 @@ msgstr ""
 
 #: .\videos\templates\videos\upload.html:121
 msgid "Enter video description (optional)"
-msgstr ""
+msgstr "Inserisci la descrizione del video (facoltativo)"
 
 #: .\videos\templates\videos\upload.html:124
 msgid "Mode"
@@ -3757,13 +3757,13 @@ msgid "You cannot delete this note."
 msgstr ""
 
 msgid "Scroll"
-msgstr ""
+msgstr "Scorri"
 
 msgid "Scroll up"
-msgstr ""
+msgstr "Scorri su"
 
 msgid "Scroll down"
-msgstr ""
+msgstr "Scorri giù"
 
 msgid "AI Ask"
 msgstr ""
@@ -3796,7 +3796,7 @@ msgid "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
 msgstr ""
 
 msgid "Ask a question…"
-msgstr ""
+msgstr "Fai una domanda…"
 
 msgid "Ask about the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site."
 msgstr ""
@@ -3805,10 +3805,10 @@ msgid "Copied"
 msgstr ""
 
 msgid "Send"
-msgstr ""
+msgstr "Invia"
 
 msgid "Clear conversation"
-msgstr ""
+msgstr "Cancella conversazione"
 
 msgid "Copy"
 msgstr ""
@@ -3826,7 +3826,7 @@ msgid "Action"
 msgstr "Azione"
 
 msgid "Add a comment…"
-msgstr ""
+msgstr "Aggiungi un commento…"
 
 msgid "Add selected"
 msgstr ""
@@ -3874,7 +3874,7 @@ msgid "Assistant is enabled"
 msgstr "L'assistente è attivo"
 
 msgid "Audio available"
-msgstr ""
+msgstr "Audio disponibile"
 
 msgid "Authority"
 msgstr "Autorità"
@@ -4060,7 +4060,7 @@ msgid "Reviewed"
 msgstr "Revisionato"
 
 msgid "Save as playlist"
-msgstr ""
+msgstr "Salva come playlist"
 
 msgid "Save domain"
 msgstr "Salva dominio"
@@ -4093,7 +4093,7 @@ msgid "System prompt"
 msgstr "Prompt di sistema"
 
 msgid "Take a note on this video…"
-msgstr ""
+msgstr "Prendi nota su questo video…"
 
 msgid "Temperature"
 msgstr "Temperatura"

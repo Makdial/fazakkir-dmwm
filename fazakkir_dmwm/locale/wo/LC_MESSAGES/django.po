@@ -1209,10 +1209,10 @@ msgid "Storage is not configured."
 msgstr ""
 
 msgid "Upload short"
-msgstr ""
+msgstr "Téléverser un short"
 
 msgid "Add a comment..."
-msgstr ""
+msgstr "Ajouter un commentaire..."
 
 msgid "Back to Shorts"
 msgstr ""
@@ -1230,10 +1230,10 @@ msgid "Follow"
 msgstr ""
 
 msgid "Home"
-msgstr ""
+msgstr "Kër"
 
 msgid "Mute/Unmute"
-msgstr ""
+msgstr "Muet/Activer le son"
 
 msgid "No Shorts Yet"
 msgstr ""
@@ -1254,7 +1254,7 @@ msgid "Short vertical videos will appear here."
 msgstr ""
 
 msgid "Sound"
-msgstr ""
+msgstr "Son"
 
 msgid "This sign-in is for administrators only. Regular visitors are given an automatic guest account and do not need to sign in."
 msgstr ""
@@ -1419,7 +1419,7 @@ msgid "Library"
 msgstr ""
 
 msgid "Timeline"
-msgstr ""
+msgstr "Chronologie"
 
 msgid "Split"
 msgstr ""
@@ -1443,25 +1443,25 @@ msgid "Video track"
 msgstr ""
 
 msgid "Untitled project"
-msgstr ""
+msgstr "Projet sans titre"
 
 msgid "Project name"
-msgstr ""
+msgstr "Nom du projet"
 
 msgid "Undo"
-msgstr ""
+msgstr "Annuler"
 
 msgid "Redo"
-msgstr ""
+msgstr "Rétablir"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Toile"
 
 msgid "Export"
 msgstr ""
 
 msgid "Media"
-msgstr ""
+msgstr "Médias"
 
 msgid "Drag an item onto the timeline, or tap + to add it."
 msgstr ""
@@ -1479,13 +1479,13 @@ msgid "Discard"
 msgstr ""
 
 msgid "Go to start"
-msgstr ""
+msgstr "Aller au début"
 
 msgid "Go to end"
-msgstr ""
+msgstr "Aller à la fin"
 
 msgid "Properties"
-msgstr ""
+msgstr "Propriétés"
 
 msgid "Select a clip on the timeline to edit it."
 msgstr ""
@@ -1500,16 +1500,16 @@ msgid "Start on timeline (s)"
 msgstr ""
 
 msgid "Split at playhead"
-msgstr ""
+msgstr "Couper à la tête de lecture"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Dézoomer"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Zoomer"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid "Tap + on a video in Media to add it."
 msgstr ""
@@ -1632,16 +1632,16 @@ msgid "Deleted video"
 msgstr ""
 
 msgid "Back"
-msgstr ""
+msgstr "Dellu"
 
 msgid "Scroll"
-msgstr ""
+msgstr "Yéngal"
 
 msgid "Scroll up"
-msgstr ""
+msgstr "Yéngal ca kaw"
 
 msgid "Scroll down"
-msgstr ""
+msgstr "Yéngal ca suuf"
 
 msgid "AI Ask"
 msgstr ""
@@ -1674,7 +1674,7 @@ msgid "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
 msgstr ""
 
 msgid "Ask a question…"
-msgstr ""
+msgstr "Poser une question…"
 
 msgid "Ask about the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site."
 msgstr ""
@@ -1683,10 +1683,10 @@ msgid "Copied"
 msgstr ""
 
 msgid "Send"
-msgstr ""
+msgstr "Yónee"
 
 msgid "Clear conversation"
-msgstr ""
+msgstr "Effacer la conversation"
 
 msgid "Copy"
 msgstr ""
@@ -1794,7 +1794,7 @@ msgid "Assistant is enabled"
 msgstr ""
 
 msgid "Audio available"
-msgstr ""
+msgstr "Audio amna"
 
 msgid "Authority"
 msgstr ""
@@ -1908,7 +1908,7 @@ msgid "Embeddings in the index:"
 msgstr ""
 
 msgid "Enter video description (optional)"
-msgstr ""
+msgstr "Saisir la description de la vidéo (facultatif)"
 
 msgid "Every note you have taken, newest first. Click a timestamp to open the video at that moment."
 msgstr ""
@@ -2034,7 +2034,7 @@ msgid "My Library"
 msgstr ""
 
 msgid "My activity"
-msgstr ""
+msgstr "Samay jëf"
 
 msgid "My library"
 msgstr ""
@@ -2259,7 +2259,7 @@ msgid "Reviews"
 msgstr ""
 
 msgid "Save as playlist"
-msgstr ""
+msgstr "Enregistrer comme liste de lecture"
 
 msgid "Save domain"
 msgstr ""
@@ -2322,7 +2322,7 @@ msgid "Tags"
 msgstr ""
 
 msgid "Take a note on this video…"
-msgstr ""
+msgstr "Prendre une note sur cette vidéo…"
 
 msgid "Temperature"
 msgstr ""
@@ -2343,7 +2343,7 @@ msgid "The ten latest questions, including successful answers, are kept for revi
 msgstr ""
 
 msgid "Timestamp (seconds)"
-msgstr ""
+msgstr "Horodatage (secondes)"
 
 msgid "Tip: set the timestamp to jump back to this moment later."
 msgstr ""
@@ -2418,7 +2418,7 @@ msgid "Was this answer helpful?"
 msgstr ""
 
 msgid "Watch later"
-msgstr ""
+msgstr "Seet léep"
 
 msgid "Welcome back"
 msgstr ""
@@ -2430,7 +2430,7 @@ msgid "What do the library books say about this?"
 msgstr ""
 
 msgid "What was missing or wrong? (optional)"
-msgstr ""
+msgstr "Qu'est-ce qui manquait ou était faux ? (facultatif)"
 
 msgid "When"
 msgstr ""

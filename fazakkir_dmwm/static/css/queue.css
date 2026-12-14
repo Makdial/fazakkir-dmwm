@@ -316,6 +316,16 @@
     background: var(--accent-red);
 }
 
+/* Inline SVG queue glyphs (list-plus on desktop, dots on mobile), so the
+   icon renders identically in every language instead of depending on a
+   text glyph being present in the UI font. */
+.queue-toggle-glyph svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    fill: currentColor;
+}
+
 .queue-anchor.is-queued .queue-toggle {
     background: var(--accent-red);
     color: #fff;

@@ -1212,10 +1212,10 @@ msgid "Storage is not configured."
 msgstr ""
 
 msgid "Upload short"
-msgstr ""
+msgstr "Téléverser un short"
 
 msgid "Add a comment..."
-msgstr ""
+msgstr "Ajouter un commentaire..."
 
 msgid "Back to Shorts"
 msgstr ""
@@ -1233,10 +1233,10 @@ msgid "Follow"
 msgstr ""
 
 msgid "Home"
-msgstr ""
+msgstr "Accueil"
 
 msgid "Mute/Unmute"
-msgstr ""
+msgstr "Muet/Activer le son"
 
 msgid "No Shorts Yet"
 msgstr ""
@@ -1257,7 +1257,7 @@ msgid "Short vertical videos will appear here."
 msgstr ""
 
 msgid "Sound"
-msgstr ""
+msgstr "Son"
 
 msgid "This sign-in is for administrators only. Regular visitors are given an automatic guest account and do not need to sign in."
 msgstr ""
@@ -1635,16 +1635,16 @@ msgid "Deleted video"
 msgstr "Vidéo supprimée"
 
 msgid "Back"
-msgstr ""
+msgstr "Retour"
 
 msgid "Scroll"
-msgstr ""
+msgstr "Défiler"
 
 msgid "Scroll up"
-msgstr ""
+msgstr "Faire défiler vers le haut"
 
 msgid "Scroll down"
-msgstr ""
+msgstr "Faire défiler vers le bas"
 
 msgid "AI Ask"
 msgstr ""
@@ -1677,7 +1677,7 @@ msgid "Who is Serigne Cheikh Ahmad Tidiane Sy Al Maktoum?"
 msgstr ""
 
 msgid "Ask a question…"
-msgstr ""
+msgstr "Poser une question…"
 
 msgid "Ask about the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site."
 msgstr ""
@@ -1686,10 +1686,10 @@ msgid "Copied"
 msgstr ""
 
 msgid "Send"
-msgstr ""
+msgstr "Envoyer"
 
 msgid "Clear conversation"
-msgstr ""
+msgstr "Effacer la conversation"
 
 msgid "Copy"
 msgstr ""
@@ -1797,7 +1797,7 @@ msgid "Assistant is enabled"
 msgstr "L'assistant est activé"
 
 msgid "Audio available"
-msgstr ""
+msgstr "Audio disponible"
 
 msgid "Authority"
 msgstr "Autorité"
@@ -1911,7 +1911,7 @@ msgid "Embeddings in the index:"
 msgstr "Embeddings dans l'index :"
 
 msgid "Enter video description (optional)"
-msgstr ""
+msgstr "Saisir la description de la vidéo (facultatif)"
 
 msgid "Every note you have taken, newest first. Click a timestamp to open the video at that moment."
 msgstr ""
@@ -2037,7 +2037,7 @@ msgid "My Library"
 msgstr ""
 
 msgid "My activity"
-msgstr ""
+msgstr "Mon activité"
 
 msgid "My library"
 msgstr ""
@@ -2262,7 +2262,7 @@ msgid "Reviews"
 msgstr ""
 
 msgid "Save as playlist"
-msgstr ""
+msgstr "Enregistrer comme liste de lecture"
 
 msgid "Save domain"
 msgstr "Enregistrer le domaine"
@@ -2325,7 +2325,7 @@ msgid "Tags"
 msgstr ""
 
 msgid "Take a note on this video…"
-msgstr ""
+msgstr "Prendre une note sur cette vidéo…"
 
 msgid "Temperature"
 msgstr "Température"
@@ -2346,7 +2346,7 @@ msgid "The ten latest questions, including successful answers, are kept for revi
 msgstr "Les dix dernières questions, y compris les réponses réussies, sont conservées pour révision dans l'administration Django et ici."
 
 msgid "Timestamp (seconds)"
-msgstr ""
+msgstr "Horodatage (secondes)"
 
 msgid "Tip: set the timestamp to jump back to this moment later."
 msgstr ""
@@ -2421,7 +2421,7 @@ msgid "Was this answer helpful?"
 msgstr "Cette réponse vous a-t-elle été utile ?"
 
 msgid "Watch later"
-msgstr ""
+msgstr "À regarder plus tard"
 
 msgid "Welcome back"
 msgstr ""

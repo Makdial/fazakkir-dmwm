@@ -180,6 +180,16 @@
     background: var(--yt-chip-hover);
 }
 
+/* Inline SVG magnifiers (not emoji), so the design is identical in every
+   language and theme. */
+.nav-search-btn svg,
+.nav-search-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
 /* A magnifying-glass shortcut that stays in the navbar bar on phones, so
    search is one tap away without opening the menu. */
 .nav-search-icon {

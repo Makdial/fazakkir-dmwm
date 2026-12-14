@@ -1903,11 +1903,10 @@ class LanguageToggleTests(TestCase):
             self.assertIn(f'value="{code}"', content)
 
     def test_language_is_marked_active(self):
-        # The button attributes wrap across lines in the template, so match with
-        # a whitespace-tolerant pattern rather than one literal string.
+        # The switcher is a <select>: the current language carries `selected`.
         self.assertRegex(
             self._page("ar"),
-            r'value="ar"\s+class="lang-option active"',
+            r'value="ar"\s+selected',
         )
 
     def test_arabic_renders_right_to_left(self):
@@ -1951,6 +1950,65 @@ class LanguageToggleTests(TestCase):
         self.assertNotIn("{#", content)
         self.assertNotIn("#}", content)
         self.assertTrue(content.lstrip().startswith("<!DOCTYPE html>"))
+
+
+class IconLanguageTests(TestCase):
+    """Icons survive a language change: they are inline SVG (not text glyphs
+    that depend on the UI font), and the labels on icon buttons are
+    translated in every catalogue instead of falling back to English."""
+
+    LANGUAGES = ("en", "fr", "ar", "wo", "es", "it")
+
+    def setUp(self):
+        self.user = make_user("polyglot")
+        self.video = make_video(
+            self.user, title="Listen", audio_file_id="audio/track.mp3"
+        )
+
+    def _page(self, language, url):
+        self.client.cookies["django_language"] = language
+        return self.client.get(url).content.decode()
+
+    def test_card_and_nav_icons_render_in_every_language(self):
+        for code in self.LANGUAGES:
+            with self.subTest(language=code):
+                home = self._page(code, reverse("videos:list"))
+                # Play button, MP3 badge/download and queue toggle are SVG.
+                self.assertIn('class="play-icon"', home)
+                self.assertIn("queue-glyph-desktop", home)
+                self.assertIn("queue-glyph-mobile", home)
+                self.assertIn("<svg", home)
+                # Navbar search and theme toggle are SVG too.
+                self.assertIn("nav-search-icon", home)
+                self.assertIn("theme-icon-sun", home)
+                self.assertNotIn("🔍", home)
+                self.assertNotIn(">☰+<", home)
+
+    def test_scroll_button_labels_are_translated(self):
+        samples = {
+            "fr": "Faire défiler vers le haut",
+            "ar": "التمرير لأعلى",
+            "es": "Desplazar hacia arriba",
+            "it": "Scorri su",
+        }
+        for code, expected in samples.items():
+            with self.subTest(language=code):
+                self.assertIn(
+                    f'aria-label="{expected}"',
+                    self._page(code, reverse("videos:list")),
+                )
+
+    def test_player_button_labels_are_translated_on_the_play_page(self):
+        samples = {
+            "fr": 'aria-label="Lecture"',
+            "ar": 'aria-label="تشغيل"',
+            "it": 'aria-label="Riproduci"',
+        }
+        for code, expected in samples.items():
+            with self.subTest(language=code):
+                self.assertIn(
+                    expected, self._page(code, reverse("videos:detail", args=[self.video.id]))
+                )
 
 
 class ProductionStaticTests(TestCase):
