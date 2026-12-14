@@ -1551,6 +1551,16 @@ class OratorTests(TestCase):
         # The Ask call to action carries a prepared question.
         self.assertIn("/ask/?q=", content)
 
+    def test_al_maktoum_biography_names_his_successor(self):
+        content = self.client.get(
+            reverse("videos:orator_detail", args=["sy-al-maktoum"])
+        ).content.decode()
+        # The apostrophe in "s'éteint" is HTML-escaped in the page source, so
+        # the sentence is checked in the fragments that survive escaping.
+        self.assertIn("le 15 mars 2017 et transmet le flambeau", content)
+        self.assertIn("Serigne Mouhamadou Moustapha Sy Al Maktoum.", content)
+        self.assertNotIn("Abdoul Aziz Sy Al Amine", content)
+
     def test_ask_hero_portraits_link_to_the_profiles(self):
         content = self.client.get(reverse("videos:ask")).content.decode()
         self.assertIn('href="/orators/sy-al-maktoum/"', content)
