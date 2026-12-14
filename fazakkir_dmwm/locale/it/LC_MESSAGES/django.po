@@ -4355,6 +4355,9 @@ msgstr "Ripeti questo video"
 msgid "Orators"
 msgstr "Oratori"
 
+msgid "Orator"
+msgstr "Oratore"
+
 msgid "Achievements"
 msgstr "Risultati"
 

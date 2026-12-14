@@ -6,7 +6,7 @@
 <div class="queue-anchor queue-anchor-{{ variant }}" data-queue-anchor
      data-queue-id="{{ video.id }}"
      data-queue-title="{{ video.title }}"
-     data-queue-channel="{{ video.user.username }}"
+     data-queue-channel="{{ video.card_orator.name|default:video.user.username }}"
      data-queue-thumbnail="{{ video.display_thumbnail_url }}"
      data-queue-url="{% url 'videos:detail' video.id %}"
      data-queue-playback="{% url 'videos:playback' video.id %}">

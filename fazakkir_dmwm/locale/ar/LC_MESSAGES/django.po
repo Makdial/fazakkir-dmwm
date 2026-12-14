@@ -2678,6 +2678,9 @@ msgstr "تكرار هذا الفيديو"
 msgid "Orators"
 msgstr "الخطباء"
 
+msgid "Orator"
+msgstr "خطيب"
+
 msgid "Achievements"
 msgstr "الإنجازات"
 

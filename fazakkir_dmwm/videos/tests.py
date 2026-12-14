@@ -1188,28 +1188,28 @@ class AutoHidingControlsTests(TestCase):
 
 
 class ThumbnailOverlayTests(TestCase):
-    """The hover play overlay must never permanently cover a thumbnail.
+    """The play overlay is a centred button, quiet on touch devices.
 
-    Touch devices report ``hover: none``, and the card is already one big tap
-    target there, so the overlay is hidden rather than forced visible.
+    Touch devices report ``hover: none`` and have nothing to hover, so the
+    grid cards keep a small, translucent cue there instead of hiding the
+    affordance entirely; the denser Up-next rows drop it.
     """
 
     def setUp(self):
         root = Path(__file__).resolve().parent.parent / "static" / "css" / "videos.css"
         self.css = root.read_text(encoding="utf-8")
 
-    def test_touch_rule_hides_the_overlay_instead_of_showing_it(self):
+    def test_touch_rule_keeps_a_quiet_cue_on_grid_cards(self):
         touch_block = self._hover_none_block()
+        self.assertIn("opacity: 0.92", touch_block)
+        self.assertIn(".related-card .play-icon", touch_block)
         self.assertIn("display: none", touch_block)
-        self.assertNotIn("opacity: 1", touch_block)
 
-    def test_overlay_sits_on_the_thumbnail_edge_not_the_middle(self):
+    def test_overlay_is_centred_on_the_thumbnail(self):
         block = self._block_for(".play-icon {")
-        self.assertIn("left: 12px", block)
-        self.assertIn("translateY(-50%)", block)
-        # Centring with translate(-50%, -50%) is what put it over the subject.
-        self.assertNotIn("left: 50%", block)
-        self.assertNotIn("translate(-50%, -50%)", block)
+        self.assertIn("left: 50%", block)
+        self.assertIn("translate(-50%, -50%)", block)
+        self.assertNotIn("left: 12px", block)
 
     def test_overlay_still_appears_on_hover_capable_devices(self):
         self.assertIn(".video-card:hover .play-icon", self.css)
@@ -6278,8 +6278,9 @@ class BackButtonTests(TestCase):
         self.assertIn("event.defaultPrevented", script)
 
 
-class YouTubeCardStyleTests(TestCase):
-    """Grid tiles follow YouTube: a bare rounded thumbnail and an avatar line."""
+class ModernCardStyleTests(TestCase):
+    """Grid tiles are raised cards: a surface, a rounded thumbnail and a
+    speaker byline naming the orator (or the uploader when none is known)."""
 
     def setUp(self):
         self.css = (
@@ -6299,25 +6300,82 @@ class YouTubeCardStyleTests(TestCase):
         start = self.css.index(opening)
         return self.css[start:self.css.index("}", start)]
 
-    def test_cards_are_not_boxes(self):
-        block = self.rule(".video-card {")
-        self.assertIn("background: transparent", block)
-        self.assertIn("border: none", block)
+    def test_cards_are_raised_surfaces(self):
+        block = self.rule(".video-card-wrap {")
+        self.assertIn("background: var(--bg-secondary)", block)
+        self.assertIn("border-radius: 18px", block)
+        self.assertIn("box-shadow: var(--shadow-sm)", block)
 
-    def test_thumbnails_are_rounded_like_youtube(self):
-        self.assertIn("border-radius: 12px", self.rule(".video-thumbnail {"))
+    def test_thumbnails_round_into_the_card_top(self):
+        self.assertIn("border-radius: 18px 18px 0 0", self.rule(".video-thumbnail {"))
 
-    def test_the_caption_carries_a_channel_avatar(self):
+    def test_the_caption_carries_a_speaker_avatar(self):
         self.assertIn("video-card-avatar", self.html)
         self.assertIn(".video-card-avatar {", self.css)
+        self.assertIn("video-speaker-name", self.html)
 
     def test_the_title_is_clamped_to_two_lines(self):
         self.assertIn("-webkit-line-clamp: 2", self.rule(".video-title {"))
 
-    def test_the_play_overlay_is_still_only_shown_on_hover(self):
+    def test_the_play_overlay_is_a_centred_button_shown_on_hover(self):
         block = self.rule(".play-icon {")
-        self.assertIn("left: 12px", block)
-        self.assertIn("translateY(-50%)", block)
+        self.assertIn("left: 50%", block)
+        self.assertIn("translate(-50%, -50%)", block)
+        self.assertIn(".video-card:hover .play-icon", self.css)
+
+
+class OratorOnVideoCardsTests(TestCase):
+    """Every card names its speaker: the orator when one is known for the
+    recording (matched by category or search term, like the orator pages),
+    and the uploader only as a fallback."""
+
+    def setUp(self):
+        self.user = make_user("carduploader")
+        self.orator_video = make_video(
+            self.user,
+            title="Serigne Moustapha Sy au Gamou de Tivaouane",
+            audio_file_id="audio/gamou.mp3",
+        )
+        self.plain_video = make_video(self.user, title="Untitled lecture")
+
+    def test_home_card_names_the_orator(self):
+        content = self.client.get(reverse("videos:list")).content.decode()
+        self.assertIn("Serigne Moustapha Sy", content)
+        self.assertIn("video-speaker-name", content)
+
+    def test_home_card_without_a_known_orator_names_the_uploader(self):
+        content = self.client.get(reverse("videos:list")).content.decode()
+        self.assertIn("carduploader", content)
+
+    def test_play_page_names_its_orator(self):
+        content = self.client.get(
+            reverse("videos:detail", args=[self.orator_video.id])
+        ).content.decode()
+        self.assertIn("Serigne Moustapha Sy", content)
+        self.assertIn("/orators/moustapha-sy/", content)
+        self.assertIn("video-speaker-sub", content)
+
+    def test_up_next_cards_name_their_orators(self):
+        content = self.client.get(
+            reverse("videos:detail", args=[self.plain_video.id])
+        ).content.decode()
+        self.assertIn("related-speaker-name", content)
+        self.assertIn("Serigne Moustapha Sy", content)
+
+    def test_a_category_match_also_names_the_orator(self):
+        from .models import Category
+
+        category = Category.objects.create(name="Test Orator Category")
+        Orator.objects.create(
+            name="Test Orator",
+            slug="test-orator",
+            category=category,
+            search_terms=[],
+        )
+        video = make_video(self.user, title="Categorised recording")
+        video.categories.add(category)
+        content = self.client.get(reverse("videos:list")).content.decode()
+        self.assertIn("Test Orator", content)
 
 
 class TemplateCommentTests(TestCase):

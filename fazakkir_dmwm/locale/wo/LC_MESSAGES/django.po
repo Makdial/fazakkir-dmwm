@@ -2650,6 +2650,9 @@ msgstr "Boucler cette vidéo"
 msgid "Orators"
 msgstr "Orateurs"
 
+msgid "Orator"
+msgstr "Borom wax"
+
 msgid "Achievements"
 msgstr "Réalisations"
 

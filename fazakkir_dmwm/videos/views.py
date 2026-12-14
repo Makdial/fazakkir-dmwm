@@ -39,6 +39,7 @@ from .duration_tasks import schedule_missing_durations
 from .forms import OratorAlbumForm, VideoEditForm, VideoUploadForm
 from .models import (
     Activity,
+    Category,
     Comment,
     Orator,
     OratorAlbum,
@@ -135,6 +136,68 @@ def _register_play(request, video):
         pass
 
 
+def _attach_card_orators(videos, orator=None):
+    """Attach the orator (speaker) each video card should name.
+
+    A video has no orator of its own: its speaker is the orator whose category
+    (or a sub-category of it) holds the video, or whose search terms appear in
+    its title/description — the same rule ``Orator.related_videos`` uses, so a
+    card names exactly the orator whose page lists the recording. The first
+    orator in display order wins when several match; videos nobody claims get
+    ``card_orator = None`` and their cards fall back to the uploader's name.
+    Returns the videos as a list (materialising a queryset exactly once).
+    """
+    videos = list(videos)
+    if orator is not None:
+        for video in videos:
+            video.card_orator = orator
+        return videos
+
+    orators = list(Orator.objects.select_related("category").order_by("order", "name"))
+    if not orators:
+        for video in videos:
+            video.card_orator = None
+        return videos
+
+    # Each orator's category subtree, fetched in a single query.
+    subtrees = {o.category_id: {o.category_id} for o in orators if o.category_id}
+    if subtrees:
+        for parent_id, child_id in Category.objects.filter(
+            parent_id__in=list(subtrees)
+        ).values_list("parent_id", "id"):
+            subtrees[parent_id].add(child_id)
+
+    # The categories each video sits in, also in a single query.
+    video_categories = {}
+    if videos:
+        for video_id, category_id in Category.videos.through.objects.filter(
+            video_id__in=[video.id for video in videos]
+        ).values_list("video_id", "category_id"):
+            video_categories.setdefault(video_id, set()).add(category_id)
+
+    for video in videos:
+        haystack = "%s\n%s" % (video.title or "", video.description or "")
+        haystack = haystack.lower()
+        categories = video_categories.get(video.id, set())
+        match = None
+        for candidate in orators:
+            if candidate.category_id and categories & subtrees.get(
+                candidate.category_id, set()
+            ):
+                match = candidate
+                break
+            terms = [
+                term.strip().lower()
+                for term in (candidate.search_terms or [])
+                if term and term.strip()
+            ]
+            if any(term in haystack for term in terms):
+                match = candidate
+                break
+        video.card_orator = match
+    return videos
+
+
 def _playback_payload(video):
     """Everything the shared player needs to play ``video``.
 
@@ -142,10 +205,12 @@ def _playback_payload(video):
     the queue, so the two always describe a video the same way.
     """
     has_audio = video.has_audio
+    orator = getattr(video, "card_orator", None)
     return {
         "id": video.id,
         "title": video.title,
-        "channel": video.user.username,
+        # The mini player names the speaker, not the account that uploaded it.
+        "channel": orator.name if orator else video.user.username,
         "url": reverse("videos:detail", args=[video.id]),
         "playback_url": reverse("videos:playback", args=[video.id]),
         "thumbnail_url": video.display_thumbnail_url,
@@ -346,6 +411,12 @@ def video_detail(request, video_id):
             reverse("videos:audio_stream", args=[video.id])
         )
 
+    # Name the speaker on this video, on every "Up next" card, and in the
+    # playlist items handed to the shared player.
+    _attach_card_orators(
+        [video, *related_videos, *(item.video for item in playlist_videos)]
+    )
+
     return render(
         request,
         "videos/detail.html",
@@ -392,6 +463,7 @@ def video_playback(request, video_id):
     """
     video = get_object_or_404(Video.objects.select_related("user"), id=video_id)
     _register_play(request, video)
+    _attach_card_orators([video])
     return JsonResponse(_playback_payload(video))
 
 
@@ -400,7 +472,7 @@ def video_list(request):
 
     categories = Category.objects.all()
     selected = (request.GET.get("category") or "").strip()
-    videos = Video.objects.all()
+    videos = Video.objects.select_related("user").prefetch_related("categories")
     if selected:
         try:
             category = categories.get(slug=selected)
@@ -425,6 +497,8 @@ def video_list(request):
                 videos = sorted(videos, key=lambda v: rank.get(v.id, len(order)))
         except Category.DoesNotExist:
             pass
+
+    videos = _attach_card_orators(videos)
 
     return render(
         request,
@@ -470,6 +544,7 @@ def video_search(request):
 
     videos = videos.distinct()
     schedule_missing_durations(videos)
+    videos = _attach_card_orators(videos.prefetch_related("categories"))
 
     # When the library has nothing to offer, hand the visitor off to YouTube
     # rather than leaving them at a dead end. The query is passed through
@@ -491,8 +566,11 @@ def video_search(request):
 
 
 def channel_videos(request, username):
-    videos = Video.objects.filter(user__username=username)
+    videos = Video.objects.filter(user__username=username).select_related(
+        "user"
+    ).prefetch_related("categories")
     schedule_missing_durations(videos)
+    videos = _attach_card_orators(videos)
     return render(request, "videos/channel.html", {"videos": videos, "channel_name": username})
 
 
@@ -530,7 +608,9 @@ def orator_detail(request, slug):
     )
     videos_qs = orator.related_videos()
     schedule_missing_durations(videos_qs)
-    videos = list(videos_qs)
+    videos = _attach_card_orators(
+        videos_qs.prefetch_related("categories"), orator=orator
+    )
     albums = list(_annotated_albums(orator))
     return render(
         request,
@@ -2030,6 +2110,7 @@ def playlist_detail(request, playlist_id):
         return render(request, "videos/playlist_not_found.html", status=403)
 
     items = playlist.items.all()
+    _attach_card_orators([item.video for item in items])
     try:
         from django.utils.translation import get_language
 
@@ -2473,6 +2554,7 @@ def watch_later(request):
         return redirect("accounts:login")
     playlist = _watch_later_playlist(request.user)
     items = playlist.items.all()
+    _attach_card_orators([item.video for item in items])
     return render(
         request, "videos/playlist_detail.html",
         {"playlist": playlist, "items": items, "is_owner": True},

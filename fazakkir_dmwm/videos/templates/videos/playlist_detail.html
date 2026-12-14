@@ -70,7 +70,7 @@
             </div>
             <div class="playlist-item-info">
                 <h3>{{ item.video.title }}</h3>
-                <p class="video-meta">{{ item.video.user.username }} ·
+                <p class="video-meta">{% if item.video.card_orator %}{{ item.video.card_orator.name }}{% else %}{{ item.video.user.username }}{% endif %} ·
                     {% blocktrans count counter=item.video.views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}
                 </p>
             </div>
@@ -101,7 +101,7 @@ const playlistVideos = [
     {
         id: {{ item.video.id }},
         title: "{{ item.video.title|escapejs }}",
-        channel: "{{ item.video.user.username|escapejs }}",
+        channel: "{{ item.video.card_orator.name|default:item.video.user.username|escapejs }}",
         thumbnail_url: "{{ item.video.display_thumbnail_url|escapejs }}",
         url: "{% url 'videos:detail' item.video.id %}?playlist={{ playlist.id }}",
         playback_url: "{% url 'videos:playback' item.video.id %}",

@@ -228,9 +228,17 @@
                 <p class="share-hint" id="shareHint" hidden></p>
             </div>
 
-            <div class="video-channel">
+            <div class="video-channel video-speaker-block">
+                {% if video.card_orator %}
+                <span class="channel-avatar" aria-hidden="true">{{ video.card_orator.name|slice:":1" }}{% if video.card_orator.image_path %}<img src="{% static video.card_orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+                <span class="video-speaker-text">
+                    <a href="{% url 'videos:orator_detail' video.card_orator.slug %}" class="channel-name">{{ video.card_orator.name }}</a>
+                    <span class="video-speaker-sub">{% trans "Orator" %}{% if video.card_orator.tagline %} · {{ video.card_orator.tagline }}{% endif %}</span>
+                </span>
+                {% else %}
                 <div class="channel-avatar">{{ video.user.username|slice:":1" }}</div>
                 <a href="{% url 'videos:channel' video.user.username %}" class="channel-name">{{ video.user.username }}</a>
+                {% endif %}
             </div>
 
             {% if video.description %}
@@ -405,16 +413,30 @@
                 {% if related.display_thumbnail_url %}
                 <img src="{{ related.display_thumbnail_url }}" alt="{{ related.title }}" loading="lazy">
                 {% else %}
-                <span class="thumbnail-placeholder">▶</span>
+                <span class="thumbnail-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
+                {% endif %}
+                {% if related.has_audio %}
+                <span class="audio-badge" title="{% trans 'Audio available' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>{% trans "MP3" %}</span>
                 {% endif %}
                 {% if related.duration_seconds %}
                 <span class="video-duration">{{ related.duration_formatted }}</span>
                 {% endif %}
+                <span class="play-icon related-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
                 {% include "videos/_queue_menu.html" with video=related variant="card" %}
             </div>
             <div class="related-info">
-                <h3 class="related-title">{{ related.title }}</h3>
-                <p class="related-meta">{{ related.user.username }}</p>
+                <h3 class="related-title" title="{{ related.title }}">{{ related.title }}</h3>
+                {% if related.card_orator %}
+                <p class="related-speaker">
+                    <span class="video-card-avatar" aria-hidden="true">{{ related.card_orator.name|slice:":1" }}{% if related.card_orator.image_path %}<img src="{% static related.card_orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+                    <span class="related-speaker-name" title="{{ related.card_orator.name }}">{{ related.card_orator.name }}</span>
+                </p>
+                {% else %}
+                <p class="related-speaker">
+                    <span class="video-card-avatar" aria-hidden="true">{{ related.user.username|slice:":1"|upper }}</span>
+                    <span class="related-speaker-name" title="{{ related.user.username }}">{{ related.user.username }}</span>
+                </p>
+                {% endif %}
                 <p class="related-meta">
                     {% blocktrans count counter=related.views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}
                     · {{ related.created_at|date:"Y" }}
@@ -446,7 +468,7 @@
         {
             id: {{ item.video.id }},
             title: "{{ item.video.title|escapejs }}",
-            channel: "{{ item.video.user.username|escapejs }}",
+            channel: "{{ item.video.card_orator.name|default:item.video.user.username|escapejs }}",
             thumbnail_url: "{{ item.video.display_thumbnail_url|escapejs }}",
             url: "{% url 'videos:detail' item.video.id %}?playlist={{ playlist.id }}",
             playback_url: "{% url 'videos:playback' item.video.id %}",

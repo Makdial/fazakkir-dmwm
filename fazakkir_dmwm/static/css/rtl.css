@@ -129,16 +129,17 @@
     text-align: right;
 }
 
-/* The play affordance hugs the leading edge, which in Arabic is the right. */
+/* The play button is centred on the thumbnail, so it stays centred in RTL
+   too; only its triangle keeps pointing the reading way. */
 [dir="rtl"] .play-icon {
-    left: auto;
-    right: 12px;
+    left: 50%;
+    right: auto;
 }
 
-@media (max-width: 480px) {
-    [dir="rtl"] .play-icon {
-        right: 8px;
-    }
+[dir="rtl"] .play-icon svg,
+[dir="rtl"] .thumbnail-placeholder svg {
+    margin-left: 0;
+    margin-right: 2px;
 }
 
 /* --- Dashboard tables ----------------------------------------------------- */

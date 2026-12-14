@@ -1,0 +1,60 @@
+{% load static i18n %}
+{% comment %}
+    One video card for the home, search, channel and orator grids.
+    The whole card links to the play page; the queue menu and the MP3
+    download sit outside that link (nested links are not valid HTML) but
+    inside the same surface. `video.card_orator` is attached by the views
+    (see _attach_card_orators); cards without a known orator name the
+    uploader instead, so a speaker is never missing.
+{% endcomment %}
+<div class="video-card-wrap">
+    <a href="{% url 'videos:detail' video.id %}" class="video-card"
+       aria-label="{{ video.title }}">
+        <div class="video-thumbnail"{% if video.is_youtube %} data-youtube-id="{{ video.youtube_video_id }}"{% endif %}>
+            {% if video.display_thumbnail_url %}
+                <img src="{{ video.display_thumbnail_url }}" alt="{{ video.title }}" loading="lazy">
+            {% else %}
+                <span class="thumbnail-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
+            {% endif %}
+            {% if video.has_video %}
+            <video class="card-preview" muted loop playsinline preload="none"
+                   data-src="{{ video.playback_url }}" aria-hidden="true"></video>
+            {% endif %}
+            {% if video.has_audio %}
+            <span class="audio-badge" title="{% trans 'Audio available' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>{% trans "MP3" %}</span>
+            {% endif %}
+            {% if video.duration_seconds %}
+            <span class="video-duration">{{ video.duration_formatted }}</span>
+            {% endif %}
+            <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <div class="video-info">
+            <h3 class="video-title" title="{{ video.title }}">{{ video.title }}</h3>
+            {% if video.card_orator %}
+            <p class="video-speaker">
+                <span class="video-card-avatar" aria-hidden="true">{{ video.card_orator.name|slice:":1" }}{% if video.card_orator.image_path %}<img src="{% static video.card_orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+                <span class="video-speaker-name" title="{{ video.card_orator.name }}">{{ video.card_orator.name }}</span>
+            </p>
+            {% else %}
+            <p class="video-speaker">
+                <span class="video-card-avatar" aria-hidden="true">{{ video.user.username|slice:":1"|upper }}</span>
+                <span class="video-speaker-name" title="{{ video.user.username }}">{{ video.user.username }}</span>
+            </p>
+            {% endif %}
+            <p class="video-meta">
+                {% blocktrans count counter=video.views %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}
+                · {{ video.created_at|date:"Y" }}{% with category=video.categories.first %}{% if category %} · <span class="video-card-category">{{ category.name }}</span>{% endif %}{% endwith %}
+            </p>
+        </div>
+    </a>
+    {% include "videos/_queue_menu.html" with video=video variant="card" %}
+    {% if video.has_audio %}
+    <div class="video-card-actions">
+        <a class="card-download" href="{{ video.audio_download_url }}" download
+           title="{% trans 'Download MP3' %}" aria-label="{% trans 'Download MP3' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zm-6 16h14v2H5v-2z"/></svg>
+            {% trans "Download MP3" %}
+        </a>
+    </div>
+    {% endif %}
+</div>
