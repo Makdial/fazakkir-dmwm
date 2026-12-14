@@ -6324,6 +6324,40 @@ class ModernCardStyleTests(TestCase):
         self.assertIn(".video-card:hover .play-icon", self.css)
 
 
+class WatchLayoutResponsiveTests(TestCase):
+    """The play page layout: two columns on desktop, one flowing column
+    (with a sticky, height-capped player) on tablet and phone. The player
+    band must never depend on a padding computed from the viewport width —
+    that only matched one exact frame size."""
+
+    def setUp(self):
+        root = Path(__file__).resolve().parent.parent / "static" / "css" / "videos.css"
+        self.css = root.read_text(encoding="utf-8")
+
+    def test_desktop_aside_sticks_and_scrolls_on_its_own(self):
+        self.assertIn("@media (min-width: 1025px)", self.css)
+        self.assertIn("max-height: calc(100dvh - 88px)", self.css)
+
+    def test_tablet_and_phone_use_one_column_with_a_sticky_slot(self):
+        block_start = self.css.index("@media (max-width: 1024px)")
+        block = self.css[block_start:self.css.index("@media (min-width: 641px)", block_start)]
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", block)
+        self.assertIn("calc((100dvh - 156px) * 16 / 9)", block)
+        self.assertNotIn("position: fixed", block)
+        self.assertNotIn("padding-top: calc", block)
+        self.assertNotIn("display: contents", block)
+
+    def test_tablet_up_next_sits_two_abreast(self):
+        self.assertIn("@media (min-width: 641px) and (max-width: 1024px)", self.css)
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", self.css)
+
+    def test_phone_action_row_scrolls_instead_of_wrapping(self):
+        start = self.css.index("@media (max-width: 640px)")
+        block = self.css[start:self.css.index("@media (max-width: 768px)", start)]
+        self.assertIn("overflow-x: auto", block)
+        self.assertIn("flex-wrap: nowrap", block)
+
+
 class OratorOnVideoCardsTests(TestCase):
     """Every card names its speaker: the orator when one is known for the
     recording (matched by category or search term, like the orator pages),

@@ -442,23 +442,31 @@ a.activity-title:hover { color: var(--accent-red); }
 
 .watch-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 402px);
-    column-gap: 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    column-gap: 24px;
     row-gap: 16px;
-    /* The main column stretches to the full height of the taller "Up next"
-       column, so its sticky player stays pinned all the way down the page. */
-    align-items: stretch;
+    align-items: start;
     /* Leave room at the bottom so the last items can scroll clear of the
-       pinned player instead of ending up hidden behind it. */
-    padding-bottom: 35vh;
+       floating mini player instead of ending up hidden behind it. */
+    padding-bottom: 120px;
 }
 
-/* Keep the playing video fixed in view while the page below scrolls. */
+/* Keep the playing video pinned under the navbar while the details below it
+   scroll. The slot itself carries the pin (and paints the page colour behind
+   the picture, so anything scrolling underneath meets a clean band rather
+   than sliding past the frame's corners); the docked host inside it stays
+   static and simply fills the slot. */
 .watch-player-slot {
     position: sticky;
     top: 56px;
     align-self: start;
     z-index: 100;
+    background: var(--bg-primary);
+    padding-bottom: 12px;
+}
+
+.watch-player-slot .fz-player-host.is-docked {
+    position: static;
 }
 
 /* Audio mode (YouTube -> MP3): keep the 16:9 frame and show the cover so the
@@ -497,6 +505,27 @@ a.activity-title:hover { color: var(--accent-red); }
     font-weight: 700;
     margin: 0;
     color: var(--text-primary);
+}
+
+/* Desktop: the Up-next column stays in view beside the pinned player and
+   scrolls on its own, so neither column fights the other for the page. */
+@media (min-width: 1025px) {
+    .watch-aside {
+        position: sticky;
+        top: 72px;
+        max-height: calc(100dvh - 88px);
+        overflow-y: auto;
+        padding-inline-end: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--bg-tertiary) transparent;
+    }
+    .watch-aside::-webkit-scrollbar {
+        width: 6px;
+    }
+    .watch-aside::-webkit-scrollbar-thumb {
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-full);
+    }
 }
 
 /* Up-next rows are compact cards of their own: a raised surface, a 16:9
@@ -1102,35 +1131,28 @@ a.activity-title:hover { color: var(--accent-red); }
 /* Responsive (tablet and phones)                                     */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 1000px) {
+/* Tablet and phone: one column — player, its control rows, the details card
+   and comments in the main column, then the Up-next list below. The player
+   slot stays sticky in the normal flow (pinned under the navbar while the
+   page scrolls beneath it), so its band always matches the picture's real
+   height — no fixed positioning and no padding computed from the viewport
+   width to keep in sync when the frame is empty, in audio mode, or rotated.
+   The slot is capped by the viewport height so a landscape phone or tablet
+   keeps the picture (and the details heading) in view instead of filling
+   the screen with the frame alone. */
+@media (max-width: 1024px) {
     .watch-layout {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* On phones and tablets keep the video frame fixed at the top of the viewport
-   (like YouTube) while the rest of the page scrolls underneath it, so it
-   stays visible no matter how many related videos follow. The control bar
-   floats over the picture here (as it does on desktop), so the pinned band is
-   exactly one 16:9 frame high. The slot paints an opaque band edge to edge;
-   the picture itself stays inset like the rest of the page. */
-@media (max-width: 1000px) {
-    .watch-main {
-        display: contents;
+        grid-template-columns: minmax(0, 1fr);
+        padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
     }
     .watch-player-slot {
-        position: fixed;
         top: 56px;
-        left: 0;
-        right: 0;
-        z-index: 100;
-        margin: 0;
-        padding: 0 16px 12px;
-        background: var(--bg-primary);
+        width: min(100%, calc((100vh - 156px) * 16 / 9));
+        width: min(100%, calc((100dvh - 156px) * 16 / 9));
+        margin-inline: auto;
+        padding: 12px 0 10px;
         box-shadow: 0 1px 0 var(--border-color);
     }
-    /* The slot is now a full-width band, so its children no longer need the
-       old left/right offsets. */
     .watch-player-slot .fz-player-host,
     .watch-player-slot > .video-player-container {
         width: auto;
@@ -1141,6 +1163,14 @@ a.activity-title:hover { color: var(--accent-red); }
     .watch-player-slot .video-player {
         margin-bottom: 0;
         border-radius: var(--radius-lg);
+    }
+    /* The control rows follow the slot in flow; give them ordinary spacing
+       now that the slot's own padding separates them from the picture. */
+    .subtitle-controls {
+        margin: 4px 0 14px;
+    }
+    .player-controls {
+        margin: 0 0 18px;
     }
     .watch-player-slot:empty {
         margin: 0;
@@ -1194,34 +1224,86 @@ a.activity-title:hover { color: var(--accent-red); }
     .watch-player-slot .cc-item:hover {
         background: rgba(255, 255, 255, 0.14);
     }
-    .watch-layout {
-        padding-top: calc((100vw - 32px) * 9 / 16 + 12px);
-        padding-bottom: 35vh;
+}
+
+/* Tablet: the page is one column, but wide enough for the Up-next cards to
+   sit two abreast instead of in one long, stretched-out list. The queue
+   panel and the section heading span the full width above them. */
+@media (min-width: 641px) and (max-width: 1024px) {
+    .watch-aside {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+    .watch-aside > * {
+        min-width: 0;
+    }
+    .watch-aside .watch-queue,
+    .watch-aside-title {
+        grid-column: 1 / -1;
+    }
+    .related-thumb {
+        width: 148px;
     }
 }
 
-@media (min-width: 769px) and (max-width: 1000px) {
+@media (max-width: 768px) {
+    .watch-player-slot #muteBtn {
+        /* The device's own volume buttons are the natural control on a phone,
+           and dropping this button keeps the floating bar to one row. */
+        display: none;
+    }
+}
+
+/* Phone: tighten the play page around the pinned player — the action row
+   becomes one swipeable line instead of wrapping into a tall block, the
+   details card loses its desktop padding, and Up-next cards go compact. */
+@media (max-width: 640px) {
+    .watch-layout {
+        padding-bottom: calc(260px + env(safe-area-inset-bottom, 0px));
+    }
     .watch-player-slot {
-        padding-inline: 24px;
+        padding: 10px 0 8px;
     }
-    .watch-layout {
-        padding-top: calc((100vw - 48px) * 9 / 16 + 12px);
+    .video-details {
+        padding: 16px;
+        border-radius: 16px;
     }
-}
-
-@media (max-width: 768px) {
-    .watch-player-slot #muteBtn {
-        /* The device's own volume buttons are the natural control on a phone,
-           and dropping this button keeps the floating bar to one row. */
+    .video-details h1 {
+        font-size: 1.18rem;
+    }
+    .video-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .video-actions {
+        flex-wrap: nowrap;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .video-actions::-webkit-scrollbar {
         display: none;
     }
-}
-
-@media (max-width: 768px) {
-    .watch-player-slot #muteBtn {
-        /* The device's own volume buttons are the natural control on a phone,
-           and dropping this button keeps the floating bar to one row. */
-        display: none;
+    .video-actions > * {
+        flex: none;
+    }
+    .vote-btn {
+        white-space: nowrap;
+    }
+    .related-card {
+        gap: 12px;
+        padding: 10px;
+    }
+    .related-thumb {
+        width: 132px;
+    }
+    .video-speaker-sub {
+        max-width: 100%;
     }
 }
 
@@ -1246,7 +1328,7 @@ a.activity-title:hover { color: var(--accent-red); }
 
     .video-details {
         padding: 16px;
-        border-radius: var(--radius-md);
+        border-radius: 16px;
     }
 
     .video-details h1 {
@@ -1305,7 +1387,7 @@ a.activity-title:hover { color: var(--accent-red); }
     }
 
     .related-thumb {
-        width: 140px;
+        width: 124px;
     }
 
     .upload-card {
