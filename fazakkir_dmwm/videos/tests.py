@@ -1559,6 +1559,12 @@ class OratorTests(TestCase):
         # the sentence is checked in the fragments that survive escaping.
         self.assertIn("le 15 mars 2017 et transmet le flambeau", content)
         self.assertIn("Serigne Mouhamadou Moustapha Sy Al Maktoum.", content)
+        # The matching achievement ends at "...Moustapha Sy" (no "Al Maktoum").
+        orator = Orator.objects.get(slug="sy-al-maktoum")
+        self.assertIn(
+            "Héritage transmis en 2017 à Serigne Mouhamadou Moustapha Sy",
+            orator.achievements,
+        )
         self.assertNotIn("Abdoul Aziz Sy Al Amine", content)
 
     def test_ask_hero_portraits_link_to_the_profiles(self):
