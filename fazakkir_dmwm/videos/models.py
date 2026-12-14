@@ -16,6 +16,18 @@ class Video(models.Model):
     # ``user`` is the administrator who uploaded the video. Videos are public
     # and visible to every visitor regardless of who uploaded them.
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="videos")
+
+    # The orator (speaker) an administrator picked for this recording. Cards
+    # name this orator first; blank means "work it out" from the orator's
+    # category / search terms, the way Orator.related_videos groups them.
+    orator = models.ForeignKey(
+        "Orator",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assigned_videos",
+        verbose_name=_("Orator"),
+    )
     title = models.CharField(max_length=120)
     description = models.TextField(blank=True)
 
@@ -289,6 +301,11 @@ class Orator(models.Model):
         from django.db.models import Q
 
         ids = set()
+        # Recordings an administrator assigned to this orator by hand always
+        # belong to their page, whatever their title or category says.
+        ids.update(
+            Video.objects.filter(orator_id=self.pk).values_list("id", flat=True)
+        )
         if self.category_id:
             category_ids = {self.category_id}
             category_ids.update(self.category.children.values_list("id", flat=True))

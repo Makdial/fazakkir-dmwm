@@ -20,14 +20,15 @@ class VideoAdmin(admin.ModelAdmin):
     list_display = (
         "title",
         "user",
+        "orator",
         "audio_status",
         "views",
         "likes",
         "dislikes",
         "created_at",
     )
-    list_filter = ("created_at", "user", "audio_status", "categories")
-    search_fields = ("title", "description", "user__username")
+    list_filter = ("created_at", "user", "orator", "audio_status", "categories")
+    search_fields = ("title", "description", "user__username", "orator__name")
     readonly_fields = ("views", "likes", "dislikes", "created_at", "updated_at")
     date_hierarchy = "created_at"
 

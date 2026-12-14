@@ -2653,6 +2653,16 @@ msgstr "Orateurs"
 msgid "Orator"
 msgstr "Borom wax"
 
+msgid "Detect automatically"
+msgstr "Détecter automatiquement"
+
+msgid ""
+"Shown on this video's cards. Leave empty to detect the orator "
+"automatically from the title and category."
+msgstr ""
+"Affiché sur les cartes de cette vidéo. Laissez vide pour détecter "
+"l'orateur automatiquement à partir du titre et de la catégorie."
+
 msgid "Achievements"
 msgstr "Réalisations"
 

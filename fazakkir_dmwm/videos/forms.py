@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Category, OratorAlbum
+from .models import Category, Orator, OratorAlbum
 
 MAX_VIDEO_SIZE = 3 * 1024 * 1024 * 1024  # 3 GB
 MAX_IMAGE_SIZE = 8 * 1024 * 1024  # 8 MB
@@ -176,6 +176,17 @@ class VideoEditForm(forms.Form):
                 "placeholder": _("Enter video description"),
                 "rows": 5,
             }
+        ),
+    )
+    orator = forms.ModelChoiceField(
+        queryset=Orator.objects.order_by("order", "name"),
+        required=False,
+        label=_("Orator"),
+        empty_label=_("Detect automatically"),
+        widget=forms.Select(attrs={"class": "form-input"}),
+        help_text=_(
+            "Shown on this video's cards. Leave empty to detect the orator "
+            "automatically from the title and category."
         ),
     )
     youtube_url = forms.URLField(

@@ -139,12 +139,14 @@ def _register_play(request, video):
 def _attach_card_orators(videos, orator=None):
     """Attach the orator (speaker) each video card should name.
 
-    A video has no orator of its own: its speaker is the orator whose category
-    (or a sub-category of it) holds the video, or whose search terms appear in
-    its title/description — the same rule ``Orator.related_videos`` uses, so a
-    card names exactly the orator whose page lists the recording. The first
-    orator in display order wins when several match; videos nobody claims get
-    ``card_orator = None`` and their cards fall back to the uploader's name.
+    An administrator may assign an orator to a video by hand (the edit page
+    and the Django admin); that assignment always wins. Otherwise the speaker
+    is the orator whose category (or a sub-category of it) holds the video, or
+    whose search terms appear in its title/description — the same rule
+    ``Orator.related_videos`` uses, so a card names exactly the orator whose
+    page lists the recording. The first orator in display order wins when
+    several match; videos nobody claims get ``card_orator = None`` and their
+    cards fall back to the uploader's name.
     Returns the videos as a list (materialising a queryset exactly once).
     """
     videos = list(videos)
@@ -175,7 +177,22 @@ def _attach_card_orators(videos, orator=None):
         ).values_list("video_id", "category_id"):
             video_categories.setdefault(video_id, set()).add(category_id)
 
+    # Hand-assigned orators, fetched in one query for the videos that have one.
+    assigned = {}
+    assigned_ids = {
+        video.orator_id for video in videos if getattr(video, "orator_id", None)
+    }
+    if assigned_ids:
+        assigned = {
+            orator.id: orator
+            for orator in Orator.objects.filter(id__in=assigned_ids)
+        }
+
     for video in videos:
+        assigned_orator = assigned.get(getattr(video, "orator_id", None))
+        if assigned_orator is not None:
+            video.card_orator = assigned_orator
+            continue
         haystack = "%s\n%s" % (video.title or "", video.description or "")
         haystack = haystack.lower()
         categories = video_categories.get(video.id, set())
@@ -296,7 +313,9 @@ def parse_chapters(description):
 
 
 def video_detail(request, video_id):
-    video = get_object_or_404(Video.objects, id=video_id)
+    video = get_object_or_404(
+        Video.objects.select_related("user", "orator"), id=video_id
+    )
 
     # Show the description in the visitor's chosen language when a translation
     # back end is available, falling back to the original text otherwise.
@@ -379,7 +398,7 @@ def video_detail(request, video_id):
     # the template so the current video cannot appear in its own sidebar.
     related_videos = list(
         Video.objects.exclude(id=video.id)
-        .select_related("user")
+        .select_related("user", "orator")
         .order_by("-views", "-created_at")[:24]
     )
 
@@ -461,7 +480,9 @@ def video_playback(request, video_id):
     Used when a queued video plays in the mini player. Starting it counts as a
     view, just as opening its page does.
     """
-    video = get_object_or_404(Video.objects.select_related("user"), id=video_id)
+    video = get_object_or_404(
+        Video.objects.select_related("user", "orator"), id=video_id
+    )
     _register_play(request, video)
     _attach_card_orators([video])
     return JsonResponse(_playback_payload(video))
@@ -472,7 +493,7 @@ def video_list(request):
 
     categories = Category.objects.all()
     selected = (request.GET.get("category") or "").strip()
-    videos = Video.objects.select_related("user").prefetch_related("categories")
+    videos = Video.objects.select_related("user", "orator").prefetch_related("categories")
     if selected:
         try:
             category = categories.get(slug=selected)
@@ -525,7 +546,7 @@ def video_search(request):
 
     # With nothing typed there is no search to run, so show no results rather
     # than quietly dumping the whole library under an empty search box.
-    videos = Video.objects.none() if not words else Video.objects.select_related("user")
+    videos = Video.objects.none() if not words else Video.objects.select_related("user", "orator")
 
     for word in words:
         clause = (
@@ -567,7 +588,7 @@ def video_search(request):
 
 def channel_videos(request, username):
     videos = Video.objects.filter(user__username=username).select_related(
-        "user"
+        "user", "orator"
     ).prefetch_related("categories")
     schedule_missing_durations(videos)
     videos = _attach_card_orators(videos)
@@ -1643,6 +1664,7 @@ def video_edit(request, video_id):
 
         video.title = form.cleaned_data["title"].strip()
         video.description = form.cleaned_data["description"]
+        video.orator = form.cleaned_data.get("orator")
         if "youtube_url" in form.cleaned_data:
             video.youtube_url = (form.cleaned_data.get("youtube_url") or "").strip()
 
@@ -1738,6 +1760,7 @@ def video_edit(request, video_id):
                 initial={
                     "title": video.title,
                     "description": video.description,
+                    "orator": video.orator_id,
                     "youtube_url": video.youtube_url,
                 }
             ),
@@ -2099,7 +2122,7 @@ def _store_playlist_cover(playlist, cover_data):
 def playlist_detail(request, playlist_id):
     playlist = (
         Playlist.objects.filter(id=playlist_id)
-        .prefetch_related("items__video__user")
+        .prefetch_related("items__video__user", "items__video__orator")
         .first()
     )
     if playlist is None:

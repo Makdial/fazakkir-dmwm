@@ -4359,6 +4359,16 @@ msgstr "Oradores"
 msgid "Orator"
 msgstr "Orador"
 
+msgid "Detect automatically"
+msgstr "Detectar automáticamente"
+
+msgid ""
+"Shown on this video's cards. Leave empty to detect the orator "
+"automatically from the title and category."
+msgstr ""
+"Se muestra en las tarjetas de este video. Déjalo vacío para detectar "
+"al orador automáticamente desde el título y la categoría."
+
 msgid "Achievements"
 msgstr "Logros"
 

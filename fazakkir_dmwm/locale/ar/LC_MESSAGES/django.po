@@ -2681,6 +2681,16 @@ msgstr "الخطباء"
 msgid "Orator"
 msgstr "خطيب"
 
+msgid "Detect automatically"
+msgstr "اكتشاف تلقائي"
+
+msgid ""
+"Shown on this video's cards. Leave empty to detect the orator "
+"automatically from the title and category."
+msgstr ""
+"يظهر على بطاقات هذا الفيديو. اتركه فارغًا لاكتشاف الخطيب تلقائيًا من "
+"العنوان والفئة."
+
 msgid "Achievements"
 msgstr "الإنجازات"
 

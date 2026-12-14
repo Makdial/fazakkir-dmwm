@@ -518,6 +518,35 @@ class VideoEditTests(TestCase):
         response = self.client.get(reverse("videos:edit", args=[self.video.id]))
         self.assertEqual(response.status_code, 302)
 
+    def test_orator_assignment_is_saved_and_cleared(self):
+        orator = Orator.objects.get(slug="sy-capitaine")
+        response = self.client.post(
+            reverse("videos:edit", args=[self.video.id]),
+            {
+                "title": "Old title",
+                "description": "Old description",
+                "orator": str(orator.id),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.video.refresh_from_db()
+        self.assertEqual(self.video.orator, orator)
+
+        # An assigned recording shows up on the orator's own page.
+        self.assertIn(self.video, list(orator.related_videos()))
+
+        # The edit page comes back with the assignment selected, and posting
+        # without one clears it again (detection takes over).
+        response = self.client.get(reverse("videos:edit", args=[self.video.id]))
+        self.assertContains(response, f'value="{orator.id}" selected')
+        response = self.client.post(
+            reverse("videos:edit", args=[self.video.id]),
+            {"title": "Old title", "description": "Old description", "orator": ""},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.video.refresh_from_db()
+        self.assertIsNone(self.video.orator)
+
     def test_title_and_description_are_saved(self):
         response = self.client.post(
             reverse("videos:edit", args=[self.video.id]),
@@ -6426,6 +6455,32 @@ class OratorOnVideoCardsTests(TestCase):
         video.categories.add(category)
         content = self.client.get(reverse("videos:list")).content.decode()
         self.assertIn("Test Orator", content)
+
+    def test_assigned_orator_wins_over_the_detected_one(self):
+        # The title names Serigne Moustapha Sy, but an administrator assigned
+        # the recording to Sy Al Maktoum, and the card must follow the admin.
+        maktoum = Orator.objects.get(slug="sy-al-maktoum")
+        self.orator_video.orator = maktoum
+        self.orator_video.save(update_fields=["orator"])
+        response = self.client.get(reverse("videos:list"))
+        by_id = {video.id: video for video in response.context["videos"]}
+        self.assertEqual(by_id[self.orator_video.id].card_orator, maktoum)
+        # The speaker shown by the shared player follows the assignment too.
+        payload = self.client.get(
+            reverse("videos:playback", args=[self.orator_video.id])
+        ).json()
+        self.assertEqual(payload["channel"], maktoum.name)
+
+    def test_django_admin_exposes_the_orator_field(self):
+        from django.contrib.admin.sites import site as admin_site
+        from django.test import RequestFactory
+
+        model_admin = admin_site._registry[Video]
+        self.assertIn("orator", model_admin.list_display)
+        self.assertIn("orator", model_admin.list_filter)
+        request = RequestFactory().get("/admin/videos/video/")
+        request.user = make_user("admincheck", is_staff=True, is_superuser=True)
+        self.assertIn("orator", model_admin.get_fields(request))
 
 
 class TemplateCommentTests(TestCase):
