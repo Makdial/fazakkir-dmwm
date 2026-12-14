@@ -57,7 +57,7 @@
 <div class="playlist-items">
     {% for item in items %}
     <div class="playlist-item" data-video="{{ item.video.id }}">
-        <a class="playlist-item-link" href="{% url 'videos:detail' item.video.id %}?playlist={{ playlist.id }}">
+        <a class="playlist-item-link" href="{% url 'videos:detail' item.video.id %}?playlist={{ playlist.id }}&autoplay=1">
             <div class="playlist-item-thumb">
                 {% if item.video.display_thumbnail_url %}
                     <img src="{{ item.video.display_thumbnail_url }}" alt="{{ item.video.title }}" loading="lazy">

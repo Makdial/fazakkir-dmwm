@@ -897,7 +897,8 @@
         let at = -1
         for (let i = 0; i < cards.length; i++) {
             const href = cards[i].getAttribute && cards[i].getAttribute("href")
-            if (href && href.replace(/\/$/, "") === "/" + item.id) {
+            // Card links carry ?autoplay=1; compare on the path alone.
+            if (href && href.split("?")[0].replace(/\/$/, "") === "/" + item.id) {
                 at = i
                 break
             }

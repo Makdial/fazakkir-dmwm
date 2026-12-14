@@ -408,7 +408,7 @@
         {% if related_videos %}
         <h2 class="watch-aside-title">{% trans "Up next" %}</h2>
         {% for related in related_videos %}
-        <a class="related-card" href="{% url 'videos:detail' related.id %}">
+        <a class="related-card" href="{% url 'videos:detail' related.id %}?autoplay=1">
             <div class="related-thumb">
                 {% if related.display_thumbnail_url %}
                 <img src="{{ related.display_thumbnail_url }}" alt="{{ related.title }}" loading="lazy">

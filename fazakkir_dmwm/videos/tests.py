@@ -6483,6 +6483,51 @@ class OratorOnVideoCardsTests(TestCase):
         self.assertIn("orator", model_admin.get_fields(request))
 
 
+class ClickToPlayTests(TestCase):
+    """Clicking a video starts that video playing: the watch links carry the
+    same ``?autoplay=1`` hand-off the end-of-video carry-on uses, so arrival
+    autoplays whether or not anything was already playing (and on the
+    YouTube-embed page too, which only reads the parameter)."""
+
+    def setUp(self):
+        self.user = make_user("clicker")
+        self.main = make_video(self.user, title="Main clip")
+        self.next_video = make_video(self.user, title="Next clip")
+
+    def test_home_card_link_autoplays(self):
+        content = self.client.get(reverse("videos:list")).content.decode()
+        self.assertIn(f'href="/{self.main.id}?autoplay=1"', content)
+
+    def test_up_next_card_link_autoplays(self):
+        content = self.client.get(
+            reverse("videos:detail", args=[self.main.id])
+        ).content.decode()
+        aside = content[content.index('<aside class="watch-aside"'):]
+        self.assertIn(f'href="/{self.next_video.id}?autoplay=1"', aside)
+
+    def test_playlist_item_link_autoplays(self):
+        from .models import Playlist, PlaylistItem
+
+        playlist = Playlist.objects.create(
+            user=self.user, title="Evening", is_public=True
+        )
+        PlaylistItem.objects.create(playlist=playlist, video=self.main)
+        content = self.client.get(
+            reverse("videos:playlist_detail", args=[playlist.id])
+        ).content.decode()
+        self.assertIn(
+            f'href="/{self.main.id}?playlist={playlist.id}&autoplay=1"', content
+        )
+
+    def test_next_in_list_ignores_the_autoplay_query(self):
+        # The mini player finds the current card by comparing hrefs; with
+        # ?autoplay=1 on every link the comparison must use the path alone.
+        script = player_script_text()
+        start = script.index("function nextVideoInList()")
+        block = script[start:script.index("function onEnded()", start)]
+        self.assertIn('split("?")[0]', block)
+
+
 class TemplateCommentTests(TestCase):
     """A ``{# ... #}`` comment cannot span lines; Django prints it to visitors.
 

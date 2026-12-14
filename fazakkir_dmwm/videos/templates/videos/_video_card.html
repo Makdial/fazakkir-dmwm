@@ -8,7 +8,7 @@
     uploader instead, so a speaker is never missing.
 {% endcomment %}
 <div class="video-card-wrap">
-    <a href="{% url 'videos:detail' video.id %}" class="video-card"
+    <a href="{% url 'videos:detail' video.id %}?autoplay=1" class="video-card"
        aria-label="{{ video.title }}">
         <div class="video-thumbnail"{% if video.is_youtube %} data-youtube-id="{{ video.youtube_video_id }}"{% endif %}>
             {% if video.display_thumbnail_url %}
