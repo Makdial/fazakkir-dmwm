@@ -6460,6 +6460,15 @@ class ModernCardStyleTests(TestCase):
     def test_the_title_is_clamped_to_two_lines(self):
         self.assertIn("-webkit-line-clamp: 2", self.rule(".video-title {"))
 
+    def test_home_flanks_the_grid_with_side_portraits(self):
+        self.assertIn("img/home/serigne-left.png", self.html)
+        self.assertIn("img/home/scmms-right.png", self.html)
+        self.assertIn("home-side-left", self.html)
+        self.assertIn("home-side-right", self.html)
+        # Wide screens only: below 1400px the portraits step aside.
+        self.assertIn("@media (min-width: 1400px)", self.css)
+        self.assertIn("body.home-page .main-content", self.css)
+
     def test_the_play_overlay_is_a_centred_button_shown_on_hover(self):
         block = self.rule(".play-icon {")
         self.assertIn("left: 50%", block)

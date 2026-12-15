@@ -7,7 +7,14 @@
 <link rel="stylesheet" href="{% static 'css/videos.css' %}">
 {% endblock %}
 
+{% block body_class %}home-page{% endblock %}
+
 {% block content %}
+<div class="home-layout">
+    <aside class="home-side home-side-left" aria-hidden="true">
+        <img src="{% static 'img/home/serigne-left.png' %}" alt="" loading="lazy" decoding="async">
+    </aside>
+    <div class="home-main">
 {% if selected_category %}
 <a href="{% url 'videos:list' %}" class="back-btn">&larr; {% trans "All videos" %}</a>
 {% endif %}
@@ -46,6 +53,11 @@
     <p>{% trans "New videos will appear here once the administrator uploads them." %}</p>
 </div>
 {% endif %}
+    </div>
+    <aside class="home-side home-side-right" aria-hidden="true">
+        <img src="{% static 'img/home/scmms-right.png' %}" alt="" loading="lazy" decoding="async">
+    </aside>
+</div>
 <script>
 (function () {
     var card = document.getElementById('continueListening');

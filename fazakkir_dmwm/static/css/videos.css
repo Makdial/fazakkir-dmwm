@@ -9,6 +9,46 @@
     gap: 22px;
 }
 
+/* Home side portraits: the video grid sits between two cut-out portraits on
+   wide screens. Below 1400px there is no spare room beside the grid, so the
+   portraits step aside entirely instead of covering the videos. Explicit
+   grid placement keeps each portrait on its physical side in RTL too. */
+.home-side {
+    display: none;
+}
+
+@media (min-width: 1400px) {
+    body.home-page .main-content {
+        max-width: 1680px;
+    }
+    .home-layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr) 250px;
+        gap: 28px;
+        align-items: start;
+    }
+    .home-side-left {
+        grid-column: 1;
+    }
+    .home-main {
+        grid-column: 2;
+        min-width: 0;
+    }
+    .home-side-right {
+        grid-column: 3;
+    }
+    .home-side {
+        display: block;
+        position: sticky;
+        top: 96px;
+    }
+    .home-side img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
+
 /* The card is a real surface: raised background, hairline border and a soft
    shadow, lifting slightly on hover so the eye can pick one recording out of
    the grid at a glance. The wrapper (not the inner link) carries the surface
