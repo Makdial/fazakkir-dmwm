@@ -897,7 +897,7 @@
         // single request has to survive the whole generation, so slow
         // answers can no longer die as a generic network error.
         const ASK_RESULT_URL = "{% url 'videos:ask_result' 999999 %}";
-        function pollResult(jobId, attempts) {
+        function pollResult(jobId, attempts, pollFailures) {
             return fetch(ASK_RESULT_URL.replace("999999", jobId), {
                 headers: {"Accept": "application/json"},
             })
@@ -905,7 +905,7 @@
                 .then(function (data) {
                     if (data.status === "processing") {
                         setThinkingStage(data.stage);
-                        if (attempts >= 90) {
+                        if (attempts >= 150) {
                             return {
                                 success: false,
                                 error: "{% trans 'The assistant is taking too long. Please try again.' %}",
@@ -914,24 +914,50 @@
                         return new Promise(function (resolve) {
                             setTimeout(resolve, 2000);
                         }).then(function () {
-                            return pollResult(jobId, attempts + 1);
+                            return pollResult(jobId, attempts + 1, 0);
                         });
                     }
                     return data;
+                })
+                .catch(function () {
+                    // A transient reset (deploy swap, brief upstream blip)
+                    // must not abandon a job still finishing on the server:
+                    // keep polling through a run of failed attempts.
+                    var failures = (pollFailures || 0) + 1;
+                    if (failures > 8 || attempts >= 150) {
+                        return {
+                            success: false,
+                            error: "{% trans 'Network error. Please try again.' %}",
+                        };
+                    }
+                    return new Promise(function (resolve) {
+                        setTimeout(resolve, 3000);
+                    }).then(function () {
+                        return pollResult(jobId, attempts, failures);
+                    });
                 });
         }
 
-        fetch("{% url 'videos:ask_send' %}", {
-            method: "POST",
-            headers: {"X-CSRFToken": csrf},
-            body: body,
-        })
-            .then(function (response) {
-                return response.json().then(function (data) {
-                    if (data.job_id) return pollResult(data.job_id, 0);
-                    return data;
-                });
+        function sendQuestion(retriesLeft) {
+            return fetch("{% url 'videos:ask_send' %}", {
+                method: "POST",
+                headers: {"X-CSRFToken": csrf},
+                body: body,
             })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        if (data.job_id) return pollResult(data.job_id, 0, 0);
+                        return data;
+                    });
+                })
+                .catch(function (error) {
+                    // One retry for a transient failure on the way in.
+                    if (retriesLeft > 0) return sendQuestion(retriesLeft - 1);
+                    throw error;
+                });
+        }
+
+        sendQuestion(1)
             .then(function (data) {
                 return {ok: true, data: data};
             })

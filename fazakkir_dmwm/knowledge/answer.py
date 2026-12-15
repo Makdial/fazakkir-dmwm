@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -172,6 +173,33 @@ def clean_history(raw: str | None) -> list[dict[str, str]]:
     return history
 
 
+def _trim_history(
+    history: list[dict[str, str]], max_chars: int
+) -> list[dict[str, str]]:
+    """Keep only the most recent turns whose total text fits ``max_chars``.
+
+    Follow-ups need the previous question for context, not whole previous
+    answers; sending them verbatim pushed follow-up prompts over free-tier
+    token limits (HTTP 413/429) even when the first question succeeded.
+    """
+    kept: list[dict[str, str]] = []
+    total = 0
+    for message in reversed(history or []):
+        content = message.get("content", "")
+        room = max_chars - total
+        if room <= 0:
+            break
+        if len(content) > room:
+            # Keep the head of an oversized latest turn (short answers lead)
+            # rather than dropping the whole conversation context.
+            if room >= 200:
+                kept.append({**message, "content": content[:room]})
+            break
+        kept.append(message)
+        total += len(content)
+    return list(reversed(kept))
+
+
 def _messages(system: str, history: list[dict[str, str]], user_content: str):
     messages = [{"role": "system", "content": system}]
     messages.extend(history)
@@ -185,6 +213,7 @@ def _call_provider(
     history: list[dict[str, str]],
     user_content: str,
     temperature: float,
+    _is_retry: bool = False,
 ) -> tuple[str | None, str]:
     temperature = max(0.0, min(1.0, temperature))
     try:
@@ -222,6 +251,27 @@ def _call_provider(
     except Exception as exc:  # noqa: BLE001
         logger.warning("Ask provider %s failed: %s", provider.name, exc)
         return None, "The AI assistant is unavailable right now."
+
+    if response.status_code == 429 and not _is_retry:
+        # Free tiers rate-limit by tokens-per-minute: a follow-up question
+        # right after a long answer trips it even though the prompt itself
+        # is fine. This runs in a background thread the page polls, so
+        # waiting out the window (bounded) beats failing the question.
+        try:
+            wait = float(response.headers.get("retry-after", "") or 5)
+        except (TypeError, ValueError):
+            wait = 5.0
+        wait = min(max(wait, 0.0), 30.0)
+        logger.warning(
+            "Ask provider %s rate-limited (429); retrying in %.1fs",
+            provider.name,
+            wait,
+        )
+        if wait:
+            time.sleep(wait)
+        return _call_provider(
+            provider, system, history, user_content, temperature, _is_retry=True
+        )
 
     if response.status_code != 200:
         logger.warning(
@@ -503,6 +553,7 @@ def answer_question(
         return "\n\n".join(parts)
 
     user_content = _build_user_content(context["text"])
+    provider_history = _trim_history(history, 2000)
     _progress("thinking")
     candidate_answers = []
     if multi_model and len(selected_providers) > 1:
@@ -510,7 +561,7 @@ def answer_question(
 
         def _run(p):
             return p, _call_provider(
-                p, system, history, user_content, min(ask_settings.temperature, 0.2)
+                p, system, provider_history, user_content, min(ask_settings.temperature, 0.2)
             )
 
         with ThreadPoolExecutor(max_workers=len(selected_providers)) as executor:
@@ -537,7 +588,7 @@ def answer_question(
         answer, error = _call_provider(
             provider,
             synthesis_system,
-            history,
+            provider_history,
             synthesis_user,
             min(ask_settings.temperature, 0.2),
         )
@@ -554,7 +605,7 @@ def answer_question(
                 candidate_answer, candidate_error = _call_provider(
                     candidate,
                     system,
-                    history,
+                    provider_history,
                     user_content,
                     min(ask_settings.temperature, 0.2),
                 )
@@ -571,7 +622,7 @@ def answer_question(
                     retry_answer, retry_error = _call_provider(
                         candidate,
                         system,
-                        history,
+                        _trim_history(provider_history, 1000),
                         _build_user_content(trimmed),
                         min(ask_settings.temperature, 0.2),
                     )

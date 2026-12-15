@@ -428,6 +428,62 @@ class AnswerServiceTests(TestCase):
         # Only the surviving source is kept on the stored interaction.
         self.assertEqual([ref["citation"] for ref in result["references"]], ["S1"])
 
+    def test_429_waits_for_retry_after_and_retries_once(self):
+        # A follow-up asked right after a long answer trips the free-tier
+        # tokens-per-minute limit; the background job waits out the Retry-After
+        # window instead of failing the question.
+        from knowledge.answer import ChatProvider, _call_provider
+
+        class FakeResponse:
+            def __init__(self, status, payload=None, headers=None):
+                self.status_code = status
+                self._payload = payload or {}
+                self.headers = headers or {}
+                self.text = ""
+
+            def json(self):
+                return self._payload
+
+        provider = ChatProvider(name="groq", url="https://example.com", key="k", model="m")
+        ok = FakeResponse(200, {"choices": [{"message": {"content": "Recovered."}}]})
+        with patch(
+            "knowledge.answer.httpx.post",
+            side_effect=[FakeResponse(429, headers={"retry-after": "0"}), ok],
+        ) as post:
+            answer, error = _call_provider(provider, "sys", [], "q", 0.2)
+        self.assertEqual(answer, "Recovered.")
+        self.assertEqual(error, "")
+        self.assertEqual(post.call_count, 2)
+
+    @patch("knowledge.answer.chat_provider", return_value=object())
+    @patch("knowledge.answer._call_provider", return_value=("Patience [S1].", ""))
+    @patch("knowledge.answer.build_context")
+    def test_provider_history_is_trimmed_for_followups(
+        self, build_context, call_provider, chat_provider
+    ):
+        # Whole previous answers must not be resent: only recent turns
+        # within a small character budget reach the provider.
+        build_context.return_value = {
+            "text": "[S1] INTERNAL — BOOK: The Book, page 1",
+            "references": [{"citation": "S1", "title": "The Book", "url": "/library/x/", "origin": "internal"}],
+            "internal_count": 1,
+            "external_count": 0,
+            "retrieval_query": "q",
+        }
+        long_answer = "word " * 1200
+        result = answer_question(
+            question="What do the library books say about this?",
+            language="en",
+            history=[
+                {"role": "user", "content": "Who is Serigne Moustapha Sy?"},
+                {"role": "assistant", "content": long_answer},
+            ],
+            user=self.user,
+        )
+        self.assertTrue(result["success"])
+        sent_history = call_provider.call_args.args[2]
+        self.assertLessEqual(sum(len(m["content"]) for m in sent_history), 2000)
+
     @patch("knowledge.answer.all_providers", return_value=[])
     @patch("knowledge.answer.chat_provider")
     @patch("knowledge.answer._call_provider", return_value=("Patience [S1].", ""))
@@ -548,6 +604,19 @@ class AskViewTests(TransactionTestCase):
         self.assertTrue(result["success"])
         self.assertIn("Answer", result["answer"])
         answer_question_mock.assert_called_once()
+
+    def test_ask_page_polling_survives_transient_network_failures(self):
+        # A reset/blip while polling must not abandon a job that is still
+        # finishing on the server: the page retries failed polls (and the
+        # initial send once) instead of showing "Network error" at once.
+        from pathlib import Path
+
+        template = (
+            Path(__file__).resolve().parent.parent
+            / "videos" / "templates" / "videos" / "ask.html"
+        ).read_text(encoding="utf-8")
+        self.assertIn("pollFailures", template)
+        self.assertIn("sendQuestion(1)", template)
 
     def test_ask_result_does_not_leak_provider_errors_to_visitors(self):
         # The stored error keeps the provider-by-provider detail for admins,
