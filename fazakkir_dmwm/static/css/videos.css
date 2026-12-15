@@ -320,6 +320,7 @@
 .note-card { padding: 12px; border: 1px solid var(--border-color, #333); border-radius: 8px; margin-bottom: 10px; background: var(--card-bg, rgba(255,255,255,0.03)); }
 .note-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .note-video-title { font-weight: 600; }
+.note-orator { margin: 2px 0 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
 .note-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .activity-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
 .activity-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border: 1px solid var(--border-color, #333); border-radius: 999px; background: var(--bg-secondary, rgba(255,255,255,0.03)); color: var(--text-primary); font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: border-color var(--transition-fast), background var(--transition-fast); }

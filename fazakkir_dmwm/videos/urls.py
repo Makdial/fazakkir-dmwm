@@ -54,6 +54,7 @@ urlpatterns = [
     path("ask/feedback/", knowledge_views.feedback, name="ask_feedback"),
     path("activity/", views.my_activity, name="my_activity"),
     path("<int:video_id>/playback/", views.video_playback, name="playback"),
+    path("<int:video_id>/meta/", views.video_meta, name="video_meta"),
     path("<int:video_id>/thumbnail/", views.video_thumbnail, name="video_thumbnail"),
     path("<int:video_id>/video-stream/", views.video_stream, name="video_stream"),
     path("<int:video_id>/audio-stream/", views.audio_stream, name="audio_stream"),

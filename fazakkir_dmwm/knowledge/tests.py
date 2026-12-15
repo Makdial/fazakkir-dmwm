@@ -366,6 +366,46 @@ class AnswerServiceTests(TestCase):
         self.assertIn("Recovered", result["answer"])
         self.assertEqual(call_provider.call_count, 2)
 
+    @patch("knowledge.answer.all_providers")
+    @patch("knowledge.answer.chat_provider")
+    @patch("knowledge.answer._call_provider")
+    @patch("knowledge.answer.build_context")
+    def test_413_retries_the_same_provider_with_trimmed_evidence(
+        self, build_context, call_provider, chat_provider, all_providers
+    ):
+        # Groq's free tier rejects oversized prompts with HTTP 413. The
+        # provider gets one more chance with the evidence cut to its head
+        # passages instead of the question failing outright.
+        from knowledge.answer import ChatProvider
+
+        primary = ChatProvider(name="groq", url="https://example.com", key="k", model="m1")
+        chat_provider.return_value = primary
+        all_providers.return_value = [primary]
+        call_provider.side_effect = [
+            (None, "The AI service returned an error (HTTP 413)."),
+            ("Recovered [S1].", ""),
+        ]
+        build_context.return_value = {
+            "text": "[S1] INTERNAL — BOOK: The Book, page 1\n\n[S2] INTERNAL — BOOK: "
+            + ("padding " * 800),
+            "references": [
+                {"citation": "S1", "title": "The Book", "url": "/library/the-book/", "origin": "internal"},
+                {"citation": "S2", "title": "Other", "url": "/library/other/", "origin": "internal"},
+            ],
+            "internal_count": 2,
+            "external_count": 0,
+            "retrieval_query": "q",
+        }
+        result = answer_question(question="q", language="en", history=[], user=self.user)
+        self.assertTrue(result["success"])
+        self.assertEqual(call_provider.call_count, 2)
+        first_content = call_provider.call_args_list[0].args[3]
+        second_content = call_provider.call_args_list[1].args[3]
+        self.assertLess(len(second_content), len(first_content))
+        self.assertNotIn("padding padding", second_content)
+        # Only the surviving source is kept on the stored interaction.
+        self.assertEqual([ref["citation"] for ref in result["references"]], ["S1"])
+
     @patch("knowledge.answer.all_providers", return_value=[])
     @patch("knowledge.answer.chat_provider")
     @patch("knowledge.answer._call_provider", return_value=("Patience [S1].", ""))
@@ -486,6 +526,22 @@ class AskViewTests(TransactionTestCase):
         self.assertTrue(result["success"])
         self.assertIn("Answer", result["answer"])
         answer_question_mock.assert_called_once()
+
+    def test_ask_result_does_not_leak_provider_errors_to_visitors(self):
+        # The stored error keeps the provider-by-provider detail for admins,
+        # but the polling endpoint hands visitors a plain retry message.
+        job = AskInteraction.objects.create(
+            question="Q",
+            status=AskInteraction.STATUS_ERROR,
+            error="groq: HTTP 413 | openai: HTTP 429",
+        )
+        data = self.client.get(reverse("videos:ask_result", args=[job.pk])).json()
+        self.assertEqual(data["status"], "done")
+        self.assertFalse(data["success"])
+        self.assertNotIn("groq", data["error"])
+        self.assertNotIn("413", data["error"])
+        job.refresh_from_db()
+        self.assertIn("413", job.error)
 
     def test_ask_result_is_private_to_its_owner(self):
         job = AskInteraction.objects.create(

@@ -474,6 +474,29 @@ def video_detail(request, video_id):
 
 
 @require_GET
+def video_meta(request, video_id):
+    """Title and speaker (orator) for one video, without counting a view.
+
+    The offline library refreshes its saved cards from this when online, so
+    an orator reassigned by an administrator is reflected there too. The
+    playback endpoint would do, but it registers a play on every fetch.
+    """
+    video = get_object_or_404(
+        Video.objects.select_related("user", "orator"), id=video_id
+    )
+    _attach_card_orators([video])
+    return JsonResponse(
+        {
+            "id": video.id,
+            "title": video.title,
+            "channel": video.card_orator.name
+            if video.card_orator
+            else video.user.username,
+        }
+    )
+
+
+@require_GET
 def video_playback(request, video_id):
     """What the player needs to start a video that is not open on a page.
 
@@ -2379,11 +2402,12 @@ def note_delete(request, note_id):
 def my_notes(request):
     if not request.user.is_authenticated:
         return redirect("accounts:login")
-    notes = (
+    notes = list(
         VideoNote.objects.filter(user=request.user)
-        .select_related("video__user")
+        .select_related("video__user", "video__orator")
         .order_by("-created_at")
     )
+    _attach_card_orators([note.video for note in notes])
     return render(request, "videos/my_notes.html", {"notes": notes})
 
 
@@ -2406,6 +2430,9 @@ def ask(request):
             "ask_configured": chat_provider() is not None,
             "ask_enabled": ask_settings.is_enabled,
             "external_search_enabled": ask_settings.external_search_enabled,
+            # The hero portraits follow the orator records, so a rename or a
+            # new portrait in the dashboard is reflected here at once.
+            "hero_orators": list(Orator.objects.order_by("order", "name")),
             "initial_question": (request.GET.get("q") or "")[:500],
         },
     )
@@ -2501,12 +2528,19 @@ def ask_result(request, interaction_id):
         return JsonResponse(
             {"status": "processing", "stage": job.progress_stage or "thinking"}
         )
+    failed = job.status == AskInteraction.STATUS_ERROR
     return JsonResponse(
         {
             "status": "done",
-            "success": job.status != AskInteraction.STATUS_ERROR,
+            "success": not failed,
             "answer": job.answer,
-            "error": job.error,
+            # Visitors see a plain retry message; the provider-by-provider
+            # detail stays on the interaction for the admin dashboard.
+            "error": (
+                _("The assistant could not complete that request. Please try again.")
+                if failed
+                else job.error
+            ),
             "references": job.references or [],
             "interaction_id": job.pk,
             "used_internal": job.used_internal,
@@ -2541,8 +2575,12 @@ def my_activity(request):
     if selected_verb:
         user_activities = user_activities.filter(verb=selected_verb)
 
-    activities = (
-        user_activities.select_related("video").order_by("-created_at")[:200]
+    activities = list(
+        user_activities.select_related("video", "video__orator")
+        .order_by("-created_at")[:200]
+    )
+    _attach_card_orators(
+        [activity.video for activity in activities if activity.video_id]
     )
 
     today = timezone.localdate()

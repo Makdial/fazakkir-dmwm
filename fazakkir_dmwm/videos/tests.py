@@ -6510,6 +6510,67 @@ class WatchLayoutResponsiveTests(TestCase):
         self.assertIn("flex-wrap: nowrap", block)
 
 
+class OratorReflectionTests(TestCase):
+    """When an orator (or a video's assigned orator) changes, every page
+    that names the speaker shows the new value: Ask hero, notes, activity,
+    the offline meta endpoint, and the Django admin."""
+
+    def setUp(self):
+        self.user = make_user("reflect")
+        self.orator = Orator.objects.get(slug="sy-capitaine")
+        self.video = make_video(self.user, title="Reflective clip")
+        self.video.orator = self.orator
+        self.video.save(update_fields=["orator"])
+
+    def test_ask_hero_follows_the_orator_records(self):
+        self.orator.name = "Renamed Orator"
+        self.orator.save(update_fields=["name"])
+        content = self.client.get(reverse("videos:ask")).content.decode()
+        self.assertIn("Renamed Orator", content)
+        self.assertIn('href="/orators/sy-capitaine/"', content)
+
+    def test_my_notes_show_the_assigned_orator(self):
+        from .models import VideoNote
+
+        VideoNote.objects.create(user=self.user, video=self.video, body="A note")
+        self.client.force_login(self.user)
+        content = self.client.get(reverse("videos:my_notes")).content.decode()
+        self.assertIn(self.orator.name, content)
+
+    def test_my_activity_shows_the_assigned_orator(self):
+        Activity.objects.create(
+            user=self.user,
+            verb=Activity.VERB_WATCHED,
+            video=self.video,
+            title="Reflective clip",
+        )
+        self.client.force_login(self.user)
+        content = self.client.get(reverse("videos:my_activity")).content.decode()
+        self.assertIn(self.orator.name, content)
+
+    def test_video_meta_returns_the_orator_without_counting_a_view(self):
+        views_before = self.video.views
+        data = self.client.get(
+            reverse("videos:video_meta", args=[self.video.id])
+        ).json()
+        self.assertEqual(data["channel"], self.orator.name)
+        self.assertEqual(data["title"], "Reflective clip")
+        self.video.refresh_from_db()
+        self.assertEqual(self.video.views, views_before)
+
+    def test_django_admin_registers_orators(self):
+        from django.contrib.admin.sites import site as admin_site
+        from django.test import RequestFactory
+
+        model_admin = admin_site._registry[Orator]
+        self.assertIn("name", model_admin.list_display)
+        request = RequestFactory().get("/admin/videos/orator/")
+        request.user = make_user("oratoradmin", is_staff=True, is_superuser=True)
+        fields = model_admin.get_fields(request)
+        self.assertIn("biography", fields)
+        self.assertIn("image_path", fields)
+
+
 class OratorOnVideoCardsTests(TestCase):
     """Every card names its speaker: the orator when one is known for the
     recording (matched by category or search term, like the orator pages),

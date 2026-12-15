@@ -369,10 +369,11 @@ def build_context(
 
     text = "\n\n".join(blocks)
     # Hard ceiling regardless of the stored setting: free-tier providers
-    # (Groq especially) reject oversized prompts outright with HTTP 413,
-    # and the head of the evidence — the retrieved passages — is what
-    # matters, not the catalogue tail that truncation cuts first.
-    max_chars = min(max(4000, int(ask_settings.max_context_chars)), 16000)
+    # (Groq especially) reject oversized prompts outright with HTTP 413 —
+    # 16k chars of evidence plus system prompt and history exceeded Groq's
+    # free-tier token limit — and the head of the evidence (the retrieved
+    # passages) is what matters, not the catalogue tail truncation cuts.
+    max_chars = min(max(4000, int(ask_settings.max_context_chars)), 8000)
     if len(text) > max_chars:
         text = text[:max_chars].rsplit("\n", 1)[0]
 

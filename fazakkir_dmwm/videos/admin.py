@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Comment, Playlist, PlaylistItem, SubtitleTrack, Video, VideoLike
+from .models import Category, Comment, Orator, Playlist, PlaylistItem, SubtitleTrack, Video, VideoLike
 
 
 @admin.register(Category)
@@ -35,6 +35,20 @@ class VideoAdmin(admin.ModelAdmin):
     @admin.display(description="MP3")
     def audio_status(self, obj):
         return obj.get_audio_status_display() if obj.audio_status else "-"
+
+
+@admin.register(Orator)
+class OratorAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "order", "assigned_count")
+    list_editable = ("order",)
+    list_filter = ("category",)
+    search_fields = ("name", "slug", "tagline", "summary")
+    prepopulated_fields = {"slug": ("name",)}
+    ordering = ("order", "name")
+
+    @admin.display(description="Assigned videos")
+    def assigned_count(self, obj):
+        return obj.assigned_videos.count()
 
 
 @admin.register(VideoLike)

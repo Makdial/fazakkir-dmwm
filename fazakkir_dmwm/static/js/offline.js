@@ -266,7 +266,7 @@
         return pump();
     }
 
-    function save(url, title, kind, thumb, onProgress) {
+    function save(url, title, kind, thumb, onProgress, channel) {
         // The request carries no Range header, so the stream endpoints answer
         // with the complete file. Anything else — above all a 206 partial
         // response — must never be stored as though it were the whole
@@ -302,6 +302,7 @@
                             upsert({
                                 url: url,
                                 title: title,
+                                channel: channel || "",
                                 savedAt: Date.now(),
                                 size: buffer.byteLength,
                                 kind:
@@ -482,6 +483,7 @@
             button.getAttribute("data-offline-kind") ||
             (url && url.indexOf("/video-stream/") !== -1 ? "video" : "audio");
         var thumb = button.getAttribute("data-offline-thumb") || "";
+        var channel = button.getAttribute("data-offline-channel") || "";
         var title = button.getAttribute("data-offline-title") || document.title;
         var labelSave = button.getAttribute("data-label-save") || "Save offline";
         var labelSaved = button.getAttribute("data-label-saved") || "Saved offline";
@@ -544,7 +546,7 @@
                                   : 0;
                           button.textContent =
                               labelSave + "… " + (pct > 0 ? pct + "%" : "");
-                      });
+                      }, channel);
                 return action
                     .then(function () {
                         finished = true;
@@ -807,6 +809,13 @@
                 "offline-meta-size",
                 item.size ? formatBytes(item.size) : "—"
             );
+            var channelSpan = null;
+            if (item.channel) {
+                channelSpan = el("span", "offline-meta-channel", item.channel);
+                channelSpan.setAttribute("dir", "auto");
+                meta.appendChild(channelSpan);
+                addSeparator(meta);
+            }
             meta.appendChild(
                 el(
                     "span",
@@ -847,6 +856,7 @@
                 card: card,
                 cover: cover,
                 title: heading,
+                channel: channelSpan,
                 duration: duration,
                 size: size,
                 remove: removeButton,
@@ -860,7 +870,11 @@
 
             var items = state.items.filter(function (item) {
                 if (!query) return true;
-                return String(item.title || "")
+                return (
+                    String(item.title || "") +
+                    " " +
+                    String(item.channel || "")
+                )
                     .toLocaleLowerCase()
                     .indexOf(query) !== -1;
             });
@@ -921,6 +935,7 @@
             refreshActiveCards();
             updatePlayerSub();
             hydrateSizes();
+            hydrateSpeakers();
         }
 
         function refreshActiveCards() {
@@ -1002,6 +1017,53 @@
                 .catch(function () {
                     /* cache unavailable */
                 });
+        }
+
+        /* Refresh each saved card's title/speaker from the server when
+           online, so an orator reassigned by an administrator (or a renamed
+           recording) is reflected here instead of the save-time snapshot. */
+        function hydrateSpeakers() {
+            if (state.speakersHydrated) return;
+            state.speakersHydrated = true;
+            if (!navigator.onLine) return;
+            state.items.forEach(function (item) {
+                var match = /\/(\d+)\/(?:audio|video)-stream\/?/.exec(item.url || "");
+                if (!match) return;
+                fetch("/" + match[1] + "/meta/", {
+                    credentials: "same-origin",
+                    cache: "no-store",
+                })
+                    .then(function (response) {
+                        return response.ok ? response.json() : null;
+                    })
+                    .then(function (data) {
+                        if (!data) return;
+                        var dirty = false;
+                        if (data.channel && data.channel !== item.channel) {
+                            item.channel = data.channel;
+                            dirty = true;
+                        }
+                        if (data.title && data.title !== item.title) {
+                            item.title = data.title;
+                            dirty = true;
+                        }
+                        if (!dirty) return;
+                        var cardRefs = state.cards[item.url];
+                        if (cardRefs) {
+                            cardRefs.title.textContent = safeTitle(
+                                item,
+                                strings.titleFallback
+                            );
+                            if (cardRefs.channel) {
+                                cardRefs.channel.textContent = item.channel || "";
+                            }
+                        }
+                        schedulePersist();
+                    })
+                    .catch(function () {
+                        /* offline or deleted: keep the saved copy as-is */
+                    });
+            });
         }
 
         function observeDurations() {

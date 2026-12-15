@@ -1089,6 +1089,11 @@
     font-weight: 600;
 }
 
+.offline-meta-channel {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
 /* --- Toasts -------------------------------------------------------------- */
 
 .offline-toasts {

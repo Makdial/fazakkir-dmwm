@@ -19,21 +19,15 @@
                 {% trans "Ask about Islam and the teachings of Serigne Cheikh Ahmad Tidiane Sy Al Maktoum, Serigne Moustapha Sy and Serigne Cheikh Ahmad Tidiane Sy Capitaine. Answers are drawn from the videos, speeches and books published on this site, and from verified external sources such as Wikipedia." %}
             </p>
             <div class="ask-hero-orators">
-                <a class="ask-orator" href="{% url 'videos:orator_detail' 'sy-al-maktoum' %}" title="{% trans 'View profile' %}">
-                    <img src="/static/img/orators/sy-al-maktoum.jpg" alt="Serigne Cheikh Ahmad Tidiane Sy Al Maktoum" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="ask-orator-fallback" aria-hidden="true">SC</span>
-                    <span class="ask-orator-name">Serigne Cheikh Ahmad Tidiane Sy Al Maktoum</span>
+                {% for orator in hero_orators %}
+                <a class="ask-orator" href="{% url 'videos:orator_detail' orator.slug %}" title="{% trans 'View profile' %}">
+                    <span class="ask-orator-pic">
+                        <span class="ask-orator-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
+                        {% if orator.image_path %}<img src="{% static orator.image_path %}" alt="{{ orator.name }}" class="ask-orator-img" onerror="this.remove()">{% endif %}
+                    </span>
+                    <span class="ask-orator-name">{{ orator.name }}</span>
                 </a>
-                <a class="ask-orator" href="{% url 'videos:orator_detail' 'moustapha-sy' %}" title="{% trans 'View profile' %}">
-                    <img src="/static/img/orators/moustapha-sy.jpg" alt="Serigne Moustapha Sy" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="ask-orator-fallback" aria-hidden="true">SM</span>
-                    <span class="ask-orator-name">Serigne Moustapha Sy</span>
-                </a>
-                <a class="ask-orator" href="{% url 'videos:orator_detail' 'sy-capitaine' %}" title="{% trans 'View profile' %}">
-                    <img src="/static/img/orators/sy-capitaine.jpg" alt="Serigne Cheikh Ahmad Tidiane Sy Capitaine" class="ask-orator-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="ask-orator-fallback" aria-hidden="true">CC</span>
-                    <span class="ask-orator-name">Serigne Cheikh Ahmad Tidiane Sy Capitaine</span>
-                </a>
+                {% endfor %}
             </div>
         </div>
     </header>
@@ -122,16 +116,19 @@
 .ask-orator { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; text-decoration: none; color: inherit; border-radius: 12px; }
 .ask-orator:hover .ask-orator-name, .ask-orator:focus-visible .ask-orator-name { color: var(--accent-red); text-decoration: underline; }
 .ask-orator:focus-visible { outline: 2px solid var(--accent-red); outline-offset: 3px; }
-.ask-orator-img {
-    width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+.ask-orator-pic {
+    position: relative; flex: none;
+    width: 90px; height: 90px; border-radius: 50%; overflow: hidden;
     border: 3px solid var(--border-color, #ddd);
 }
+.ask-orator-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
 .ask-orator-fallback {
-    width: 90px; height: 90px; border-radius: 50%;
-    display: none; align-items: center; justify-content: center;
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
     font-size: 1.6rem; font-weight: 700; color: #fff;
     background: linear-gradient(135deg, #1976d2, #42a5f5);
-    border: 3px solid var(--border-color, #ddd);
 }
 .ask-orator-name {
     font-size: 0.74rem; font-weight: 600; line-height: 1.25;
@@ -358,7 +355,7 @@
     .ask-hero h1 { font-size: 1.35rem; }
     .ask-hero-sub { font-size: 0.84rem; }
     .ask-hero-orators { gap: 6px 12px; }
-    .ask-orator-img, .ask-orator-fallback { width: 60px; height: 60px; }
+    .ask-orator-pic { width: 60px; height: 60px; }
     .ask-orator-name { font-size: 0.68rem; max-width: 150px; }
     .ask-shell { height: clamp(420px, calc(100dvh - 320px), 760px); min-height: 420px; border-radius: 12px; }
     .ask-messages { padding: 14px; gap: 13px; }

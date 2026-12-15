@@ -18,7 +18,7 @@ from .retrieval import build_context
 logger = logging.getLogger(__name__)
 
 MAX_HISTORY_ITEMS = 8
-MAX_HISTORY_CHARS = 12000
+MAX_HISTORY_CHARS = 4000
 MAX_QUESTION_CHARS = 3000
 
 
@@ -475,32 +475,34 @@ def answer_question(
             "book, video or qualified scholar for further study."
         )
 
-    prompt_parts = [
-        f"Language requested by the user: {language or 'en'}",
-        f"Question: {question}",
-    ]
-    if has_evidence:
-        prompt_parts.append(
-            "RETRIEVED EVIDENCE (cite as [S1], [S2], …):\n" + context["text"]
-        )
-        prompt_parts.append(
-            "CITATION RULES:\n"
-            "- Every substantive religious claim must carry a citation such as [S1].\n"
-            "- Cite only the sources listed above. Never create a new number.\n"
-            "- When the sources disagree, name both and explain the difference.\n"
-            "- If the answer is not in the evidence, say so.\n"
-            "- Source passages may be in French, Arabic or Wolof. Translate any quotation into the requested language and mark it as your translation, keeping the [S#] citation.\n"
-            "- Never guess or fill in missing details (dates, names, places, events). If the evidence does not state it, say it is not stated in the sources.\n"
-            "- Every factual statement must carry a citation such as [S1]. If you cannot cite it, do not state it.\n"
-            "- You may add markdown links [title](url) using only URLs present in the evidence, so readers can open the source."
-        )
-    else:
-        prompt_parts.append(
-            "No evidence was retrieved. Say that the library produced no matching "
-            "passage and give only careful general context without citations."
-        )
+    def _build_user_content(evidence_text: str) -> str:
+        parts = [
+            f"Language requested by the user: {language or 'en'}",
+            f"Question: {question}",
+        ]
+        if evidence_text.strip():
+            parts.append(
+                "RETRIEVED EVIDENCE (cite as [S1], [S2], …):\n" + evidence_text
+            )
+            parts.append(
+                "CITATION RULES:\n"
+                "- Every substantive religious claim must carry a citation such as [S1].\n"
+                "- Cite only the sources listed above. Never create a new number.\n"
+                "- When the sources disagree, name both and explain the difference.\n"
+                "- If the answer is not in the evidence, say so.\n"
+                "- Source passages may be in French, Arabic or Wolof. Translate any quotation into the requested language and mark it as your translation, keeping the [S#] citation.\n"
+                "- Never guess or fill in missing details (dates, names, places, events). If the evidence does not state it, say it is not stated in the sources.\n"
+                "- Every factual statement must carry a citation such as [S1]. If you cannot cite it, do not state it.\n"
+                "- You may add markdown links [title](url) using only URLs present in the evidence, so readers can open the source."
+            )
+        else:
+            parts.append(
+                "No evidence was retrieved. Say that the library produced no matching "
+                "passage and give only careful general context without citations."
+            )
+        return "\n\n".join(parts)
 
-    user_content = "\n\n".join(prompt_parts)
+    user_content = _build_user_content(context["text"])
     _progress("thinking")
     candidate_answers = []
     if multi_model and len(selected_providers) > 1:
@@ -556,6 +558,33 @@ def answer_question(
                     user_content,
                     min(ask_settings.temperature, 0.2),
                 )
+                if (
+                    not candidate_answer
+                    and "413" in (candidate_error or "")
+                    and context["text"].strip()
+                ):
+                    # The prompt was too large for this provider's free-tier
+                    # limit. Retry once with the evidence cut to the first
+                    # passages (the head matters most), and keep only the
+                    # references that survive the cut.
+                    trimmed = context["text"][:4000].rsplit("\n\n", 1)[0]
+                    retry_answer, retry_error = _call_provider(
+                        candidate,
+                        system,
+                        history,
+                        _build_user_content(trimmed),
+                        min(ask_settings.temperature, 0.2),
+                    )
+                    if retry_answer:
+                        context["text"] = trimmed
+                        context["references"] = [
+                            ref
+                            for ref in context["references"]
+                            if f"[{ref.get('citation')}]" in trimmed
+                        ]
+                        candidate_answer, candidate_error = retry_answer, ""
+                    else:
+                        candidate_error = retry_error
                 if candidate_answer:
                     answer, error = candidate_answer, ""
                     break

@@ -20,6 +20,7 @@
                 <a href="{% url 'videos:detail' note.video.id %}?t={{ note.timestamp_seconds|floatformat:0 }}" class="note-video-title">{{ note.video.title }}</a>
                 <a href="{% url 'videos:detail' note.video.id %}?t={{ note.timestamp_seconds|floatformat:0 }}" class="note-time">⏱ {{ note.timestamp_formatted }}</a>
             </div>
+            {% if note.video.card_orator %}<p class="note-orator">{{ note.video.card_orator.name }}</p>{% endif %}
             <p class="note-text">{{ note.body }}</p>
             <div class="note-card-foot">
                 <span class="note-date">{{ note.created_at|date:"M d, Y H:i" }}</span>
