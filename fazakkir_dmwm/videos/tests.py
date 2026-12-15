@@ -1952,6 +1952,46 @@ class LanguageToggleTests(TestCase):
         self.assertTrue(content.lstrip().startswith("<!DOCTYPE html>"))
 
 
+class PresignCacheTests(TestCase):
+    """Presigned URLs are signed once and reused: the home page signs
+    hundreds per render, and re-signing every time kept the workers busy
+    long enough for the ingress to reset waiting connections."""
+
+    def setUp(self):
+        self.calls = []
+
+        def fake_generate(operation, Params=None, ExpiresIn=None):
+            self.calls.append(Params["Key"])
+            return f"https://r2.example/{Params['Key']}?call={len(self.calls)}"
+
+        self.client = mock.Mock(generate_presigned_url=fake_generate)
+        r2_storage._presign_cache.clear()
+        patcher = mock.patch.object(r2_storage, "_client", return_value=self.client)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(r2_storage._presign_cache.clear)
+
+    def test_same_object_is_signed_once(self):
+        first = r2_storage.generate_presigned_url("videos/a.mp4")
+        second = r2_storage.generate_presigned_url("videos/a.mp4")
+        self.assertEqual(first, second)
+        self.assertEqual(self.calls, ["videos/a.mp4"])
+
+    def test_different_objects_are_signed_separately(self):
+        r2_storage.generate_presigned_url("videos/a.mp4")
+        r2_storage.generate_presigned_url("videos/b.mp4")
+        r2_storage.download_url("audio/c.mp3", "c.mp3")
+        self.assertEqual(
+            self.calls, ["videos/a.mp4", "videos/b.mp4", "audio/c.mp3"]
+        )
+
+    def test_downloads_with_different_filenames_sign_separately(self):
+        r2_storage.download_url("audio/c.mp3", "one.mp3")
+        r2_storage.download_url("audio/c.mp3", "two.mp3")
+        r2_storage.download_url("audio/c.mp3", "one.mp3")
+        self.assertEqual(self.calls, ["audio/c.mp3", "audio/c.mp3"])
+
+
 class IconLanguageTests(TestCase):
     """Icons survive a language change: they are inline SVG (not text glyphs
     that depend on the UI font), and the labels on icon buttons are

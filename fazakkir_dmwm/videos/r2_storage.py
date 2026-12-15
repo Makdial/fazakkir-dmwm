@@ -23,6 +23,8 @@ import base64
 import binascii
 import mimetypes
 import os
+import threading
+import time
 import uuid
 from pathlib import Path
 from typing import BinaryIO, Iterator
@@ -59,6 +61,17 @@ MULTIPART_CONCURRENCY = 4
 
 # Lifetime of generated presigned URLs (SigV4 allows at most 7 days).
 PRESIGN_EXPIRY = 12 * 60 * 60
+
+# Signed URLs are memoised for an hour: the home page signs several hundred
+# thumbnail/playback/download URLs per render, and re-signing them all on
+# every hit kept the (small, free-tier) workers busy for seconds at a time —
+# long enough for the ingress to reset connections waiting on headers. One
+# hour is well inside the 12-hour URL lifetime, so a cached URL never
+# expires while it is being handed out.
+_PRESIGN_CACHE_TTL = 60 * 60
+_PRESIGN_CACHE_MAX = 8192
+_presign_cache: dict = {}
+_presign_lock = threading.Lock()
 
 _client_cache = None
 
@@ -146,14 +159,28 @@ def build_public_url(path: str) -> str:
     return f"{base}/{path}"
 
 
+def _presign(params: dict, expires_in: int) -> str:
+    """A presigned GET URL for ``params``, served from the hourly cache."""
+    key = (tuple(sorted(params.items())), expires_in)
+    now = time.monotonic()
+    with _presign_lock:
+        hit = _presign_cache.get(key)
+        if hit and hit[1] > now:
+            return hit[0]
+    url = _client().generate_presigned_url(
+        "get_object", Params=params, ExpiresIn=expires_in
+    )
+    with _presign_lock:
+        if len(_presign_cache) >= _PRESIGN_CACHE_MAX:
+            _presign_cache.clear()
+        _presign_cache[key] = (url, now + _PRESIGN_CACHE_TTL)
+    return url
+
+
 def generate_presigned_url(path: str, expires_in: int = PRESIGN_EXPIRY) -> str:
     """Return a short-lived signed URL that lets anyone read ``path``."""
     try:
-        return _client().generate_presigned_url(
-            "get_object",
-            Params={"Bucket": _bucket(), "Key": path},
-            ExpiresIn=expires_in,
-        )
+        return _presign({"Bucket": _bucket(), "Key": path}, expires_in)
     except BotoCoreError as exc:
         raise StorageError(f"Could not sign the URL for {path!r}: {exc}") from exc
 
@@ -355,9 +382,7 @@ def download_url(path: str, file_name: str = "", stored_url_value: str = "") -> 
             f"filename*=UTF-8''{quote(file_name)}"
         )
     try:
-        return _client().generate_presigned_url(
-            "get_object", Params=params, ExpiresIn=PRESIGN_EXPIRY
-        )
+        return _presign(params, PRESIGN_EXPIRY)
     except (BotoCoreError, StorageError):
         return stored_url_value or ""
 
