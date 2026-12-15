@@ -313,6 +313,70 @@ def _format_web(result: dict, citation: str) -> tuple[str, dict]:
     return text, reference
 
 
+def _orator_profile_blocks(question: str, start_number: int) -> list[tuple[str, dict]]:
+    """Profile summaries for orators the question names or clearly refers to.
+
+    Matched by the orator's full name appearing in the question, by any of
+    their search terms, or by at least two of their name tokens being
+    present — enough to catch "Who is Serigne Moustapha Sy?" and plain
+    "Moustapha Sy" alike without firing on every mention of "Sy".
+    """
+    from videos.models import Orator
+
+    query_lower = (question or "").lower()
+    query_tokens = set(search_tokens(question))
+    blocks: list[tuple[str, dict]] = []
+    number = start_number
+    for orator in Orator.objects.order_by("order", "name"):
+        name_tokens = {
+            token
+            for token in search_tokens(orator.name)
+            if len(token) >= 3 and token not in {"serigne", "cheikh", "ahmad", "tidiane"}
+        }
+        terms = [
+            term.strip().lower()
+            for term in (orator.search_terms or [])
+            if term and term.strip()
+        ]
+        matched = (
+            orator.name.lower() in query_lower
+            or any(term in query_lower for term in terms)
+            or len(name_tokens & query_tokens) >= 2
+        )
+        if not matched:
+            continue
+        citation = f"S{number}"
+        number += 1
+        summary = (orator.summary or "").strip()
+        achievements = "; ".join(a for a in (orator.achievements or []) if a)
+        lines = [f"[{citation}] INTERNAL — ORATOR PROFILE: {orator.name}"]
+        if orator.tagline:
+            lines.append(orator.tagline)
+        if summary:
+            lines.append(summary[:700])
+        if achievements:
+            lines.append(f"Achievements: {achievements[:500]}")
+        lines.append(f"Profile: /orators/{orator.slug}/")
+        reference = {
+            "citation": citation,
+            "type": "orator",
+            "title": orator.name,
+            "author": "",
+            "url": f"/orators/{orator.slug}/",
+            "page": None,
+            "timestamp": "",
+            "location": "",
+            "origin": "internal",
+            "authority": SourceProfile.AUTHORITY_PRIMARY,
+            "edition": "",
+            "snippet": summary[:700],
+        }
+        blocks.append(("\n".join(lines), reference))
+        if len(blocks) >= 2:
+            break
+    return blocks
+
+
 def build_context(
     question: str,
     *,
@@ -350,6 +414,16 @@ def build_context(
     blocks: list[str] = []
     references: list[dict] = []
     citation_number = 1
+
+    # Orator profiles first: questions about the orators themselves are
+    # where transcripts are thinnest, and the profile summary is short
+    # enough to survive the evidence cap below (which keeps the head).
+    for profile_block, profile_ref in _orator_profile_blocks(
+        question, citation_number
+    ):
+        blocks.append(profile_block)
+        references.append(profile_ref)
+        citation_number += 1
 
     for item in results:
         text, reference = _format_source(item, f"S{citation_number}")

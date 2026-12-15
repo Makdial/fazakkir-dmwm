@@ -177,6 +177,28 @@ class IndexAndRetrievalTests(TestCase):
             pk=1, defaults={"external_search_enabled": False}
         )
 
+    def test_orator_question_includes_the_orator_profile(self):
+        # "Who is …?" questions are where transcripts are thinnest, so the
+        # matched orator's profile summary leads the evidence as [S1].
+        from .retrieval import build_context
+
+        context = build_context(
+            "Who is Serigne Moustapha Sy?", language="en", history=[]
+        )
+        self.assertIn("ORATOR PROFILE: Serigne Moustapha Sy", context["text"])
+        self.assertTrue(context["text"].startswith("[S1]"))
+        profile_refs = [
+            ref for ref in context["references"] if ref["type"] == "orator"
+        ]
+        self.assertEqual(len(profile_refs), 1)
+        self.assertEqual(profile_refs[0]["citation"], "S1")
+        self.assertEqual(profile_refs[0]["url"], "/orators/moustapha-sy/")
+        # An unrelated question does not pull a profile in.
+        other = build_context("What is patience?", language="en", history=[])
+        self.assertNotIn(
+            "orator", [ref["type"] for ref in other["references"]]
+        )
+
     def test_index_book_stores_pages_and_metadata(self):
         count = index_book(self.book, force=False)
         self.assertGreaterEqual(count, 2)
