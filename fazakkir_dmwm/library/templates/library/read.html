@@ -3,6 +3,8 @@
 
 {% block title %}{{ book.title }} - {% trans "Read" %}{% endblock %}
 
+{% block body_class %}reader-page{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'library/css/library.css' %}">
 <link rel="stylesheet" href="{% static 'library/css/reader.css' %}">
@@ -10,48 +12,41 @@
 
 {% block content %}
 <div class="reader" id="reader">
-  <aside class="reader-sidebar" id="readerSidebar">
+  <aside class="reader-sidebar" id="readerSidebar" aria-label="{% trans 'Reader settings' %}">
     <div class="reader-sidebar-head">
-      <h2>{{ book.title }}</h2>
-      <p>{{ book.author }}</p>
-      <a href="{% url 'library:book_detail' book.slug %}" class="btn btn-outline btn-sm">{% trans "Back" %}</a>
+      {% if book.cover_image_url %}
+      <img src="{{ book.cover_image_url }}" alt="" class="reader-cover-thumb" loading="lazy">
+      {% endif %}
+      <div class="reader-head-copy">
+        <h2>{{ book.title }}</h2>
+        {% if book.author %}<p>{{ book.author }}</p>{% endif %}
+      </div>
+      <a href="{% url 'library:book_detail' book.slug %}" class="reader-icon-btn" aria-label="{% trans 'Back' %}" title="{% trans 'Back' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
     </div>
-    <div id="translationBox" class="translation-box" hidden>
-      <div class="translation-box-head">
-        <h4>{% trans "Translation" %}</h4>
-        <button type="button" id="closeTranslation" class="tr-close" aria-label="{% trans 'Close' %}">&times;</button>
-      </div>
-      <div id="translationOriginal" class="tr-original"></div>
-      <div id="translationResult" class="tr-result"></div>
+
+    <div class="reader-progress-card">
+      <div class="reader-progress-bar" aria-hidden="true"><span id="readerProgressBar" style="width: 0%"></span></div>
+      <p class="reader-progress-text" id="readerProgressText">–</p>
     </div>
-    <div class="reader-controls">
-      <div class="reader-nav">
-        <button id="prevPage" class="btn btn-outline">{% trans "Prev" %}</button>
-        <span id="pageInfo">1 / 1</span>
-        <button id="nextPage" class="btn btn-outline">{% trans "Next" %}</button>
+
+    <section class="reader-card" aria-labelledby="readerTranslateTitle">
+      <div class="reader-card-head">
+        <h3 id="readerTranslateTitle">{% trans "Translation" %}</h3>
+        <label class="reader-switch">
+          <input type="checkbox" id="translateToggle" checked>
+          <span class="reader-switch-track" aria-hidden="true"></span>
+          <span class="reader-sr-only">{% trans "Translate on select" %}</span>
+        </label>
       </div>
-      <div class="reader-zoom">
-        <button id="zoomOut" class="btn btn-outline">−</button>
-        <span id="zoomLevel">100%</span>
-        <button id="zoomIn" class="btn btn-outline">+</button>
-        <button id="fitWidth" class="btn btn-outline">{% trans "Fit" %}</button>
-      </div>
-      <label class="reader-toggle">
-        <input type="checkbox" id="darkMode"> {% trans "Dark reading" %}
-      </label>
-      <label class="reader-toggle">
-        <input type="checkbox" id="translateToggle" checked> {% trans "Translate on select" %}
-      </label>
-      <div class="reader-lang">
-        <label>{% trans "View mode" %}</label>
-        <select id="viewMode">
-          <option value="sidebyside" selected>{% trans "Side by side" %}</option>
-          <option value="original">{% trans "Original only" %}</option>
-          <option value="translated">{% trans "Translated only" %}</option>
-        </select>
-      </div>
-      <div class="reader-lang">
-        <label>{% trans "Translate to" %}</label>
+      <p class="reader-card-hint">{% trans "Select text in the page to translate it, or translate the whole page." %}</p>
+      <button type="button" class="reader-translate-page js-translate-page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
+        {% trans "Translate this page" %}
+      </button>
+      <div class="reader-field">
+        <label for="targetLang">{% trans "Translate to" %}</label>
         <select id="targetLang">
           {% for code, name in languages_list %}
           {% if code != "auto" %}
@@ -60,20 +55,99 @@
           {% endfor %}
         </select>
       </div>
-      {% if allow_download %}
-      <a href="{% url 'library:download_book' book.slug %}" class="btn btn-outline btn-block">{% trans "Download" %}</a>
-      {% endif %}
-      <a href="{{ pdf_url }}" target="_blank" class="btn btn-outline btn-block">{% trans "Open PDF directly" %}</a>
-      <button id="addBookmark" class="btn btn-outline btn-block">{% trans "Bookmark this page" %}</button>
-      <button id="fullscreenBtn" class="btn btn-outline btn-block">{% trans "Fullscreen" %}</button>
-      <button id="nativeToggle" class="btn btn-outline btn-block">{% trans "Use native viewer" %}</button>
-    </div>
+      <div class="reader-field">
+        <span class="reader-field-label" id="viewModeLabel">{% trans "View mode" %}</span>
+        <div class="reader-segmented" role="group" aria-labelledby="viewModeLabel">
+          <button type="button" class="is-active" data-view-mode="sidebyside" aria-pressed="true">{% trans "Side by side" %}</button>
+          <button type="button" data-view-mode="original" aria-pressed="false">{% trans "Original only" %}</button>
+          <button type="button" data-view-mode="translated" aria-pressed="false">{% trans "Translated only" %}</button>
+        </div>
+      </div>
+      <div id="translationBox" class="translation-box" hidden>
+        <div class="translation-box-head">
+          <h4>{% trans "Translation" %}</h4>
+          <span class="reader-translation-actions">
+            <button type="button" id="copyTranslation" class="reader-mini-btn">{% trans "Copy" %}</button>
+            <button type="button" id="closeTranslation" class="tr-close" aria-label="{% trans 'Close' %}">&times;</button>
+          </span>
+        </div>
+        <div class="tr-card">
+          <span class="tr-card-label">{% trans "Original" %}</span>
+          <div id="translationOriginal" class="tr-original"></div>
+        </div>
+        <div class="tr-card tr-card-result">
+          <span class="tr-card-label">{% trans "Translation" %}</span>
+          <div id="translationResult" class="tr-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reader-card" aria-labelledby="readerReadingTitle">
+      <h3 id="readerReadingTitle">{% trans "Reading" %}</h3>
+      <label class="reader-switch-row">
+        <span>{% trans "Dark reading" %}</span>
+        <span class="reader-switch">
+          <input type="checkbox" id="darkMode">
+          <span class="reader-switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+      <div class="reader-action-list">
+        <button type="button" id="addBookmark">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
+          {% trans "Bookmark this page" %}
+        </button>
+        {% if allow_download %}
+        <a href="{% url 'library:download_book' book.slug %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zm-6 16h14v2H5v-2z"/></svg>
+          {% trans "Download" %}
+        </a>
+        {% endif %}
+        <a href="{{ pdf_url }}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3z"/></svg>
+          {% trans "Open PDF directly" %}
+        </a>
+        <button type="button" id="nativeToggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm16 0H5v14h14zM8 15.5V8.7l5.2 3.4z"/></svg>
+          {% trans "Use native viewer" %}
+        </button>
+      </div>
+    </section>
   </aside>
 
   <main class="reader-main" id="readerMain">
-    <div class="reader-toolbar-mobile">
-      <button id="toggleSidebar" class="btn btn-outline">{% trans "Menu" %}</button>
-      <span id="pageInfoMobile">1 / 1</span>
+    <div class="reader-toolbar">
+      <div class="reader-toolbar-group">
+        <button type="button" class="reader-tool reader-menu-btn" id="toggleSidebar" aria-label="{% trans 'Menu' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+        </button>
+        <button type="button" class="reader-tool" id="prevPage" aria-label="{% trans 'Previous' %}" title="{% trans 'Previous' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="reader-page-jump">
+          <input type="number" id="pageJump" min="1" value="1" aria-label="{% trans 'Page' %}">
+          <span id="pageInfo">/ 1</span>
+        </span>
+        <button type="button" class="reader-tool" id="nextPage" aria-label="{% trans 'Next' %}" title="{% trans 'Next' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8.5 4.5 7.5 7.5-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="reader-toolbar-group">
+        <button type="button" class="reader-tool" id="zoomOut" aria-label="{% trans 'Zoom out' %}" title="{% trans 'Zoom out' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13H5v-2h14z"/></svg>
+        </button>
+        <button type="button" class="reader-tool reader-zoom-level" id="zoomLevel" aria-label="{% trans 'Zoom level' %}" title="{% trans 'Zoom level' %}">100%</button>
+        <button type="button" class="reader-tool" id="zoomIn" aria-label="{% trans 'Zoom in' %}" title="{% trans 'Zoom in' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+        </button>
+        <button type="button" class="reader-tool reader-tool-text" id="fitWidth">{% trans "Fit" %}</button>
+        <button type="button" class="reader-tool reader-tool-primary js-translate-page">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
+          <span class="reader-tool-label">{% trans "Translate page" %}</span>
+        </button>
+        <button type="button" class="reader-tool" id="fullscreenBtn" aria-label="{% trans "Fullscreen" %}" title="{% trans 'Fullscreen' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zm2-7V5h-5v2h3z"/></svg>
+        </button>
+      </div>
     </div>
     <div id="pdfPages" class="pdf-pages"></div>
     <iframe id="nativeFrame" class="native-frame" hidden title="PDF viewer"></iframe>

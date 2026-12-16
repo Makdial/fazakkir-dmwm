@@ -2919,3 +2919,24 @@ msgstr "Trier par"
 
 msgid "Try a different search word, or clear the filters to browse everything."
 msgstr "Essayez un autre mot-clé, ou effacez les filtres pour tout parcourir."
+
+msgid "Reader settings"
+msgstr "Paramètres du lecteur"
+
+msgid "Translate this page"
+msgstr "Traduire cette page"
+
+msgid "Translate page"
+msgstr "Traduire la page"
+
+msgid "Zoom level"
+msgstr "Niveau de zoom"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Reading"
+msgstr "Lecture"
+
+msgid "Select text in the page to translate it, or translate the whole page."
+msgstr "Sélectionnez du texte dans la page pour le traduire, ou traduisez la page entière."

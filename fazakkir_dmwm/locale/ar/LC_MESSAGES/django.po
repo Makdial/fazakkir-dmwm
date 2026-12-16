@@ -2963,3 +2963,24 @@ msgstr "فرز حسب"
 
 msgid "Try a different search word, or clear the filters to browse everything."
 msgstr "جرّب كلمة بحث أخرى، أو امسح عوامل التصفية لتصفح كل شيء."
+
+msgid "Reader settings"
+msgstr "إعدادات القارئ"
+
+msgid "Translate this page"
+msgstr "ترجمة هذه الصفحة"
+
+msgid "Translate page"
+msgstr "ترجمة الصفحة"
+
+msgid "Zoom level"
+msgstr "مستوى التكبير"
+
+msgid "Original"
+msgstr "الأصل"
+
+msgid "Reading"
+msgstr "القراءة"
+
+msgid "Select text in the page to translate it, or translate the whole page."
+msgstr "حدد نصًا في الصفحة لترجمته، أو ترجم الصفحة بأكملها."

@@ -4624,3 +4624,24 @@ msgstr "Ordina per"
 
 msgid "Try a different search word, or clear the filters to browse everything."
 msgstr "Prova un'altra parola di ricerca o cancella i filtri per sfogliare tutto."
+
+msgid "Reader settings"
+msgstr "Impostazioni del lettore"
+
+msgid "Translate this page"
+msgstr "Traduci questa pagina"
+
+msgid "Translate page"
+msgstr "Traduci pagina"
+
+msgid "Zoom level"
+msgstr "Livello di zoom"
+
+msgid "Original"
+msgstr "Originale"
+
+msgid "Reading"
+msgstr "Lettura"
+
+msgid "Select text in the page to translate it, or translate the whole page."
+msgstr "Seleziona il testo nella pagina per tradurlo, oppure traduci l'intera pagina."

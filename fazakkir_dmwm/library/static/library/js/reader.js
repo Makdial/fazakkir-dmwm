@@ -56,7 +56,7 @@
   var trResult = document.getElementById("translationResult");
   var translateToggle = document.getElementById("translateToggle");
   var targetLang = document.getElementById("targetLang");
-  var viewMode = document.getElementById("viewMode");
+  var currentViewMode = "sidebyside";
   var translationToast = document.getElementById("translationToast");
   var lastTranslatedText = "";
   var lastTranslatedPage = pageNum;
@@ -67,13 +67,24 @@
 
   function applyViewMode(){
     if (!translationBox) return;
-    var mode = viewMode ? viewMode.value : "sidebyside";
+    var mode = currentViewMode || "sidebyside";
     translationBox.classList.remove("mode-original","mode-translated","mode-sidebyside");
     translationBox.classList.add("mode-" + mode);
     trOriginal.hidden = (mode === "translated");
     trResult.hidden = (mode === "original");
   }
-  if (viewMode) { viewMode.addEventListener("change", applyViewMode); applyViewMode(); }
+  document.querySelectorAll("[data-view-mode]").forEach(function(modeBtn){
+    modeBtn.addEventListener("click", function(){
+      currentViewMode = modeBtn.getAttribute("data-view-mode") || "sidebyside";
+      document.querySelectorAll("[data-view-mode]").forEach(function(other){
+        var active = other === modeBtn;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      applyViewMode();
+    });
+  });
+  applyViewMode();
 
   var translateEnabled = translateToggle ? translateToggle.checked : false;
   if (translateToggle) {
@@ -207,6 +218,63 @@
       lastTranslationFailed = true;
       trResult.textContent = "Translation unavailable";
       showToast(text, "Translation unavailable");
+    });
+  }
+
+  /* Translate a whole page in one tap (toolbar + sidebar buttons). The
+     text layer may not be rendered yet for the current page, so fall back
+     to reading the page text straight from PDF.js. Long pages are cut at a
+     sentence boundary inside the endpoint's 5000-char cap. */
+  function translateCurrentPage(){
+    var buttons = document.querySelectorAll(".js-translate-page");
+    buttons.forEach(function(b){ b.disabled = true; });
+    function done(){ buttons.forEach(function(b){ b.disabled = false; }); }
+    var localText = pageText(pageNum).trim();
+    var textPromise = localText
+      ? Promise.resolve(localText)
+      : getPage(pageNum).then(function(pd){
+          return pd.getTextContent().then(function(tc){
+            return (tc.items || []).map(function(i){ return i.str; }).join(" ");
+          });
+        }).catch(function(){ return ""; });
+    textPromise.then(function(text){
+      done();
+      text = (text || "").trim();
+      if (!text || text.length < 2) {
+        setStatus("No readable text found on this page.");
+        return;
+      }
+      if (text.length > 4800) {
+        var cut = text.lastIndexOf(". ", 4800);
+        text = text.slice(0, cut > 1000 ? cut + 1 : 4800);
+      }
+      doTranslate(text, pageNum, null, true);
+    }).catch(function(){ done(); });
+  }
+  document.querySelectorAll(".js-translate-page").forEach(function(b){
+    b.addEventListener("click", translateCurrentPage);
+  });
+
+  var copyTranslationBtn = document.getElementById("copyTranslation");
+  if (copyTranslationBtn) {
+    copyTranslationBtn.addEventListener("click", function(){
+      var text = trResult.textContent || "";
+      if (!text || text === "...") return;
+      var original = copyTranslationBtn.textContent;
+      function doneCopy(){
+        copyTranslationBtn.textContent = "✓";
+        setTimeout(function(){ copyTranslationBtn.textContent = original; }, 1200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(doneCopy).catch(function(){});
+      } else {
+        var area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy"); doneCopy(); } catch (e) { /* ignore */ }
+        document.body.removeChild(area);
+      }
     });
   }
 
@@ -608,10 +676,33 @@
     scheduleSave();
     renderVisible();
   }
+  var pageJump = document.getElementById("pageJump");
   function updatePageInfo(){
-    var txt = (pdfDoc ? pageNum : 1) + " / " + (numPages || 1);
-    if (pageInfo) pageInfo.textContent = txt;
-    if (pageInfoMobile) pageInfoMobile.textContent = txt;
+    var current = pdfDoc ? pageNum : 1;
+    var total = numPages || 1;
+    if (pageInfo) pageInfo.textContent = pageJump ? "/ " + total : current + " / " + total;
+    if (pageInfoMobile) pageInfoMobile.textContent = current + " / " + total;
+    if (pageJump && document.activeElement !== pageJump) pageJump.value = current;
+    var pct = total ? Math.round((current / total) * 100) : 0;
+    var bar = document.getElementById("readerProgressBar");
+    if (bar) bar.style.width = pct + "%";
+    var progressText = document.getElementById("readerProgressText");
+    if (progressText) {
+      progressText.textContent = current + " / " + total + " · " + pct + "%";
+    }
+  }
+  if (pageJump) {
+    pageJump.addEventListener("change", function(){
+      var target = parseInt(pageJump.value, 10);
+      if (!isNaN(target)) goToPage(target);
+    });
+    pageJump.addEventListener("keydown", function(e){
+      if (e.key === "Enter") {
+        e.preventDefault();
+        pageJump.dispatchEvent(new Event("change"));
+        pageJump.blur();
+      }
+    });
   }
   function scheduleSave(){
     if (!progressUrl) return;
@@ -674,6 +765,43 @@
   bind("zoomIn", function(){ applyScale(scale + 0.2, {keepPage: true}); });
   bind("zoomOut", function(){ applyScale(scale - 0.2, {keepPage: true}); });
   bind("fitWidth", fitToWidth);
+  /* Clicking the percentage cycles through zoom presets. */
+  bind("zoomLevel", function(){
+    var presets = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+    var next = presets.find(function(p){ return p > scale + 0.01; });
+    applyScale(next === undefined ? presets[0] : next, {keepPage: true});
+  });
+
+  /* Pinch (trackpad ctrl+wheel, two-finger touch) zooms the pages. */
+  if (readerMain) {
+    readerMain.addEventListener("wheel", function(e){
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      applyScale(scale * (e.deltaY < 0 ? 1.12 : 0.9), {keepPage: true});
+    }, {passive: false});
+  }
+  var pinchStartDist = 0;
+  var pinchStartScale = 1;
+  function touchDistance(touches){
+    var dx = touches[0].clientX - touches[1].clientX;
+    var dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  pagesContainer.addEventListener("touchstart", function(e){
+    if (e.touches.length === 2) {
+      pinchStartDist = touchDistance(e.touches);
+      pinchStartScale = scale;
+    }
+  }, {passive: true});
+  pagesContainer.addEventListener("touchmove", function(e){
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      e.preventDefault();
+      applyScale(pinchStartScale * (touchDistance(e.touches) / pinchStartDist), {});
+    }
+  }, {passive: false});
+  pagesContainer.addEventListener("touchend", function(e){
+    if (e.touches.length < 2) pinchStartDist = 0;
+  }, {passive: true});
 
   var darkToggle = document.getElementById("darkMode");
   var readerEl = document.getElementById("reader");
@@ -732,6 +860,7 @@
     else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goToPage(pageNum + 1); }
     else if (e.key === "+" || e.key === "=") applyScale(scale + 0.2, {keepPage: true});
     else if (e.key === "-") applyScale(scale - 0.2, {keepPage: true});
+    else if (e.key === "0") applyScale(1, {keepPage: true});
   });
 
   window.addEventListener("resize", function(){

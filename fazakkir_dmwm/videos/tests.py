@@ -6755,6 +6755,51 @@ class LibraryRedesignTests(TestCase):
         self.assertIn("Clear all", content)
 
 
+class ReaderRedesignTests(TestCase):
+    """The reading page: an always-visible toolbar (page jump, zoom presets,
+    fit, translate-page, fullscreen), grouped sidebar cards, and segmented
+    translation view modes."""
+
+    def setUp(self):
+        self.user = make_user("bookreader")
+        from library.models import Book
+
+        self.book = Book.objects.create(
+            uploader=self.user,
+            title="Readable Book",
+            author="An Author",
+            pdf_file_id="books/readable.pdf",
+        )
+
+    def test_toolbar_and_sidebar_controls_render(self):
+        content = self.client.get(
+            reverse("library:read_book", args=[self.book.slug])
+        ).content.decode()
+        for needle in (
+            "reader-toolbar",
+            'id="pageJump"',
+            'id="zoomLevel"',
+            'id="zoomIn"',
+            'id="zoomOut"',
+            "js-translate-page",
+            "Translate this page",
+            "data-view-mode",
+            "reader-progress-bar",
+            'id="copyTranslation"',
+        ):
+            self.assertIn(needle, content)
+
+    def test_reader_script_has_pinch_wheel_and_page_translation(self):
+        root = Path(__file__).resolve().parent.parent
+        script = (
+            root / "library" / "static" / "library" / "js" / "reader.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("translateCurrentPage", script)
+        self.assertIn("touchDistance", script)
+        self.assertIn("ctrlKey", script)
+        self.assertIn("presets", script)
+
+
 class TemplateCommentTests(TestCase):
     """A ``{# ... #}`` comment cannot span lines; Django prints it to visitors.
 
