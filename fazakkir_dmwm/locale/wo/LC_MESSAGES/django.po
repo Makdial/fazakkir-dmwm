@@ -1824,7 +1824,7 @@ msgid "Can you give the exact source and page?"
 msgstr ""
 
 msgid "Categories"
-msgstr ""
+msgstr "Catégories"
 
 msgid "Category"
 msgstr ""
@@ -2157,7 +2157,7 @@ msgid "Page count"
 msgstr ""
 
 msgid "Pages"
-msgstr ""
+msgstr "Pages"
 
 msgid "Passages"
 msgstr ""
@@ -2208,7 +2208,7 @@ msgid "Rating (1-5)"
 msgstr ""
 
 msgid "Read"
-msgstr ""
+msgstr "Lire"
 
 msgid "Read now"
 msgstr ""
@@ -2912,3 +2912,10 @@ msgstr "Yees foto yu népp orateur te séddale album yi fi."
 
 msgid "Give your picture album a name."
 msgstr "Joxe sa album foto tur."
+
+
+msgid "Sort by"
+msgstr "Trier par"
+
+msgid "Try a different search word, or clear the filters to browse everything."
+msgstr "Essayez un autre mot-clé, ou effacez les filtres pour tout parcourir."

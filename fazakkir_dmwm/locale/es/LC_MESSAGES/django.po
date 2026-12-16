@@ -4618,3 +4618,10 @@ msgstr "Sube las fotos de cada orador y gestiona sus álbumes aquí."
 
 msgid "Give your picture album a name."
 msgstr "Dale un nombre a tu álbum de fotos."
+
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Try a different search word, or clear the filters to browse everything."
+msgstr "Prueba con otra palabra de búsqueda o borra los filtros para ver todo."

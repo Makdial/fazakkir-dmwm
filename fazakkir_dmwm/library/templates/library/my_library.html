@@ -16,7 +16,7 @@
     <article class="lib-card">
       <a href="{% url 'library:read_book' p.book.slug %}" class="lib-cover-link">
         <div class="lib-cover">
-          {% if p.book.cover_image_url %}<img src="{{ p.book.cover_image_url }}" alt="{{ p.book.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder">book</div>{% endif %}
+          {% if p.book.cover_image_url %}<img src="{{ p.book.cover_image_url }}" alt="{{ p.book.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>{{ p.book.title|slice:":1"|upper }}</span></div>{% endif %}
         </div>
       </a>
       <div class="lib-card-body">
@@ -36,7 +36,7 @@
     <article class="lib-card">
       <a href="{% url 'library:book_detail' f.book.slug %}" class="lib-cover-link">
         <div class="lib-cover">
-          {% if f.book.cover_image_url %}<img src="{{ f.book.cover_image_url }}" alt="{{ f.book.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder">book</div>{% endif %}
+          {% if f.book.cover_image_url %}<img src="{{ f.book.cover_image_url }}" alt="{{ f.book.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>{{ f.book.title|slice:":1"|upper }}</span></div>{% endif %}
         </div>
       </a>
       <div class="lib-card-body">

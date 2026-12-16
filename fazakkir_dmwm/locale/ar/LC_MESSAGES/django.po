@@ -1852,7 +1852,7 @@ msgid "Can you give the exact source and page?"
 msgstr "هل يمكنك إعطاء المصدر والصفحة بدقة؟"
 
 msgid "Categories"
-msgstr ""
+msgstr "الفئات"
 
 msgid "Category"
 msgstr ""
@@ -2185,7 +2185,7 @@ msgid "Page count"
 msgstr ""
 
 msgid "Pages"
-msgstr ""
+msgstr "الصفحات"
 
 msgid "Passages"
 msgstr "المقاطع"
@@ -2236,7 +2236,7 @@ msgid "Rating (1-5)"
 msgstr ""
 
 msgid "Read"
-msgstr ""
+msgstr "قراءة"
 
 msgid "Read now"
 msgstr ""
@@ -2956,3 +2956,10 @@ msgstr "ارفع صور كل خطيب وأدر ألبوماته هنا."
 
 msgid "Give your picture album a name."
 msgstr "أعطِ ألبوم صورك اسمًا."
+
+
+msgid "Sort by"
+msgstr "فرز حسب"
+
+msgid "Try a different search word, or clear the filters to browse everything."
+msgstr "جرّب كلمة بحث أخرى، أو امسح عوامل التصفية لتصفح كل شيء."

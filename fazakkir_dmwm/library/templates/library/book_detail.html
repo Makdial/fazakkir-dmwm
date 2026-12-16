@@ -14,7 +14,7 @@
       {% if book.cover_image_url %}
       <img src="{{ book.cover_image_url }}" alt="{{ book.title }}">
       {% else %}
-      <div class="lib-cover-placeholder lib-cover-large">book</div>
+      <div class="lib-cover-placeholder lib-cover-large" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>{{ book.title|slice:":1"|upper }}</span></div>
       {% endif %}
       <div class="lib-detail-actions">
         {% if book.is_pdf %}
@@ -125,7 +125,7 @@
       <article class="lib-card">
         <a href="{% url 'library:book_detail' b.slug %}" class="lib-cover-link">
           <div class="lib-cover">
-            {% if b.cover_image_url %}<img src="{{ b.cover_image_url }}" alt="{{ b.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder">book</div>{% endif %}
+            {% if b.cover_image_url %}<img src="{{ b.cover_image_url }}" alt="{{ b.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>{{ b.title|slice:":1"|upper }}</span></div>{% endif %}
           </div>
         </a>
         <div class="lib-card-body">

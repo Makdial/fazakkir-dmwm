@@ -1306,7 +1306,7 @@ msgstr ""
 #: .\library\templates\library\manage_books.html:15
 #: .\library\templates\library\manage_categories.html:12
 msgid "Categories"
-msgstr ""
+msgstr "Categorie"
 
 #: .\library\models.py:36
 msgid "Auto-detect"
@@ -1802,7 +1802,7 @@ msgstr ""
 
 #: .\library\templates\library\book_detail.html:50
 msgid "Pages"
-msgstr ""
+msgstr "Pagine"
 
 #: .\library\templates\library\book_detail.html:52
 msgid "Reads"
@@ -2054,7 +2054,7 @@ msgstr ""
 
 #: .\library\templates\library\read.html:4
 msgid "Read"
-msgstr ""
+msgstr "Leggi"
 
 #: .\library\templates\library\read.html:17
 msgid "Back"
@@ -4617,3 +4617,10 @@ msgstr "Carica le foto di ciascun oratore e gestisci qui i suoi album."
 
 msgid "Give your picture album a name."
 msgstr "Dai un nome al tuo album fotografico."
+
+
+msgid "Sort by"
+msgstr "Ordina per"
+
+msgid "Try a different search word, or clear the filters to browse everything."
+msgstr "Prova un'altra parola di ricerca o cancella i filtri per sfogliare tutto."

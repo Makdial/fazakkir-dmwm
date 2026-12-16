@@ -6696,6 +6696,65 @@ class ClickToPlayTests(TestCase):
         self.assertIn('split("?")[0]', block)
 
 
+class LibraryRedesignTests(TestCase):
+    """The Digital Library page: search card with labelled filters, category
+    chips, a featured band, and book cards carrying language/format badges,
+    a description and a Read affordance."""
+
+    def setUp(self):
+        self.user = make_user("reader")
+        from library.models import Book, Category
+
+        self.category = Category.objects.create(name="Tijaniyya")
+        self.featured_book = Book.objects.create(
+            uploader=self.user,
+            title="Featured Book of Patience",
+            author="A. Scholar",
+            description="A featured description for scanning.",
+            category=self.category,
+            language="fr",
+            page_count=210,
+            views=45,
+            rating_sum=9,
+            rating_count=2,
+            is_featured=True,
+            pdf_file_id="books/featured.pdf",
+        )
+        self.plain_book = Book.objects.create(
+            uploader=self.user, title="Plain Book", author="B. Writer"
+        )
+
+    def test_search_card_and_category_chips_render(self):
+        content = self.client.get(reverse("library:book_list")).content.decode()
+        self.assertIn("lib-search-card", content)
+        self.assertIn('for="libCat"', content)
+        self.assertIn("lib-cat-chips", content)
+        self.assertIn("Tijaniyya", content)
+
+    def test_featured_and_standard_cards_carry_their_details(self):
+        content = self.client.get(reverse("library:book_list")).content.decode()
+        self.assertIn("lib-card-featured", content)
+        self.assertIn("A featured description for scanning.", content)
+        self.assertIn("lib-lang-badge", content)
+        self.assertIn("lib-format-badge", content)
+        self.assertIn("lib-read-pill", content)
+        self.assertIn("210", content)
+
+    def test_category_chip_preserves_the_search(self):
+        content = self.client.get(
+            reverse("library:book_list"), {"q": "patience"}
+        ).content.decode()
+        self.assertIn("category=tijaniyya", content)
+        self.assertIn("q=patience", content)
+
+    def test_empty_state_offers_clear_all(self):
+        content = self.client.get(
+            reverse("library:book_list"), {"q": "no-such-book-xyz"}
+        ).content.decode()
+        self.assertIn("lib-empty-state", content)
+        self.assertIn("Clear all", content)
+
+
 class TemplateCommentTests(TestCase):
     """A ``{# ... #}`` comment cannot span lines; Django prints it to visitors.
 

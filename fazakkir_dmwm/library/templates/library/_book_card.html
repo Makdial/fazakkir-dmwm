@@ -1,0 +1,35 @@
+{% load i18n %}
+{% comment %}
+    One book card for the library grids. The cover is the tap target (with a
+    Read pill on hover/focus); title links too. `featured` adds the badge
+    treatment used on the Digital Library page.
+{% endcomment %}
+<article class="lib-card">
+  <a href="{% url 'library:book_detail' b.slug %}" class="lib-cover-link" aria-label="{{ b.title }}">
+    <div class="lib-cover">
+      {% if b.cover_image_url %}
+      <img src="{{ b.cover_image_url }}" alt="" loading="lazy">
+      {% else %}
+      <div class="lib-cover-placeholder" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>{{ b.title|slice:":1"|upper }}</span>
+      </div>
+      {% endif %}
+      {% if b.is_featured %}<span class="lib-badge">{% trans "Featured" %}</span>{% endif %}
+      {% if b.language and b.language != "auto" %}<span class="lib-lang-badge" title="{{ b.get_language_display }}">{{ b.language|upper }}</span>{% endif %}
+      {% if b.file_extension %}<span class="lib-format-badge">{{ b.file_label }}</span>{% endif %}
+      <span class="lib-read-pill" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>{% trans "Read" %}</span>
+    </div>
+  </a>
+  <div class="lib-card-body">
+    {% if b.category %}<p class="lib-card-cat">{{ b.category.name }}</p>{% endif %}
+    <h3><a href="{% url 'library:book_detail' b.slug %}">{{ b.title }}</a></h3>
+    <p class="lib-author">{{ b.author|default:"—" }}</p>
+    {% if b.description %}<p class="lib-desc">{{ b.description }}</p>{% endif %}
+    <div class="lib-meta">
+      {% if b.page_count %}<span class="lib-meta-item"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>{{ b.page_count }} {% trans "pages" %}</span>{% endif %}
+      <span class="lib-meta-item"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c5 0 9.3 3 11 7-1.7 4-6 7-11 7S2.7 16 1 12c1.7-4 6-7 11-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>{{ b.views }} {% trans "reads" %}</span>
+      {% if b.rating_count %}<span class="lib-meta-item lib-rating">★ {{ b.rating }} ({{ b.rating_count }})</span>{% endif %}
+    </div>
+  </div>
+</article>

@@ -10,44 +10,88 @@
 {% block content %}
 <div class="lib-container">
   <header class="lib-hero">
-    <h1>{% trans "Digital Library" %}</h1>
-    <p>{% trans "Browse, read and translate books from around the world." %}</p>
-    <form method="get" class="lib-search">
-      <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Search books, authors, tags...' %}" aria-label="{% trans 'Search' %}">
-      <select name="category">
-        <option value="">{% trans "All categories" %}</option>
-        {% for c in categories %}
-        <option value="{{ c.slug }}" {% if category == c.slug %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
-      <select name="language">
-        <option value="">{% trans "All languages" %}</option>
-        {% for code, name in languages %}
-        <option value="{{ code }}" {% if language == code %}selected{% endif %}>{{ name }}</option>
-        {% endfor %}
-      </select>
-      <select name="sort">
-        <option value="newest" {% if sort == "newest" %}selected{% endif %}>{% trans "Newest" %}</option>
-        <option value="popular" {% if sort == "popular" %}selected{% endif %}>{% trans "Most read" %}</option>
-        <option value="rating" {% if sort == "rating" %}selected{% endif %}>{% trans "Top rated" %}</option>
-        <option value="title" {% if sort == "title" %}selected{% endif %}>{% trans "Title A-Z" %}</option>
-      </select>
-      <button type="submit">{% trans "Search" %}</button>
+    <div class="lib-hero-copy">
+      <p class="lib-eyebrow">{% trans "Digital Library" %}</p>
+      <h1>{% trans "Digital Library" %}</h1>
+      <p class="lib-hero-sub">{% trans "Browse, read and translate books from around the world." %}</p>
+    </div>
+    <form method="get" class="lib-search-card" role="search">
+      <div class="lib-search-main">
+        <span class="lib-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></span>
+        <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Search books, authors, tags...' %}" aria-label="{% trans 'Search' %}">
+        <button type="submit">{% trans "Search" %}</button>
+      </div>
+      <div class="lib-search-filters">
+        <span class="lib-filter-field">
+          <label for="libCat">{% trans "Category" %}</label>
+          <select id="libCat" name="category">
+            <option value="">{% trans "All categories" %}</option>
+            {% for c in categories %}
+            <option value="{{ c.slug }}" {% if category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <span class="lib-filter-field">
+          <label for="libLang">{% trans "Language" %}</label>
+          <select id="libLang" name="language">
+            <option value="">{% trans "All languages" %}</option>
+            {% for code, name in languages %}
+            <option value="{{ code }}" {% if language == code %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <span class="lib-filter-field">
+          <label for="libSort">{% trans "Sort by" %}</label>
+          <select id="libSort" name="sort">
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>{% trans "Newest" %}</option>
+            <option value="popular" {% if sort == "popular" %}selected{% endif %}>{% trans "Most read" %}</option>
+            <option value="rating" {% if sort == "rating" %}selected{% endif %}>{% trans "Top rated" %}</option>
+            <option value="title" {% if sort == "title" %}selected{% endif %}>{% trans "Title A-Z" %}</option>
+          </select>
+        </span>
+        {% if q or category or language or sort != "newest" %}
+        <a class="lib-clear-filters" href="{% url 'library:book_list' %}">{% trans "Clear all" %}</a>
+        {% endif %}
+      </div>
     </form>
+    {% if categories %}
+    <nav class="lib-cat-chips" aria-label="{% trans 'Categories' %}">
+      <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if language %}language={{ language }}&{% endif %}{% if sort != 'newest' %}sort={{ sort }}&{% endif %}" class="lib-chip{% if not category %} is-active{% endif %}">{% trans "All categories" %}</a>
+      {% for c in categories %}
+      <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}category={{ c.slug }}{% if language %}&language={{ language }}{% endif %}{% if sort != 'newest' %}&sort={{ sort }}{% endif %}" class="lib-chip{% if category == c.slug %} is-active{% endif %}">{{ c.name }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
   </header>
 
   {% if featured %}
   <section class="lib-featured">
-    <h2>{% trans "Featured" %}</h2>
-    <div class="lib-grid lib-grid-featured">
+    <div class="lib-section-head">
+      <h2>{% trans "Featured" %}</h2>
+    </div>
+    <div class="lib-featured-grid">
       {% for b in featured %}
-      <a class="lib-card lib-card-featured" href="{% url 'library:book_detail' b.slug %}">
-        <div class="lib-cover">
-          {% if b.cover_image_url %}<img src="{{ b.cover_image_url }}" alt="{{ b.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder">book</div>{% endif %}
+      <a class="lib-card-featured" href="{% url 'library:book_detail' b.slug %}">
+        <div class="lib-featured-cover">
+          {% if b.cover_image_url %}
+          <img src="{{ b.cover_image_url }}" alt="" loading="lazy">
+          {% else %}
+          <div class="lib-cover-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>{{ b.title|slice:":1"|upper }}</span>
+          </div>
+          {% endif %}
         </div>
-        <div class="lib-card-body">
+        <div class="lib-featured-body">
+          <span class="lib-badge lib-badge-inline">{% trans "Featured" %}</span>
           <h3>{{ b.title }}</h3>
-          <p class="lib-author">{{ b.author }}</p>
+          <p class="lib-author">{{ b.author|default:"—" }}</p>
+          {% if b.description %}<p class="lib-desc">{{ b.description }}</p>{% endif %}
+          <div class="lib-meta">
+            {% if b.page_count %}<span class="lib-meta-item">{{ b.page_count }} {% trans "pages" %}</span>{% endif %}
+            <span class="lib-meta-item">{{ b.views }} {% trans "reads" %}</span>
+            {% if b.rating_count %}<span class="lib-meta-item lib-rating">★ {{ b.rating }} ({{ b.rating_count }})</span>{% endif %}
+          </div>
         </div>
       </a>
       {% endfor %}
@@ -65,34 +109,24 @@
 
     <div class="lib-grid">
       {% for b in books %}
-      <article class="lib-card">
-        <a href="{% url 'library:book_detail' b.slug %}" class="lib-cover-link">
-          <div class="lib-cover">
-            {% if b.cover_image_url %}<img src="{{ b.cover_image_url }}" alt="{{ b.title }}" loading="lazy">{% else %}<div class="lib-cover-placeholder">book</div>{% endif %}
-            {% if b.is_featured %}<span class="lib-badge">{% trans "Featured" %}</span>{% endif %}
-          </div>
-        </a>
-        <div class="lib-card-body">
-          <h3><a href="{% url 'library:book_detail' b.slug %}">{{ b.title }}</a></h3>
-          <p class="lib-author">{{ b.author|default:"—" }}</p>
-          <div class="lib-meta">
-            <span>{{ b.get_language_display }}</span>
-            {% if b.page_count %}<span>{{ b.page_count }} {% trans "pages" %}</span>{% endif %}
-            <span>{{ b.views }} {% trans "reads" %}</span>
-          </div>
-          {% if b.rating_count %}<div class="lib-rating">★ {{ b.rating }} ({{ b.rating_count }})</div>{% endif %}
-        </div>
-      </article>
+        {% include "library/_book_card.html" with b=b %}
       {% empty %}
-      <p class="lib-empty">{% trans "No books found." %}</p>
+      <div class="lib-empty-state">
+        <span class="lib-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6c-1.5-1.8-4-2.5-8-2.5v14c4 0 6.5.7 8 2.5 1.5-1.8 4-2.5 8-2.5v-14c-4 0-6.5.7-8 2.5zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+        <h3>{% trans "No books found." %}</h3>
+        <p>{% trans "Try a different search word, or clear the filters to browse everything." %}</p>
+        {% if q or category or language %}
+        <a href="{% url 'library:book_list' %}" class="btn btn-outline">{% trans "Clear all" %}</a>
+        {% endif %}
+      </div>
       {% endfor %}
     </div>
 
     {% if page.has_other_pages %}
-    <nav class="lib-pagination">
-      {% if page.has_previous %}<a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
-      <span>{% trans "Page" %} {{ page.number }} / {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+    <nav class="lib-pagination" aria-label="{% trans 'Pages' %}">
+      {% if page.has_previous %}<a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page.previous_page_number }}" aria-label="{% trans 'Previous' %}">‹ {% trans "Previous" %}</a>{% else %}<span class="is-disabled" aria-hidden="true">‹ {% trans "Previous" %}</span>{% endif %}
+      <span class="lib-page-current" aria-current="page">{% trans "Page" %} {{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page.next_page_number }}" aria-label="{% trans 'Next' %}">{% trans "Next" %} ›</a>{% else %}<span class="is-disabled" aria-hidden="true">{% trans "Next" %} ›</span>{% endif %}
     </nav>
     {% endif %}
   </section>
