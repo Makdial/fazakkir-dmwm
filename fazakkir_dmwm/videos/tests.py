@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -5402,6 +5403,104 @@ class AudioOnlyUploadTests(TestCase):
         self.assertContains(response, 'name="media_type"')
         self.assertContains(response, 'name="audio_file"')
         self.assertContains(response, 'name="video_file"')
+
+
+class UploadOratorTests(TestCase):
+    """The orator picked at upload time is saved, on every upload path.
+
+    The video/audio form shares one orator field (the type radio only swaps
+    the file picker), and the YouTube card has its own; leaving either blank
+    keeps the automatic detection.
+    """
+
+    def setUp(self):
+        self.admin = make_user("uploader", is_staff=True, is_superuser=True)
+        Profile.objects.filter(user=self.admin).update(access_level=Profile.Access.WRITE)
+        self.client.login(username="uploader", password="pw12345678")
+        self.orator = Orator.objects.get(slug="sy-capitaine")
+
+    def test_upload_page_offers_an_orator_for_video_audio_and_youtube(self):
+        response = self.client.get(reverse("videos:upload"))
+        self.assertContains(response, 'name="orator"')
+        self.assertContains(response, 'id="ytOrator"')
+        self.assertContains(response, self.orator.name)
+
+    @mock.patch("videos.views.get_duration", return_value=0.0)
+    @mock.patch("videos.views.upload_audio")
+    def test_audio_upload_saves_the_chosen_orator(self, upload_audio, duration):
+        upload_audio.return_value = {"path": "audio/rec.mp3", "url": ""}
+        response = self.client.post(
+            reverse("videos:upload_submit"),
+            {
+                "media_type": "audio",
+                "title": "Recitation",
+                "description": "",
+                "orator": str(self.orator.id),
+                "audio_file": SimpleUploadedFile(
+                    "recitation.mp3", b"ID3\x03\x00fake", content_type="audio/mpeg"
+                ),
+            },
+        )
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(Video.objects.get().orator, self.orator)
+
+    @mock.patch("videos.views.duration_for_upload", return_value=0.0)
+    @mock.patch("videos.views.upload_video")
+    @mock.patch("videos.views._extract_audio_track")
+    def test_video_upload_saves_the_chosen_orator(
+        self, extract_audio, upload_video, duration
+    ):
+        extract_audio.return_value = ("", "", "none")
+        upload_video.return_value = {
+            "path": "videos/movie.mp4",
+            "url": "https://example.com/movie.mp4",
+        }
+        response = self.client.post(
+            reverse("videos:upload_submit"),
+            {
+                "media_type": "video",
+                "title": "Talk",
+                "description": "",
+                "orator": str(self.orator.id),
+                "video_file": SimpleUploadedFile(
+                    "movie.mp4", b"\x00\x00\x00\x18ftypmp42fake", content_type="video/mp4"
+                ),
+            },
+        )
+        self.assertTrue(response.json()["success"])
+        video = Video.objects.get()
+        self.assertEqual(video.orator, self.orator)
+        # The assigned recording belongs to the orator's own page too.
+        self.assertIn(video, list(self.orator.related_videos()))
+
+    def youtube_link_post(self, **extra):
+        payload = {
+            "youtube_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "title": "Talk on YouTube",
+            "description": "A description",
+            "mode": "link",
+        }
+        payload.update(extra)
+        # No network lookup and no background MP3 thread: the title and
+        # description are already given, so only the row being created matters.
+        with (
+            mock.patch("videos.audio_tasks.schedule_youtube_audio"),
+            mock.patch.dict(sys.modules, {"yt_dlp": None}),
+        ):
+            return self.client.post(reverse("videos:youtube_import"), payload)
+
+    def test_youtube_link_saves_the_chosen_orator(self):
+        response = self.youtube_link_post(orator=str(self.orator.id))
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(Video.objects.get().orator, self.orator)
+
+    def test_youtube_link_without_an_orator_keeps_detection(self):
+        # Blank (or unknown) means "detect automatically": the import still
+        # succeeds and no orator is pinned to the recording.
+        response = self.youtube_link_post(orator="999999")
+        self.assertTrue(response.json()["success"])
+        self.assertIsNone(Video.objects.get().orator)
+
 
 class AudioPreparationTests(TestCase):
     """Any uploaded audio becomes a real MP3 before it is stored.

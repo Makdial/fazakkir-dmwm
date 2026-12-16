@@ -1114,6 +1114,7 @@ def video_upload_page(request):
             "form": VideoUploadForm(),
             "storage_ready": is_configured(),
             "categories": Category.objects.all(),
+            "orators": Orator.objects.order_by("order", "name"),
         },
     )
 
@@ -1141,6 +1142,17 @@ def youtube_import(request):
             category = Category.objects.get(pk=category_id)
         except (Category.DoesNotExist, ValueError):
             category = None
+
+    # The orator the administrator picked (blank = detect automatically).
+    # An unknown id is ignored, like an unknown category, rather than
+    # rejecting an import that may have taken minutes to download.
+    orator = None
+    orator_id = (request.POST.get("orator") or "").strip()
+    if orator_id:
+        try:
+            orator = Orator.objects.get(pk=orator_id)
+        except (Orator.DoesNotExist, ValueError):
+            orator = None
 
     if not youtube_url:
         return JsonResponse(
@@ -1202,6 +1214,7 @@ def youtube_import(request):
             media_type="video",
             youtube_url=youtube_url,
             duration_seconds=duration,
+            orator=orator,
         )
         if category is not None:
             category.videos.add(video)
@@ -1367,6 +1380,7 @@ def youtube_import(request):
         title=title[:120],
         description=description or (info.get("description") or "").strip(),
         media_type="video",
+        orator=orator,
         file_id=result["path"],
         video_url=result["url"],
         thumbnail_file_id=thumbnail_file_id,
@@ -1526,6 +1540,7 @@ def video_upload(request):
             title=form.cleaned_data["title"],
             description=form.cleaned_data["description"],
             media_type="audio",
+            orator=form.cleaned_data.get("orator"),
             file_id="",
             video_url="",
             thumbnail_file_id=thumbnail_file_id,
@@ -1584,6 +1599,7 @@ def video_upload(request):
         title=form.cleaned_data["title"],
         description=form.cleaned_data["description"],
         media_type="video",
+        orator=form.cleaned_data.get("orator"),
         file_id=result["path"],
         video_url=result["url"],
         thumbnail_file_id=thumbnail_file_id,
@@ -1593,6 +1609,16 @@ def video_upload(request):
         audio_status=audio_status,
         duration_seconds=duration,
     )
+    # The category was offered on the form for video uploads too, so file it
+    # the same way the audio branch above does instead of dropping it.
+    if form.cleaned_data.get("category"):
+        category = form.cleaned_data["category"]
+        category.videos.add(video)
+        order = list(category.video_order or [])
+        if video.id not in order:
+            order.append(video.id)
+        category.video_order = order
+        category.save(update_fields=["video_order"])
 
     _notify_storage_after_upload()
     log_activity(request.user, Activity.VERB_UPLOADED, video=video, title=video.title)

@@ -92,6 +92,19 @@ class VideoUploadForm(forms.Form):
         empty_label=_("No category"),
         widget=forms.Select(attrs={"class": "form-input"}),
     )
+    # One field serves both upload types (the media_type radio only swaps the
+    # file picker), so a video and an audio upload offer the orator alike.
+    orator = forms.ModelChoiceField(
+        queryset=Orator.objects.order_by("order", "name"),
+        required=False,
+        label=_("Orator"),
+        empty_label=_("Detect automatically"),
+        widget=forms.Select(attrs={"class": "form-input"}),
+        help_text=_(
+            "Shown on this video's cards. Leave empty to detect the orator "
+            "automatically from the title and category."
+        ),
+    )
     video_file = forms.FileField(
         label=_("Video File"),
         required=False,

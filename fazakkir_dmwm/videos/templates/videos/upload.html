@@ -72,6 +72,12 @@
                 {{ form.category }}
             </div>
 
+            <div class="form-group">
+                <label for="id_orator">{% trans "Orator" %}</label>
+                {{ form.orator }}
+                <span class="help-text">{{ form.orator.help_text }}</span>
+            </div>
+
             <div class="form-group" id="videoFieldGroup">
                 <label for="id_video_file">{% trans "Video File" %}</label>
                 <label class="file-input-wrapper" for="id_video_file">
@@ -130,6 +136,16 @@
             </select>
         </div>
         <div class="form-group">
+            <label for="ytOrator">{% trans "Orator" %}</label>
+            <select id="ytOrator" class="form-input">
+                <option value="">{% trans "Detect automatically" %}</option>
+                {% for orator in orators %}
+                <option value="{{ orator.id }}">{{ orator.name }}</option>
+                {% endfor %}
+            </select>
+            <span class="help-text">{% trans "Shown on this video's cards. Leave empty to detect the orator automatically from the title and category." %}</span>
+        </div>
+        <div class="form-group">
             <label for="ytDescription">{% trans "Description" %}</label>
             <textarea id="ytDescription" class="form-input" rows="3"
                       placeholder="{% trans 'Enter video description (optional)' %}"></textarea>
@@ -151,6 +167,7 @@ async function submitYoutube() {
     const title = document.getElementById("ytTitle").value.trim();
     const description = document.getElementById("ytDescription").value.trim();
     const category = document.getElementById("ytCategory").value;
+    const orator = document.getElementById("ytOrator").value;
     const mode = document.getElementById("ytMode").value;
     const btn = document.getElementById("ytSubmitBtn");
     const err = document.getElementById("ytError");
@@ -164,6 +181,7 @@ async function submitYoutube() {
         body.append("title", title);
         body.append("description", description);
         body.append("category", category);
+        body.append("orator", orator);
         body.append("mode", mode);
         body.append("csrfmiddlewaretoken", "{{ csrf_token }}");
         const res = await fetch("{% url 'videos:youtube_import' %}", { method: "POST", body });
