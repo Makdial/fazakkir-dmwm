@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v12";
+const SHELL_CACHE = "fazakkir-shell-v13";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -35,6 +35,10 @@ const SHELL_ASSETS = [
     "{% static 'icons/icon.svg' %}",
     "{% static 'img/dmwm-logo-usa.jpg' %}",
     "{% static 'img/al-janna.jpg' %}",
+    "{% static 'img/splash/mame-maodo.png' %}",
+    "{% static 'img/splash/mame-babacar.png' %}",
+    "{% static 'img/splash/seydi-ahmad-tidiany.png' %}",
+    "{% static 'img/splash/cheikh-omar.png' %}",
 ].map(asset);
 
 // The offline page is cached without cookies. It is a public shell, and a

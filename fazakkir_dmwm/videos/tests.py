@@ -6575,6 +6575,55 @@ class ModernCardStyleTests(TestCase):
         self.assertIn(".video-card:hover .play-icon", self.css)
 
 
+class SplashPortraitsTests(TestCase):
+    """The splash screen flanks its main picture with stacked portraits:
+    Mame Maodo over Mame Babacar on the left, Seydi Ahmad Tidiany over
+    Cheikh Omar on the right, main picture intact in the middle."""
+
+    def setUp(self):
+        self.html = self.client.get(reverse("videos:list")).content.decode()
+        root = Path(__file__).resolve().parent.parent
+        self.css = (root / "static" / "css" / "base.css").read_text(encoding="utf-8")
+
+    def test_the_splash_portraits_flank_the_main_picture(self):
+        positions = [
+            self.html.index(name)
+            for name in (
+                "img/splash/mame-maodo.png",
+                "img/splash/mame-babacar.png",
+                "img/al-janna.jpg",
+                "img/splash/seydi-ahmad-tidiany.png",
+                "img/splash/cheikh-omar.png",
+            )
+        ]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("fz-splash-side-left", self.html)
+        self.assertIn("fz-splash-side-right", self.html)
+        self.assertIn('class="fz-splash-main"', self.html)
+
+    def test_the_main_picture_stays_at_full_height_between_the_columns(self):
+        self.assertIn(".fz-splash-main{", self.css)
+        self.assertIn("height:100%", self.css)
+        self.assertIn(".fz-splash-side{", self.css)
+        self.assertIn("flex-direction:column", self.css)
+        # Physical left/right in every language, RTL included.
+        self.assertIn("direction:ltr", self.css)
+        # Narrow screens have no room beside the main picture, so the
+        # portraits step aside instead of shrinking or covering it.
+        self.assertIn("@media (max-width: 900px)", self.css)
+        self.assertIn(".fz-splash-side{display:none}", self.css)
+
+    def test_the_splash_portrait_files_are_shipped(self):
+        root = Path(__file__).resolve().parent.parent / "static" / "img" / "splash"
+        for name in (
+            "mame-maodo.png",
+            "mame-babacar.png",
+            "seydi-ahmad-tidiany.png",
+            "cheikh-omar.png",
+        ):
+            self.assertTrue((root / name).is_file(), name)
+
+
 class WatchLayoutResponsiveTests(TestCase):
     """The play page layout: two columns on desktop, one flowing column
     (with a sticky, height-capped player) on tablet and phone. The player

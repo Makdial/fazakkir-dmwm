@@ -172,3 +172,14 @@ body.shorts-immersive .scroll-arrows {
 
 
 .fz-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f0f0f;transition:opacity .4s ease}.fz-splash.is-hidden{opacity:0;pointer-events:none}.fz-splash img{max-width:100%;max-height:100%;object-fit:contain}
+/* Splash composition: the main picture stays whole in the middle at full
+   height, flanked by two stacked portraits on each side in the black space
+   beside it. The side columns only grow into space the main picture does
+   not need, so on a narrow/portrait screen they collapse away and the main
+   picture keeps exactly its old full-frame size. direction:ltr keeps each
+   column on its physical side in RTL too. */
+.fz-splash-row{display:flex;align-items:stretch;justify-content:center;width:100%;height:100%;direction:ltr}
+.fz-splash-main{flex:0 1 auto;height:100%;width:auto}
+.fz-splash-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.fz-splash-side img{flex:1 1 0;min-height:0;width:100%;height:auto}
+@media (max-width: 900px){.fz-splash-side{display:none}}

@@ -57,7 +57,17 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <div class="fz-splash" id="fzSplash" aria-hidden="true">
-        <img src="{% static 'img/al-janna.jpg' %}" alt="">
+        <div class="fz-splash-row">
+            <div class="fz-splash-side fz-splash-side-left">
+                <img src="{% static 'img/splash/mame-maodo.png' %}" alt="">
+                <img src="{% static 'img/splash/mame-babacar.png' %}" alt="">
+            </div>
+            <img class="fz-splash-main" src="{% static 'img/al-janna.jpg' %}" alt="">
+            <div class="fz-splash-side fz-splash-side-right">
+                <img src="{% static 'img/splash/seydi-ahmad-tidiany.png' %}" alt="">
+                <img src="{% static 'img/splash/cheikh-omar.png' %}" alt="">
+            </div>
+        </div>
     </div>
     <nav class="navbar">
         <a href="{% url 'videos:list' %}" class="nav-back" id="navBack" data-fz-back{% if request.path == '/' %} hidden{% endif %}
