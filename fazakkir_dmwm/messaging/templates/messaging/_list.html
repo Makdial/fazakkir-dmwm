@@ -1,54 +1,61 @@
 {% load i18n %}
-<nav class="msg-list" aria-label="{% trans 'Conversations' %}" data-live-list data-version="{{ list_version }}" data-list-updates="{{ list_updates_url }}">
-    <p class="msg-group-label">{% trans "Support" %}</p>
+<div class="msg-live" data-live-list data-version="{{ list_version }}" data-list-updates="{{ list_updates_url }}">
+    {% include "messaging/_online.html" %}
 
-    {% if admin_thread %}
-        <a href="{% url 'messaging:thread' admin_thread.pk %}"
-           class="msg-item msg-item-pinned{% if admin_row.unread %} is-unread{% endif %}{% if active_id == admin_thread.pk %} is-active{% endif %}"
-           {% if active_id == admin_thread.pk %}aria-current="page"{% endif %}>
-            {% include "messaging/_avatar.html" with avatar=admin_avatar size="msg-avatar-md" %}
-            <span class="msg-item-body">
-                <span class="msg-item-top">
-                    <span class="msg-item-title">{% trans "Administrators" %}</span>
-                    {% if admin_row %}<time class="msg-item-time" datetime="{{ admin_row.sent_at|date:'c' }}">{{ admin_row.sent_label }}</time>{% endif %}
-                </span>
-                <span class="msg-item-preview">
-                    {% if admin_row %}{% if admin_row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ admin_row.preview|truncatechars:80 }}{% else %}{% trans "Ask a question or send a request." %}{% endif %}
-                </span>
-            </span>
-            {% include "messaging/_unread.html" with row=admin_row %}
-        </a>
-    {% else %}
-        <form method="post" action="{% url 'messaging:administrators' %}" class="msg-item-form">
-            {% csrf_token %}
-            <button type="submit" class="msg-item msg-item-pinned">
+    <nav class="msg-list" aria-label="{% trans 'Conversations' %}">
+        <p class="msg-group-label">{% trans "Support" %}</p>
+
+        {% if admin_thread %}
+            <a href="{% url 'messaging:thread' admin_thread.pk %}"
+               class="msg-item msg-item-pinned{% if admin_row.unread %} is-unread{% endif %}{% if active_id == admin_thread.pk %} is-active{% endif %}"
+               {% if active_id == admin_thread.pk %}aria-current="page"{% endif %}>
                 {% include "messaging/_avatar.html" with avatar=admin_avatar size="msg-avatar-md" %}
                 <span class="msg-item-body">
-                    <span class="msg-item-title">{% trans "Administrators" %}</span>
-                    <span class="msg-item-preview">{% trans "Ask a question or send a request." %}</span>
+                    <span class="msg-item-top">
+                        <span class="msg-item-title">{% trans "Administrators" %}</span>
+                        {% if admin_row %}<time class="msg-item-time" datetime="{{ admin_row.sent_at|date:'c' }}">{{ admin_row.sent_label }}</time>{% endif %}
+                    </span>
+                    <span class="msg-item-preview">
+                        {% if admin_row %}{% if admin_row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ admin_row.preview|truncatechars:80 }}{% else %}{% trans "Ask a question or send a request." %}{% endif %}
+                    </span>
                 </span>
-            </button>
-        </form>
-    {% endif %}
+                {% include "messaging/_unread.html" with row=admin_row %}
+            </a>
+        {% else %}
+            <form method="post" action="{% url 'messaging:administrators' %}" class="msg-item-form">
+                {% csrf_token %}
+                <button type="submit" class="msg-item msg-item-pinned">
+                    {% include "messaging/_avatar.html" with avatar=admin_avatar size="msg-avatar-md" %}
+                    <span class="msg-item-body">
+                        <span class="msg-item-title">{% trans "Administrators" %}</span>
+                        <span class="msg-item-preview">{% trans "Ask a question or send a request." %}</span>
+                    </span>
+                </button>
+            </form>
+        {% endif %}
 
-    {% if direct_rows %}
-        <p class="msg-group-label">{% trans "Members" %}</p>
-        {% for row in direct_rows %}
-        <a href="{% url 'messaging:thread' row.conversation.pk %}"
-           class="msg-item{% if row.unread %} is-unread{% endif %}{% if active_id == row.conversation.pk %} is-active{% endif %}"
-           {% if active_id == row.conversation.pk %}aria-current="page"{% endif %}>
-            {% include "messaging/_avatar.html" with avatar=row.avatar size="msg-avatar-md" %}
-            <span class="msg-item-body">
-                <span class="msg-item-top">
-                    <span class="msg-item-title">{{ row.title }}</span>
-                    <time class="msg-item-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_label }}</time>
+        {% if direct_rows %}
+            <p class="msg-group-label">{% trans "Members" %}</p>
+            {% for row in direct_rows %}
+            <a href="{% url 'messaging:thread' row.conversation.pk %}"
+               class="msg-item{% if row.unread %} is-unread{% endif %}{% if active_id == row.conversation.pk %} is-active{% endif %}"
+               {% if active_id == row.conversation.pk %}aria-current="page"{% endif %}>
+                <span class="msg-presence-wrap">
+                    {% include "messaging/_avatar.html" with avatar=row.avatar size="msg-avatar-md" %}
+                    {% if row.online %}<span class="msg-presence-dot" role="img" aria-label="{% trans 'Online' %}"></span>{% endif %}
                 </span>
-                <span class="msg-item-preview">
-                    {% if row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ row.preview|truncatechars:80 }}
+                <span class="msg-item-body">
+                    <span class="msg-item-top">
+                        <span class="msg-item-title">{{ row.title }}</span>
+                        <time class="msg-item-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_label }}</time>
+                    </span>
+                    <span class="msg-item-preview">
+                        {% if row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ row.preview|truncatechars:80 }}
+                    </span>
                 </span>
-            </span>
-            {% include "messaging/_unread.html" with row=row %}
-        </a>
-        {% endfor %}
-    {% endif %}
-</nav>
+                {% include "messaging/_unread.html" with row=row %}
+            </a>
+            {% endfor %}
+        {% endif %}
+    </nav>
+</div>

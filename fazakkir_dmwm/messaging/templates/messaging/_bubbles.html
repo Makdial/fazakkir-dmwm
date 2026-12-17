@@ -11,8 +11,11 @@
             {% endif %}
         {% endif %}
         <div class="msg-bubble-stack">
-            <div class="msg-bubble">
-                {% include "messaging/_body.html" with parts=entry.parts %}
+            <div class="msg-bubble{% if entry.audio_url %} has-audio{% endif %}">
+                {% if entry.audio_url %}
+                    <audio class="msg-audio" controls preload="metadata" src="{{ entry.audio_url }}"></audio>
+                {% endif %}
+                {% if entry.parts %}{% include "messaging/_body.html" with parts=entry.parts %}{% endif %}
                 {% if entry.card %}{% include "messaging/_card.html" with card=entry.card %}{% endif %}
             </div>
             {% if entry.last %}

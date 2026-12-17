@@ -20,12 +20,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format, time_format
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import login_required, read_required, user_can_read, user_can_write
+from videos import r2_storage
 from videos.models import Video
 
-from . import links, services
+from . import audio, links, services
 from .models import MAX_MESSAGE_LENGTH, Conversation, Message
 
 MANAGE_FILTERS = ("all", "unread")
@@ -56,6 +57,39 @@ def _parse_id(value) -> int | None:
     return None
 
 
+def _parse_duration(value) -> int:
+    try:
+        seconds = int(float(value))
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(seconds, audio.MAX_AUDIO_SECONDS))
+
+
+def _duration_label(seconds) -> str:
+    try:
+        total = max(0, int(seconds or 0))
+    except (TypeError, ValueError):
+        total = 0
+    if not total:
+        return ""
+    return f"{total // 60}:{total % 60:02d}"
+
+
+def _message_preview(body, audio_path, audio_duration, host: str) -> str:
+    if audio_path:
+        length = _duration_label(audio_duration)
+        if length:
+            return _("Voice message (%(length)s)") % {"length": length}
+        return _("Voice message")
+    return links.preview_label(body, host) or body
+
+
+def _audio_url(message) -> str:
+    if not message.audio_path:
+        return ""
+    return reverse("messaging:audio", args=[message.pk])
+
+
 def _wants_json(request) -> bool:
     """True for the messenger's own requests, which get JSON instead of a redirect."""
     return request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -82,6 +116,18 @@ def _member_rows(members) -> list[dict]:
     return [
         {"id": member.pk, "label": services.account_label(member), "avatar": _avatar(member)}
         for member in members
+    ]
+
+
+def _online_rows(people) -> list[dict]:
+    return [
+        {
+            "id": person.pk,
+            "label": services.display_name(person),
+            "avatar": _avatar(person),
+            "is_guest": services.is_guest(person),
+        }
+        for person in people
     ]
 
 
@@ -148,13 +194,20 @@ def _visitor_avatar(conversation: Conversation, viewer) -> dict:
     return _avatar(_partner(conversation, viewer))
 
 
-def _visitor_row(conversation: Conversation, viewer, host: str) -> dict:
+def _visitor_row(conversation: Conversation, viewer, host: str, online_ids=frozenset()) -> dict:
     unread = services.is_unread(conversation)
+    partner = None if conversation.is_administrators else _partner(conversation, viewer)
     return {
         "conversation": conversation,
         "title": _visitor_title(conversation, viewer),
         "avatar": _visitor_avatar(conversation, viewer),
-        "preview": links.preview_label(conversation.last_body, host) or conversation.last_body,
+        "online": bool(partner and partner.pk in online_ids),
+        "preview": _message_preview(
+            conversation.last_body,
+            conversation.last_audio_path,
+            conversation.last_audio_duration,
+            host,
+        ),
         "from_me": conversation.last_sender_id == viewer.pk,
         "sent_at": conversation.last_at,
         "sent_label": _short_time(conversation.last_at),
@@ -168,6 +221,7 @@ def _visitor_entry(message, conversation: Conversation, viewer) -> dict:
     return {
         "id": message.pk,
         "body": message.body,
+        "audio_url": _audio_url(message),
         "created_at": message.created_at,
         "day": timezone.localdate(message.created_at),
         "sender": message.sender_id,
@@ -190,13 +244,15 @@ def _visitor_sidebar(viewer, host: str, *, active_id=None, find: str = "") -> di
     """The conversation list shown beside a visitor's inbox and thread pages."""
     can_find = not services.is_guest(viewer)
     find = find if can_find else ""
-    list_version = services.list_version(viewer)
+    online = services.online_visitors(viewer)
+    online_ids = {person.pk for person in online}
+    list_version = services.list_version(viewer, online=online)
     conversations = (
         services.with_activity(services.visible_to(viewer), viewer)
         .select_related("first_user__profile", "second_user__profile")
         .order_by("-last_at", "-id")
     )
-    rows = [_visitor_row(conversation, viewer, host) for conversation in conversations]
+    rows = [_visitor_row(conversation, viewer, host, online_ids) for conversation in conversations]
     admin_thread = Conversation.objects.filter(first_user=viewer, second_user__isnull=True).first()
     admin_row = None
     if admin_thread is not None:
@@ -215,6 +271,7 @@ def _visitor_sidebar(viewer, host: str, *, active_id=None, find: str = "") -> di
         "find_query": find,
         "find_short": 0 < len(find) < services.SEARCH_MIN_LENGTH,
         "member_results": _member_rows(services.find_members(find, exclude=viewer)),
+        "online_people": _online_rows(online),
     }
 
 
@@ -254,7 +311,12 @@ def _monitor_row(conversation: Conversation, host: str) -> dict:
         "status": _status(conversation),
         "unread": administrators and services.is_unread(conversation),
         "by": _sender_label(conversation, conversation.last_sender_id),
-        "preview": links.preview_label(conversation.last_body, host) or conversation.last_body,
+        "preview": _message_preview(
+            conversation.last_body,
+            conversation.last_audio_path,
+            conversation.last_audio_duration,
+            host,
+        ),
         "sent_at": conversation.last_at,
         "sent_label": _short_time(conversation.last_at),
         "avatars": [
@@ -279,6 +341,7 @@ def _monitor_entry(message, conversation: Conversation) -> dict:
     return {
         "id": message.pk,
         "body": message.body,
+        "audio_url": _audio_url(message),
         "created_at": message.created_at,
         "day": timezone.localdate(message.created_at),
         "sender": message.sender_id,
@@ -325,6 +388,7 @@ def inbox(request):
     user = request.user
     if user_can_read(user):
         return redirect("dashboard:messages")
+    services.touch_presence(user)
     find = (request.GET.get("find") or "").strip()[:100]
     return render(
         request,
@@ -352,6 +416,7 @@ def thread(request, conversation_id):
         services.visible_to(user).select_related("first_user__profile", "second_user__profile"),
         pk=conversation_id,
     )
+    services.touch_presence(user)
     services.mark_read(conversation, user)
     host = request.get_host()
     thread_version = services.thread_version(conversation, user)
@@ -373,6 +438,7 @@ def thread(request, conversation_id):
             "send_url": reverse("messaging:send", args=[conversation.pk]),
             "video_search_url": reverse("messaging:video_search"),
             "max_length": MAX_MESSAGE_LENGTH,
+            "audio_max_seconds": audio.MAX_AUDIO_SECONDS,
         }
     )
     return render(request, "messaging/thread.html", context)
@@ -382,6 +448,7 @@ def thread(request, conversation_id):
 @require_POST
 def send(request, conversation_id):
     user = request.user
+    services.touch_presence(user)
     conversation = get_object_or_404(Conversation, pk=conversation_id)
     if not services.can_view(conversation, user):
         raise Http404
@@ -399,7 +466,8 @@ def send(request, conversation_id):
         return refuse(_("You cannot reply to this conversation."), status=403)
 
     body = (request.POST.get("body") or "").strip()
-    if not body:
+    audio_file = request.FILES.get("audio")
+    if audio_file is None and not body:
         return refuse(_("Write something first."))
     if len(body) > MAX_MESSAGE_LENGTH:
         return refuse(
@@ -414,10 +482,67 @@ def send(request, conversation_id):
             status=429,
         )
 
-    services.send(conversation, user, body)
+    if audio_file is not None:
+        max_mb = audio.MAX_AUDIO_BYTES // (1024 * 1024)
+        if (audio_file.size or 0) > audio.MAX_AUDIO_BYTES:
+            return refuse(
+                _("Voice messages can be at most %(size)s MB.") % {"size": max_mb}
+            )
+        data = audio_file.read()
+        if not data:
+            return refuse(_("The voice message is empty."))
+        if len(data) > audio.MAX_AUDIO_BYTES:
+            return refuse(
+                _("Voice messages can be at most %(size)s MB.") % {"size": max_mb}
+            )
+        sniffed = audio.sniff_audio(data)
+        if sniffed is None:
+            return refuse(
+                _("That file is not an audio recording the browser can play.")
+            )
+        mime, extension = sniffed
+        try:
+            stored = audio.store_audio(data, mime, extension)
+        except audio.AudioError:
+            return refuse(
+                _("Could not save the voice message. Please try again."),
+                status=503,
+            )
+        services.send_audio(
+            conversation,
+            user,
+            stored,
+            mime,
+            duration=_parse_duration(request.POST.get("duration")),
+            body=body,
+        )
+    else:
+        services.send(conversation, user, body)
     if ajax:
         return JsonResponse({"ok": True})
     return redirect(back)
+
+
+@login_required
+@require_GET
+def message_audio(request, message_id):
+    """Stream a voice message to the people who can see its conversation."""
+    user = request.user
+    message = get_object_or_404(
+        Message.objects.select_related("conversation"), pk=message_id
+    )
+    if not message.audio_path or not services.can_view(message.conversation, user):
+        raise Http404
+    content_type = message.audio_mime or "application/octet-stream"
+    range_header = request.headers.get("Range")
+    if audio.is_local(message.audio_path):
+        name = message.audio_path[len(audio.LOCAL_PREFIX) :]
+        return audio.local_response(name, content_type, range_header)
+    try:
+        obj = r2_storage.get_object(message.audio_path, range_header=range_header)
+    except r2_storage.StorageError:
+        raise Http404("Voice message not found.")
+    return audio.r2_response(obj, content_type)
 
 
 @login_required
@@ -434,6 +559,7 @@ def updates(request, conversation_id):
     )
     if not services.can_view(conversation, user):
         raise Http404
+    services.touch_presence(user)
     host = request.get_host()
     thread_version = services.thread_version(conversation, user)
     staff = user_can_read(user)
@@ -472,6 +598,7 @@ def list_updates(request):
     user = request.user
     if user_can_read(user):
         raise Http404
+    services.touch_presence(user)
     version = services.list_version(user)
     payload = {"sidebar_version": version, "sidebar_html": None}
     if request.GET.get("sidebar") != version:
@@ -506,17 +633,21 @@ def video_search(request):
 @require_POST
 def start(request):
     user = request.user
-    if services.is_guest(user):
-        messages.error(request, _("Guests can write to the administrators only."))
-        return redirect("messaging:inbox")
     staff = user_can_read(user)
     if staff and not user_can_write(user):
         raise PermissionDenied(_("Only administrators with write access can start conversations."))
+    services.touch_presence(user)
 
     target_id = _parse_id(request.POST.get("user_id"))
-    target = services.members().filter(pk=target_id).first() if target_id else None
+    if staff:
+        candidates = services.members()
+    else:
+        # Members can reach offline members too; guests and online guests are
+        # reachable only while online on the messages page.
+        candidates = services.messageable_targets(user)
+    target = candidates.filter(pk=target_id).first() if target_id else None
     if target is None:
-        messages.error(request, _("No member matches that search."))
+        messages.error(request, _("That person is not available right now."))
         return redirect(_home_url(staff))
     if target.pk == user.pk:
         messages.error(request, _("You cannot message yourself."))
@@ -611,5 +742,6 @@ def manage_thread(request, conversation_id):
             "send_url": reverse("messaging:send", args=[conversation.pk]),
             "video_search_url": reverse("messaging:video_search"),
             "max_length": MAX_MESSAGE_LENGTH,
+            "audio_max_seconds": audio.MAX_AUDIO_SECONDS,
         },
     )

@@ -345,12 +345,20 @@ updates in place without a page reload.
 
 Every visitor has a private thread with the administrators, opened from the
 **Messages** link in the navbar. Members can also find another member by name or
-username and start a conversation with them. Guests are anonymous, so they can only
-write to the administrators.
+username and start a conversation with them. Guests are anonymous, so they cannot
+search for members, but they can still chat with anyone who is online.
+
+Everyone who has the Messages page open — members and guests alike — appears in the
+**Online now** list with a green dot, and pressing **Message** starts a private
+conversation with them. A member stays reachable even after leaving the page; a guest
+only exists while their browser session does, so they can be messaged while they are
+online. Partners in an open conversation show a green dot beside their name as long as
+they are on the Messages page, and the list updates by itself when someone comes or
+goes.
 
 Visitors and members get a chat-style inbox: the administrators are pinned at the top,
-members are listed below, and the open conversation sits beside them. Press Enter to
-send and Shift+Enter for a new line.
+the people online and the recent conversations are listed beside the open thread. Press
+Enter to send and Shift+Enter for a new line.
 
 Messages are sent in the background. The open conversation and the list refresh every
 few seconds, so replies appear without a reload. A sent message shows one tick, and two
@@ -358,7 +366,15 @@ blue ticks once the other side has opened the conversation. The film button in t
 box searches the site's videos and inserts a video's link. A link to a video on this site
 or on YouTube shows a card with its picture and title, and any other link shows a card
 with its site name. Only the first link of a message gets a card, and cards are built from
-the link alone, so no other page is fetched. Photos and file attachments are not supported.
+the link alone, so no other page is fetched.
+
+The microphone button records a voice message (up to three minutes and 8 MB) and sends
+it when recording stops; **Cancel** discards it. Voice notes play inline in the thread,
+can carry a text caption, and appear in the conversation list and on the dashboard's
+desk as *Voice message (m:ss)*. They are stored in Cloudflare R2 when it is configured
+(or under `MEDIA_ROOT` locally) and are streamed only to the people in the conversation
+through a permission-checked endpoint. Photos and other file attachments are not
+supported.
 
 Staff get a desk in the dashboard's **Messages** tab. It opens with counts (awaiting a
 reply, unread, and all conversations with the administrators), then filters, search and

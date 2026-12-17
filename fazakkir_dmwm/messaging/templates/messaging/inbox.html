@@ -22,7 +22,7 @@
                 <p>{% trans "Choose a conversation on the left to read it." %}</p>
             {% else %}
                 <h2>{% trans "No messages yet" %}</h2>
-                <p>{% if can_find %}{% trans "Message the administrators, or find a member and start a private conversation." %}{% else %}{% trans "Message the administrators. Their replies appear here." %}{% endif %}</p>
+                <p>{% if can_find %}{% trans "Message the administrators, find a member, or say hello to someone online now." %}{% else %}{% trans "Message the administrators, or say hello to someone online now. Their replies appear here." %}{% endif %}</p>
             {% endif %}
             {% if not admin_thread %}
                 <form method="post" action="{% url 'messaging:administrators' %}">

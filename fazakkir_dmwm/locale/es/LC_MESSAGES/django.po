@@ -4872,3 +4872,66 @@ msgstr "Compartir un video"
 
 msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Inténtalo de nuevo."
+
+msgid "Could not record the voice message. Please try again."
+msgstr "No se pudo grabar el mensaje de voz. Inténtalo de nuevo."
+
+msgid "Guest"
+msgstr "Invitado"
+
+msgid "Message %(name)s"
+msgstr "Enviar un mensaje a %(name)s"
+
+msgid "Message the administrators, find a member, or say hello to someone online now."
+msgstr "Escribe a los administradores, busca un miembro o saluda a alguien que esté en línea ahora."
+
+msgid "Message the administrators, or say hello to someone online now. Their replies appear here."
+msgstr "Escribe a los administradores o saluda a alguien que esté en línea ahora. Sus respuestas aparecerán aquí."
+
+msgid "Microphone access is needed to record a voice message."
+msgstr "Necesitas permitir el acceso al micrófono para grabar un mensaje de voz."
+
+msgid "No one else is online right now."
+msgstr "No hay nadie más en línea en este momento."
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Online now"
+msgstr "En línea ahora"
+
+msgid "Record a voice message"
+msgstr "Grabar un mensaje de voz"
+
+msgid "Recording…"
+msgstr "Grabando…"
+
+msgid "Send a message"
+msgstr "Enviar un mensaje"
+
+msgid "Stop and send the voice message"
+msgstr "Detener y enviar el mensaje de voz"
+
+msgid "Voice message"
+msgstr "Mensaje de voz"
+
+msgid "Voice message (%(length)s)"
+msgstr "Mensaje de voz (%(length)s)"
+
+msgid "Voice messages can be at most %(size)s MB."
+msgstr "Los mensajes de voz pueden ocupar como máximo %(size)s MB."
+
+msgid "The voice message is empty."
+msgstr "El mensaje de voz está vacío."
+
+msgid "That file is not an audio recording the browser can play."
+msgstr "Ese archivo no es una grabación de audio que el navegador pueda reproducir."
+
+msgid "Could not save the voice message. Please try again."
+msgstr "No se pudo guardar el mensaje de voz. Inténtalo de nuevo."
+
+msgid "%(counter)s person online"
+msgid_plural "%(counter)s people online"
+msgstr[0] "%(counter)s persona en línea"
+msgstr[1] "%(counter)s personas en línea"
+msgstr[2] "%(counter)s personas en línea"

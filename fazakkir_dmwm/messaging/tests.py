@@ -1,6 +1,10 @@
+import tempfile
 from datetime import timedelta
+from pathlib import Path
+from unittest import mock
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -9,9 +13,12 @@ from accounts.guests import create_guest_user
 from accounts.models import Profile
 from videos.models import Orator, Video
 
-from . import links, services
+from . import audio, links, services
 from .models import MAX_MESSAGE_LENGTH, Conversation, ConversationRead, Message
 from .views import _avatar_for
+
+ROOT = Path(__file__).resolve().parent.parent
+WEBM_BYTES = b"\x1a\x45\xdf\xa3" + b"\x00" * 60
 
 
 def make_user(username, **kwargs):
@@ -1015,3 +1022,440 @@ class ComposerMarkupTests(TestCase):
         response = self.client.get(reverse("dashboard:message_thread", args=[admin_thread.pk]))
         self.assertContains(response, 'data-updates-url="')
         self.assertNotContains(response, 'id="msgPicker"')
+
+    def test_the_composer_offers_voice_recording_markup(self):
+        response = self.client.get(reverse("messaging:thread", args=[self.conversation.pk]))
+        self.assertContains(response, "data-audio-tool")
+        self.assertContains(response, 'class="msg-recording"')
+        self.assertContains(response, "data-stop-label=")
+        self.assertContains(response, f'data-max-seconds="{audio.MAX_AUDIO_SECONDS}"')
+
+
+class PresenceTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.guest = create_guest_user()
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+
+    def test_opening_the_messages_page_marks_a_member_online(self):
+        self.client.force_login(self.ali)
+        self.assertFalse(services.is_online(self.ali))
+        self.client.get(reverse("messaging:inbox"))
+        self.assertIsNotNone(Profile.objects.get(user=self.ali).last_seen)
+        self.assertTrue(services.is_online(self.ali))
+
+    def test_guests_are_marked_online_too(self):
+        self.client.force_login(self.guest)
+        self.client.get(reverse("messaging:inbox"))
+        self.assertTrue(services.is_online(self.guest))
+
+    def test_staff_are_not_listed_as_online_visitors(self):
+        self.client.force_login(self.admin)
+        self.client.get(reverse("messaging:inbox"))
+        self.assertIsNone(Profile.objects.get(user=self.admin).last_seen)
+        self.assertFalse(services.is_online(self.admin))
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertEqual(response.context["online_people"], [])
+
+    def test_visiting_other_pages_does_not_mark_online(self):
+        self.client.force_login(self.ali)
+        self.client.get(reverse("videos:list"))
+        self.assertFalse(services.is_online(self.ali))
+
+    def test_online_list_shows_guests_but_not_the_viewer(self):
+        self.client.force_login(self.guest)
+        self.client.get(reverse("messaging:inbox"))
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        people = response.context["online_people"]
+        self.assertEqual([person["id"] for person in people], [self.guest.pk])
+        self.assertEqual(
+            people[0]["label"],
+            services.display_name(User.objects.get(pk=self.guest.pk)),
+        )
+        self.assertTrue(people[0]["is_guest"])
+        self.assertContains(response, "Online now")
+        self.assertContains(response, services.display_name(self.guest))
+        self.assertContains(response, reverse("messaging:start"))
+
+    def test_online_list_shows_members_as_members(self):
+        self.client.force_login(self.ali)
+        self.client.get(reverse("messaging:inbox"))
+        self.client.force_login(self.sara)
+        response = self.client.get(reverse("messaging:inbox"))
+        people = response.context["online_people"]
+        self.assertEqual(
+            [(person["id"], person["label"], person["is_guest"]) for person in people],
+            [(self.ali.pk, "Ali", False)],
+        )
+
+    def test_a_guest_can_start_a_chat_with_an_online_member(self):
+        self.client.force_login(self.ali)
+        self.client.get(reverse("messaging:inbox"))
+        self.client.force_login(self.guest)
+        response = self.client.post(reverse("messaging:start"), {"user_id": self.ali.pk})
+        conversation = Conversation.objects.get()
+        self.assertRedirects(response, reverse("messaging:thread", args=[conversation.pk]))
+        self.assertEqual(
+            {conversation.first_user, conversation.second_user},
+            {self.ali, self.guest},
+        )
+
+    def test_guests_can_start_a_chat_with_another_online_guest(self):
+        guest2 = create_guest_user()
+        other = Client()
+        other.force_login(guest2)
+        other.get(reverse("messaging:inbox"))
+        self.client.force_login(self.guest)
+        self.client.get(reverse("messaging:inbox"))
+        response = self.client.post(reverse("messaging:start"), {"user_id": guest2.pk})
+        conversation = Conversation.objects.get()
+        self.assertRedirects(response, reverse("messaging:thread", args=[conversation.pk]))
+        self.assertEqual(
+            {conversation.first_user, conversation.second_user},
+            {self.guest, guest2},
+        )
+
+    def test_a_member_can_start_a_chat_with_an_online_guest_only(self):
+        self.client.force_login(self.guest)
+        self.client.get(reverse("messaging:inbox"))
+        self.client.force_login(self.ali)
+        response = self.client.post(reverse("messaging:start"), {"user_id": self.guest.pk})
+        conversation = Conversation.objects.get()
+        self.assertRedirects(response, reverse("messaging:thread", args=[conversation.pk]))
+        self.assertEqual(
+            {conversation.first_user, conversation.second_user},
+            {self.ali, self.guest},
+        )
+
+        Profile.objects.filter(user=self.guest).update(
+            last_seen=timezone.now() - services.ONLINE_WINDOW - timedelta(seconds=5)
+        )
+        tom = make_member("tom", "Tom")
+        self.client.force_login(tom)
+        self.client.post(reverse("messaging:start"), {"user_id": self.guest.pk})
+        self.assertEqual(Conversation.objects.count(), 1)
+
+    def test_expired_presence_drops_out_of_the_online_list(self):
+        self.client.force_login(self.sara)
+        self.client.get(reverse("messaging:inbox"))
+        Profile.objects.filter(user=self.sara).update(
+            last_seen=timezone.now() - services.ONLINE_WINDOW - timedelta(seconds=1)
+        )
+        self.assertEqual(services.online_visitors(), [])
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertEqual(response.context["online_people"], [])
+
+    def test_presence_is_not_written_on_every_poll(self):
+        self.client.force_login(self.ali)
+        self.client.get(reverse("messaging:inbox"))
+        first = Profile.objects.get(user=self.ali).last_seen
+        self.client.get(reverse("messaging:list_updates"))
+        self.assertEqual(Profile.objects.get(user=self.ali).last_seen, first)
+
+    def test_the_conversation_list_refreshes_when_someone_comes_online(self):
+        self.client.force_login(self.guest)
+        first = self.client.get(reverse("messaging:list_updates")).json()
+        sara = Client()
+        sara.force_login(self.sara)
+        sara.get(reverse("messaging:inbox"))
+        data = self.client.get(
+            reverse("messaging:list_updates"), {"sidebar": first["sidebar_version"]}
+        ).json()
+        self.assertIsNotNone(data["sidebar_html"])
+        self.assertIn("Sara", data["sidebar_html"])
+
+    def test_an_online_partner_shows_a_presence_dot_on_the_conversation(self):
+        conversation = services.direct_thread(self.ali, self.sara)
+        services.send(conversation, self.ali, "Hi")
+        self.client.force_login(self.sara)
+        self.client.get(reverse("messaging:inbox"))
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertTrue(response.context["rows"][0]["online"])
+        self.assertContains(response, 'aria-label="Online"')
+
+
+class AudioSniffTests(TestCase):
+    def test_common_recording_formats_are_recognised(self):
+        cases = {
+            b"\x1a\x45\xdf\xa3" + b"\x00" * 32: ("audio/webm", ".webm"),
+            b"OggS" + b"\x00" * 32: ("audio/ogg", ".ogg"),
+            b"\x00\x00\x00\x18ftypM4A " + b"\x00" * 32: ("audio/mp4", ".m4a"),
+            b"ID3" + b"\x00" * 32: ("audio/mpeg", ".mp3"),
+            b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 20: ("audio/wav", ".wav"),
+            b"fLaC" + b"\x00" * 32: ("audio/flac", ".flac"),
+            b"\xff\xf1\x50\x80" + b"\x00" * 32: ("audio/aac", ".aac"),
+            b"\xff\xfb\x90\x64" + b"\x00" * 32: ("audio/mpeg", ".mp3"),
+        }
+        for data, expected in cases.items():
+            with self.subTest(expected=expected):
+                self.assertEqual(audio.sniff_audio(data), expected)
+
+    def test_other_bytes_are_not_audio(self):
+        self.assertIsNone(audio.sniff_audio(b"<html>not a recording</html>"))
+        self.assertIsNone(audio.sniff_audio(b"\x00" * 64))
+        self.assertIsNone(audio.sniff_audio(b"ID3"))
+        self.assertIsNone(audio.sniff_audio(b""))
+
+
+class AudioMessageTests(TestCase):
+    def setUp(self):
+        self._media = tempfile.TemporaryDirectory()
+        self.addCleanup(self._media.cleanup)
+        self._override = override_settings(MEDIA_ROOT=self._media.name)
+        self._override.enable()
+        self.addCleanup(self._override.disable)
+        self._r2 = mock.patch("videos.r2_storage.is_configured", return_value=False)
+        self._r2.start()
+        self.addCleanup(self._r2.stop)
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.tom = make_member("tom", "Tom")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.url = reverse("messaging:send", args=[self.conversation.pk])
+        self.thread_url = reverse("messaging:thread", args=[self.conversation.pk])
+        self.client.force_login(self.ali)
+
+    def post_audio(
+        self,
+        data=WEBM_BYTES,
+        name="voice.webm",
+        content_type="audio/webm",
+        duration="7",
+        body="",
+        client=None,
+        url=None,
+    ):
+        fields = {"duration": duration, "audio": SimpleUploadedFile(name, data, content_type=content_type)}
+        if body:
+            fields["body"] = body
+        return (client or self.client).post(
+            url or self.url,
+            fields,
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+    def test_a_voice_note_is_saved_and_streamed(self):
+        response = self.post_audio()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        message = self.conversation.messages.get()
+        self.assertEqual(message.body, "")
+        self.assertTrue(message.has_audio)
+        self.assertEqual(message.audio_mime, "audio/webm")
+        self.assertEqual(message.audio_duration, 7)
+        self.assertTrue(message.audio_path.startswith(audio.LOCAL_PREFIX))
+
+        stream = self.client.get(reverse("messaging:audio", args=[message.pk]))
+        self.assertEqual(stream.status_code, 200)
+        self.assertEqual(stream["Content-Type"], "audio/webm")
+        self.assertEqual(stream["Cache-Control"], "private, max-age=3600")
+        self.assertEqual(stream["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(b"".join(stream.streaming_content), WEBM_BYTES)
+
+    def test_the_thread_and_list_show_the_voice_note(self):
+        self.post_audio(duration="65")
+        message = self.conversation.messages.get()
+        audio_url = reverse("messaging:audio", args=[message.pk])
+        response = self.client.get(self.thread_url)
+        self.assertContains(
+            response,
+            f'<audio class="msg-audio" controls preload="metadata" src="{audio_url}">',
+        )
+        entry = response.context["days"][0]["entries"][0]
+        self.assertEqual(entry["audio_url"], audio_url)
+        self.assertEqual(entry["parts"], [])
+        self.assertIsNone(entry["card"])
+        inbox = self.client.get(reverse("messaging:inbox"))
+        self.assertContains(inbox, "Voice message (1:05)")
+
+    def test_the_live_thread_renders_a_new_voice_note(self):
+        version = services.thread_version(self.conversation, self.sara)
+        self.post_audio()
+        other = Client()
+        other.force_login(self.sara)
+        data = other.get(
+            reverse("messaging:updates", args=[self.conversation.pk]),
+            {"thread": version},
+        ).json()
+        message = self.conversation.messages.get()
+        url = reverse("messaging:audio", args=[message.pk])
+        self.assertIn(f'src="{url}"', data["thread_html"])
+        self.assertIn("msg-audio", data["thread_html"])
+
+    def test_only_the_people_in_the_conversation_can_listen(self):
+        self.post_audio()
+        message = self.conversation.messages.get()
+        url = reverse("messaging:audio", args=[message.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        sara = Client()
+        sara.force_login(self.sara)
+        self.assertEqual(sara.get(url).status_code, 200)
+        tom = Client()
+        tom.force_login(self.tom)
+        self.assertEqual(tom.get(url).status_code, 404)
+        staff = Client()
+        staff.force_login(make_staff("boss", Profile.Access.WRITE))
+        self.assertEqual(staff.get(url).status_code, 404)
+
+    def test_administrators_can_listen_to_voice_notes_sent_to_them(self):
+        guest = create_guest_user()
+        conversation = services.administrators_thread(guest)
+        guest_client = Client()
+        guest_client.force_login(guest)
+        response = self.post_audio(
+            client=guest_client,
+            url=reverse("messaging:send", args=[conversation.pk]),
+        )
+        self.assertEqual(response.status_code, 200)
+        message = conversation.messages.get()
+        staff = Client()
+        staff.force_login(make_staff("reader", Profile.Access.READ))
+        self.assertEqual(
+            staff.get(reverse("messaging:audio", args=[message.pk])).status_code, 200
+        )
+        page = staff.get(reverse("dashboard:message_thread", args=[conversation.pk]))
+        self.assertContains(
+            page, f'src="{reverse("messaging:audio", args=[message.pk])}"'
+        )
+        self.assertContains(page, "msg-audio-log")
+        listing = staff.get(reverse("dashboard:messages"))
+        self.assertContains(listing, "Voice message (0:07)")
+
+    def test_a_range_request_streams_only_the_requested_bytes(self):
+        self.post_audio()
+        message = self.conversation.messages.get()
+        url = reverse("messaging:audio", args=[message.pk])
+        response = self.client.get(url, HTTP_RANGE="bytes=2-5")
+        self.assertEqual(response.status_code, 206)
+        self.assertEqual(
+            response["Content-Range"], f"bytes 2-5/{len(WEBM_BYTES)}"
+        )
+        self.assertEqual(response["Content-Length"], "4")
+        self.assertEqual(b"".join(response.streaming_content), WEBM_BYTES[2:6])
+        bad = self.client.get(url, HTTP_RANGE="bytes=9999-")
+        self.assertEqual(bad.status_code, 416)
+
+    def test_non_audio_and_empty_uploads_are_refused(self):
+        html = self.post_audio(
+            data=b"<html>nope</html>", name="note.html", content_type="audio/webm"
+        )
+        self.assertEqual(html.status_code, 400)
+        self.assertIn("audio", html.json()["error"].lower())
+        empty = self.post_audio(data=b"", name="empty.webm")
+        self.assertEqual(empty.status_code, 400)
+        self.assertIn("empty", empty.json()["error"].lower())
+        self.assertFalse(self.conversation.messages.exists())
+
+    @mock.patch("messaging.audio.MAX_AUDIO_BYTES", 1024 * 1024)
+    def test_a_voice_note_over_the_size_limit_is_refused(self):
+        big = WEBM_BYTES + b"\x00" * (1024 * 1024)
+        response = self.post_audio(data=big, name="big.webm")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("1 MB", response.json()["error"])
+        self.assertFalse(self.conversation.messages.exists())
+
+    def test_duration_is_clamped_and_a_caption_is_kept(self):
+        response = self.post_audio(duration="9999", body="Listen to this")
+        self.assertEqual(response.status_code, 200)
+        message = self.conversation.messages.get()
+        self.assertEqual(message.audio_duration, audio.MAX_AUDIO_SECONDS)
+        self.assertEqual(message.body, "Listen to this")
+        thread = self.client.get(self.thread_url)
+        self.assertContains(thread, "Listen to this")
+        self.assertContains(thread, "msg-audio")
+
+        response = self.post_audio(duration="not-a-number")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.conversation.messages.order_by("-pk").first().audio_duration, 0
+        )
+
+    @override_settings(MESSAGE_HOURLY_LIMIT=1)
+    def test_voice_notes_count_towards_the_hourly_limit(self):
+        self.assertEqual(self.post_audio().status_code, 200)
+        response = self.post_audio()
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(self.conversation.messages.count(), 1)
+
+    def test_r2_storage_is_used_when_configured(self):
+        with mock.patch("videos.r2_storage.is_configured", return_value=True), mock.patch(
+            "videos.r2_storage.upload_object"
+        ) as upload:
+            response = self.post_audio()
+        self.assertEqual(response.status_code, 200)
+        message = self.conversation.messages.get()
+        self.assertTrue(message.audio_path.startswith("audio/messages/"))
+        self.assertTrue(message.audio_path.endswith(".webm"))
+        upload.assert_called_once()
+        args, kwargs = upload.call_args
+        self.assertEqual(args[0], message.audio_path)
+        self.assertEqual(kwargs["content_type"], "audio/webm")
+
+    def test_r2_audio_is_streamed_through_the_private_view(self):
+        self.post_audio()
+        message = self.conversation.messages.get()
+        Message.objects.filter(pk=message.pk).update(
+            audio_path="audio/messages/note.webm"
+        )
+        chunks = [WEBM_BYTES[:20], WEBM_BYTES[20:]]
+
+        class Body:
+            def iter_chunks(self, chunk_size=0):
+                yield from chunks
+
+            def close(self):
+                pass
+
+        with mock.patch(
+            "messaging.views.r2_storage.get_object",
+            return_value={
+                "Body": Body(),
+                "ContentLength": len(WEBM_BYTES),
+                "ContentType": "audio/webm",
+                "ContentRange": "",
+            },
+        ) as get_object:
+            response = self.client.get(
+                reverse("messaging:audio", args=[message.pk]), HTTP_RANGE="bytes=0-"
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b"".join(response.streaming_content), WEBM_BYTES)
+        get_object.assert_called_once_with(
+            "audio/messages/note.webm", range_header="bytes=0-"
+        )
+
+    def test_a_storage_failure_is_reported(self):
+        with mock.patch("videos.r2_storage.is_configured", return_value=True), mock.patch(
+            "videos.r2_storage.upload_object",
+            side_effect=audio.r2_storage.StorageError("down"),
+        ):
+            response = self.post_audio()
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Could not save", response.json()["error"])
+        self.assertFalse(self.conversation.messages.exists())
+
+
+class VoiceFrontendSourceTests(TestCase):
+    def test_messages_script_records_and_uploads_voice_notes(self):
+        source = (ROOT / "static" / "js" / "messages.js").read_text(encoding="utf-8")
+        self.assertIn("MediaRecorder", source)
+        self.assertIn("getUserMedia", source)
+        self.assertIn("data-audio-tool", source)
+        self.assertIn('form.append("audio"', source)
+        self.assertIn("pagehide", source)
+
+    def test_styles_cover_online_and_audio_ui(self):
+        css = (ROOT / "static" / "css" / "messaging.css").read_text(encoding="utf-8")
+        for selector in (
+            ".msg-online",
+            ".msg-presence-dot",
+            ".msg-audio",
+            ".msg-recording",
+            ".msg-mic",
+        ):
+            self.assertIn(selector, css)

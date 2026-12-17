@@ -1,9 +1,9 @@
 """Rules for private messages: who may write to whom, and what is unread.
 
 Every visitor (guest or member) has one thread with the administrators. Members
-can also open a conversation with another member, which stays private to the two
-of them. Administrators see the threads with the administrators from the dashboard
-and answer them.
+and online guests can also open a conversation with another member or online
+guest, which stays private to the two of them. Administrators see the threads
+with the administrators from the dashboard and answer them.
 """
 from __future__ import annotations
 
@@ -21,6 +21,11 @@ from .models import Conversation, ConversationRead, Message
 
 SEARCH_LIMIT = 10
 SEARCH_MIN_LENGTH = 2
+# A visitor counts as online while the messages page has checked in within this
+# window. The page polls every few seconds, so a closed tab drops off by itself.
+ONLINE_WINDOW = timedelta(minutes=2)
+# The poll runs every four seconds; avoid a database write on every request.
+PRESENCE_WRITE_INTERVAL = timedelta(seconds=15)
 
 
 def is_guest(user) -> bool:
@@ -51,6 +56,65 @@ def members():
         is_superuser=False,
         profile__access_level=Profile.Access.MEMBER,
         profile__is_guest=False,
+    )
+
+
+def _visitors():
+    """Everyone who uses the visitor messenger: members and guests, not staff."""
+    return User.objects.filter(
+        is_active=True,
+        is_superuser=False,
+        profile__access_level=Profile.Access.MEMBER,
+    )
+
+
+def touch_presence(user) -> None:
+    """Mark ``user`` as online on the messages page, skipping staff accounts."""
+    if not (user and user.is_authenticated):
+        return
+    now = timezone.now()
+    stale = now - PRESENCE_WRITE_INTERVAL
+    Profile.objects.filter(
+        user=user, user__is_superuser=False, access_level=Profile.Access.MEMBER
+    ).filter(Q(last_seen__isnull=True) | Q(last_seen__lt=stale)).update(last_seen=now)
+
+
+def is_online(user) -> bool:
+    """True when ``user`` is a visitor who has been on the messages page recently."""
+    if not (user and user.is_authenticated):
+        return False
+    if user_can_read(user):
+        return False
+    return Profile.objects.filter(
+        user=user, last_seen__gte=timezone.now() - ONLINE_WINDOW
+    ).exists()
+
+
+def online_visitors(viewer=None) -> list:
+    """Members and guests currently online on the messages page, minus ``viewer``."""
+    online = _visitors().filter(profile__last_seen__gte=timezone.now() - ONLINE_WINDOW)
+    if viewer is not None and viewer.is_authenticated:
+        online = online.exclude(pk=viewer.pk)
+    return list(
+        online.select_related("profile").order_by(
+            "profile__is_guest", "first_name", "username", "pk"
+        )
+    )
+
+
+def messageable_targets(user):
+    """Who ``user`` may open a direct conversation with.
+
+    Members can reach any active member at any time. Guests are anonymous and
+    only exist while their browser session does, so they are reachable only
+    while online; a guest can likewise write only to visitors who are online.
+    """
+    cutoff = timezone.now() - ONLINE_WINDOW
+    accounts = _visitors()
+    if is_guest(user):
+        return accounts.filter(profile__last_seen__gte=cutoff)
+    return accounts.filter(
+        Q(profile__is_guest=False) | Q(profile__last_seen__gte=cutoff)
     )
 
 
@@ -95,6 +159,8 @@ def with_activity(conversations, viewer):
         last_at=Subquery(latest.values("created_at")[:1]),
         last_body=Subquery(latest.values("body")[:1]),
         last_sender_id=Subquery(latest.values("sender_id")[:1]),
+        last_audio_path=Subquery(latest.values("audio_path")[:1]),
+        last_audio_duration=Subquery(latest.values("audio_duration")[:1]),
         read_at=Subquery(read.values("last_read_at")[:1]),
     ).filter(last_at__isnull=False)
 
@@ -151,6 +217,21 @@ def send(conversation, sender, body) -> Message:
     return message
 
 
+def send_audio(
+    conversation, sender, audio_path, audio_mime, duration=0, body=""
+) -> Message:
+    message = Message.objects.create(
+        conversation=conversation,
+        sender=sender,
+        body=body or "",
+        audio_path=audio_path,
+        audio_mime=audio_mime,
+        audio_duration=max(0, int(duration or 0)),
+    )
+    mark_read(conversation, sender, at=message.created_at)
+    return message
+
+
 def sent_in_last_hour(user) -> int:
     return Message.objects.filter(
         sender=user, created_at__gte=timezone.now() - timedelta(hours=1)
@@ -186,13 +267,17 @@ def thread_version(conversation, viewer) -> str:
     return f"{latest}.{_stamp(read_by_other(conversation, viewer))}"
 
 
-def list_version(viewer) -> str:
-    """A token that changes when a conversation the viewer can see gets a message, or the viewer reads one."""
+def list_version(viewer, online=None) -> str:
+    """A token that changes when a conversation gets a message, the viewer reads
+    one, or the set of visitors online on the messages page changes."""
     latest = Message.objects.filter(conversation__in=visible_to(viewer)).aggregate(
         latest=Max("id")
     )["latest"]
     opened = ConversationRead.objects.filter(user=viewer).aggregate(opened=Max("last_read_at"))
-    return f"{latest or 0}.{_stamp(opened['opened'])}"
+    if online is None:
+        online = online_visitors(viewer)
+    present = ",".join(str(person.pk) for person in online)
+    return f"{latest or 0}.{_stamp(opened['opened'])}.{present}"
 
 
 def unread_messages(conversation, viewer) -> int:

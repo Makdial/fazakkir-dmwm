@@ -10,6 +10,7 @@ urlpatterns = [
     path("start/", views.start, name="start"),
     path("updates/", views.list_updates, name="list_updates"),
     path("videos/", views.video_search, name="video_search"),
+    path("audio/<int:message_id>/", views.message_audio, name="audio"),
     path("<int:conversation_id>/", views.thread, name="thread"),
     path("<int:conversation_id>/send/", views.send, name="send"),
     path("<int:conversation_id>/updates/", views.updates, name="updates"),

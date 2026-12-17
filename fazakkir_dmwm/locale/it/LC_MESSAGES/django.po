@@ -4871,3 +4871,65 @@ msgstr "Condividi un video"
 
 msgid "Something went wrong. Please try again."
 msgstr "Si è verificato un errore. Riprova."
+
+msgid "Could not record the voice message. Please try again."
+msgstr "Impossibile registrare il messaggio vocale. Riprova."
+
+msgid "Guest"
+msgstr "Ospite"
+
+msgid "Message %(name)s"
+msgstr "Invia un messaggio a %(name)s"
+
+msgid "Message the administrators, find a member, or say hello to someone online now."
+msgstr "Scrivi agli amministratori, trova un membro o saluta qualcuno che è online ora."
+
+msgid "Message the administrators, or say hello to someone online now. Their replies appear here."
+msgstr "Scrivi agli amministratori o saluta qualcuno che è online ora. Le loro risposte appariranno qui."
+
+msgid "Microphone access is needed to record a voice message."
+msgstr "Serve l'accesso al microfono per registrare un messaggio vocale."
+
+msgid "No one else is online right now."
+msgstr "Non c'è nessun altro online in questo momento."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Online now"
+msgstr "Online ora"
+
+msgid "Record a voice message"
+msgstr "Registra un messaggio vocale"
+
+msgid "Recording…"
+msgstr "Registrazione…"
+
+msgid "Send a message"
+msgstr "Invia un messaggio"
+
+msgid "Stop and send the voice message"
+msgstr "Ferma e invia il messaggio vocale"
+
+msgid "Voice message"
+msgstr "Messaggio vocale"
+
+msgid "Voice message (%(length)s)"
+msgstr "Messaggio vocale (%(length)s)"
+
+msgid "Voice messages can be at most %(size)s MB."
+msgstr "I messaggi vocali possono pesare al massimo %(size)s MB."
+
+msgid "The voice message is empty."
+msgstr "Il messaggio vocale è vuoto."
+
+msgid "That file is not an audio recording the browser can play."
+msgstr "Quel file non è una registrazione audio che il browser può riprodurre."
+
+msgid "Could not save the voice message. Please try again."
+msgstr "Impossibile salvare il messaggio vocale. Riprova."
+
+msgid "%(counter)s person online"
+msgid_plural "%(counter)s people online"
+msgstr[0] "%(counter)s persona online"
+msgstr[1] "%(counter)s persone online"

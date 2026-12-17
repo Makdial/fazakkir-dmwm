@@ -1,0 +1,34 @@
+{% load i18n %}
+<section class="msg-online" aria-labelledby="msgOnlineTitle">
+    <div class="msg-online-head">
+        <h2 class="msg-group-label msg-online-title" id="msgOnlineTitle">
+            <span class="msg-online-pulse" aria-hidden="true"></span>{% trans "Online now" %}
+        </h2>
+        <span class="msg-online-count" title="{% blocktrans count counter=online_people|length %}{{ counter }} person online{% plural %}{{ counter }} people online{% endblocktrans %}">{{ online_people|length }}</span>
+    </div>
+    {% if online_people %}
+        <ul class="msg-online-list">
+            {% for person in online_people %}
+            <li class="msg-online-person">
+                <span class="msg-presence-wrap">
+                    {% include "messaging/_avatar.html" with avatar=person.avatar size="msg-avatar-sm" %}
+                    <span class="msg-presence-dot" aria-hidden="true"></span>
+                </span>
+                <span class="msg-online-text">
+                    <span class="msg-online-name">{{ person.label }}</span>
+                    <span class="msg-online-role">{% if person.is_guest %}{% trans "Guest" %}{% else %}{% trans "Member" %}{% endif %}</span>
+                </span>
+                <form method="post" action="{% url 'messaging:start' %}" class="msg-online-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ person.id }}">
+                    <button type="submit" class="msg-online-btn"
+                            aria-label="{% blocktrans with name=person.label %}Message {{ name }}{% endblocktrans %}"
+                            title="{% trans 'Send a message' %}">{% trans "Message" %}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="msg-online-empty">{% trans "No one else is online right now." %}</p>
+    {% endif %}
+</section>

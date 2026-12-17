@@ -4,7 +4,8 @@
  * receipts appear without a reload. Enter sends the message and Shift+Enter
  * starts a new line (on touch screens Enter always starts a new line). A message
  * the server refuses goes back into the box, so nothing typed is lost. The video
- * button inserts a video's link at the cursor.
+ * button inserts a video's link at the cursor, and the microphone records a
+ * voice message and sends it when recording stops.
  */
 (function () {
     "use strict";
@@ -142,7 +143,11 @@
         var button = composer.querySelector(".msg-send");
         var counter = composer.querySelector(".msg-count");
         var errorLine = composer.querySelector(".msg-error");
-        var tool = composer.querySelector(".msg-tool");
+        var tool = composer.querySelector("[data-video-tool]");
+        var audioTool = composer.querySelector("[data-audio-tool]");
+        var recordingBar = composer.querySelector(".msg-recording");
+        var recordingTime = composer.querySelector(".msg-recording-time");
+        var recordingCancel = composer.querySelector(".msg-recording-cancel");
         var picker = composer.querySelector(".msg-picker");
         var search = picker.querySelector(".msg-picker-search");
         var closeButton = picker.querySelector(".msg-picker-close");
@@ -154,6 +159,24 @@
         var draftKey = "fz-message-draft:" + window.location.pathname;
         var searchTimer = null;
         var searchSeq = 0;
+        var recorder = null;
+        var mediaStream = null;
+        var audioChunks = [];
+        var recordedType = "audio/webm";
+        var recordingStartedAt = 0;
+        var recordingTimer = null;
+        var discardRecording = false;
+        var maxSeconds = parseInt(composer.getAttribute("data-max-seconds"), 10) || 180;
+        var recordLabel = audioTool ? audioTool.getAttribute("aria-label") || "" : "";
+        var stopLabel = audioTool ? audioTool.getAttribute("data-stop-label") || recordLabel : "";
+        var canRecord = Boolean(
+            audioTool &&
+                recordingBar &&
+                navigator.mediaDevices &&
+                navigator.mediaDevices.getUserMedia &&
+                window.MediaRecorder
+        );
+        if (canRecord) audioTool.hidden = false;
 
         var store = null;
         try {
@@ -189,7 +212,7 @@
         function update() {
             var length = field.value.length;
             var left = field.maxLength - length;
-            button.disabled = !field.value.trim();
+            button.disabled = Boolean(recorder) || !field.value.trim();
             if (counter) {
                 counter.hidden = left > NEAR_LIMIT;
                 counter.textContent = length + " / " + field.maxLength;
@@ -261,6 +284,182 @@
                     settle();
                     field.focus();
                 });
+        }
+
+        function formatDuration(seconds) {
+            var total = Math.max(0, Math.floor(seconds));
+            var minutes = Math.floor(total / 60);
+            var rest = total % 60;
+            return minutes + ":" + (rest < 10 ? "0" : "") + rest;
+        }
+
+        function releaseStream() {
+            if (!mediaStream) return;
+            var tracks = mediaStream.getTracks();
+            for (var index = 0; index < tracks.length; index++) tracks[index].stop();
+            mediaStream = null;
+        }
+
+        function resetRecordingUI() {
+            clearInterval(recordingTimer);
+            recordingTimer = null;
+            composer.classList.remove("is-recording");
+            if (recordingBar) recordingBar.hidden = true;
+            if (audioTool) {
+                audioTool.classList.remove("is-recording");
+                audioTool.setAttribute("aria-pressed", "false");
+                audioTool.setAttribute("aria-label", recordLabel);
+                audioTool.setAttribute("title", recordLabel);
+            }
+            field.disabled = false;
+            update();
+        }
+
+        function sendAudio(blob, seconds) {
+            var template = composer.getAttribute("data-voice-duration") || "";
+            var durationText = formatDuration(seconds);
+            var pendingText = template.indexOf("%(length)s") !== -1
+                ? template.replace("%(length)s", durationText)
+                : (composer.getAttribute("data-voice") || "") + " (" + durationText + ")";
+            var node = addPending(pendingText);
+            clearError();
+            scrollDown();
+
+            var form = new FormData();
+            var token = composer.querySelector('input[name="csrfmiddlewaretoken"]');
+            if (token) form.append("csrfmiddlewaretoken", token.value);
+            var type = blob.type || "audio/webm";
+            var extension = "webm";
+            if (type.indexOf("mp4") !== -1) extension = "m4a";
+            else if (type.indexOf("ogg") !== -1) extension = "ogg";
+            form.append("audio", blob, "voice-note." + extension);
+            form.append("duration", String(seconds));
+
+            fetch(composer.action, {
+                method: "POST",
+                body: form,
+                credentials: "same-origin",
+                headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+            })
+                .then(parseReply, function () {
+                    return { ok: false, error: "" };
+                })
+                .then(function (result) {
+                    node.setAttribute("data-done", "");
+                    if (result.ok) {
+                        refresh();
+                        return;
+                    }
+                    showError(result.error || composer.getAttribute("data-error"));
+                    settle();
+                });
+        }
+
+        function updateRecordingTime() {
+            if (!recorder) return;
+            var elapsed = (Date.now() - recordingStartedAt) / 1000;
+            if (recordingTime) recordingTime.textContent = formatDuration(elapsed);
+            if (elapsed >= maxSeconds) stopRecording(false);
+        }
+
+        function startRecording() {
+            if (!canRecord || recorder) return;
+            clearError();
+            if (picker && !picker.hidden) closePicker(false);
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(
+                function (stream) {
+                    if (recorder || !canRecord) {
+                        var stray = stream.getTracks();
+                        for (var index = 0; index < stray.length; index++) stray[index].stop();
+                        return;
+                    }
+                    mediaStream = stream;
+                    audioChunks = [];
+                    discardRecording = false;
+                    var options = {};
+                    var choices = [
+                        "audio/webm;codecs=opus",
+                        "audio/webm",
+                        "audio/ogg;codecs=opus",
+                        "audio/mp4",
+                    ];
+                    if (window.MediaRecorder.isTypeSupported) {
+                        for (var choice = 0; choice < choices.length; choice++) {
+                            if (window.MediaRecorder.isTypeSupported(choices[choice])) {
+                                options.mimeType = choices[choice];
+                                break;
+                            }
+                        }
+                    }
+                    try {
+                        recorder = options.mimeType
+                            ? new MediaRecorder(stream, options)
+                            : new MediaRecorder(stream);
+                    } catch (error) {
+                        releaseStream();
+                        showError(composer.getAttribute("data-record-error"));
+                        return;
+                    }
+                    recordedType = recorder.mimeType || options.mimeType || "audio/webm";
+                    recorder.addEventListener("dataavailable", function (event) {
+                        if (event.data && event.data.size) audioChunks.push(event.data);
+                    });
+                    recorder.addEventListener("stop", function () {
+                        var chunks = audioChunks;
+                        var type = recordedType;
+                        var discarded = discardRecording;
+                        var seconds = Math.max(
+                            1,
+                            Math.round((Date.now() - recordingStartedAt) / 1000)
+                        );
+                        audioChunks = [];
+                        discardRecording = false;
+                        recorder = null;
+                        releaseStream();
+                        resetRecordingUI();
+                        if (discarded || !chunks.length) return;
+                        var blob = new Blob(chunks, { type: type });
+                        if (!blob.size) {
+                            showError(composer.getAttribute("data-record-error"));
+                            return;
+                        }
+                        sendAudio(blob, seconds);
+                    });
+                    recorder.addEventListener("error", function () {
+                        showError(composer.getAttribute("data-record-error"));
+                        stopRecording(true);
+                    });
+                    recordingStartedAt = Date.now();
+                    recorder.start();
+                    composer.classList.add("is-recording");
+                    recordingBar.hidden = false;
+                    if (recordingTime) recordingTime.textContent = "0:00";
+                    audioTool.setAttribute("aria-pressed", "true");
+                    audioTool.classList.add("is-recording");
+                    audioTool.setAttribute("aria-label", stopLabel);
+                    audioTool.setAttribute("title", stopLabel);
+                    field.disabled = true;
+                    button.disabled = true;
+                    recordingTimer = setInterval(updateRecordingTime, 250);
+                },
+                function () {
+                    showError(composer.getAttribute("data-mic-error"));
+                }
+            );
+        }
+
+        function stopRecording(cancel) {
+            if (!recorder) return;
+            discardRecording = Boolean(cancel);
+            clearInterval(recordingTimer);
+            recordingTimer = null;
+            try {
+                recorder.stop();
+            } catch (error) {
+                recorder = null;
+                releaseStream();
+                resetRecordingUI();
+            }
         }
 
         function showVideos(items) {
@@ -384,6 +583,24 @@
         tool.addEventListener("click", function () {
             if (picker.hidden) openPicker();
             else closePicker(true);
+        });
+
+        if (audioTool) {
+            audioTool.addEventListener("click", function () {
+                if (recorder) stopRecording(false);
+                else startRecording();
+            });
+        }
+
+        if (recordingCancel) {
+            recordingCancel.addEventListener("click", function () {
+                stopRecording(true);
+            });
+        }
+
+        window.addEventListener("pagehide", function () {
+            if (recorder) stopRecording(true);
+            releaseStream();
         });
 
         closeButton.addEventListener("click", function () {

@@ -3210,3 +3210,69 @@ msgstr "مشاركة فيديو"
 
 msgid "Something went wrong. Please try again."
 msgstr "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+
+msgid "Could not record the voice message. Please try again."
+msgstr "تعذّر تسجيل الرسالة الصوتية. يُرجى المحاولة مرة أخرى."
+
+msgid "Guest"
+msgstr "ضيف"
+
+msgid "Message %(name)s"
+msgstr "مراسلة %(name)s"
+
+msgid "Message the administrators, find a member, or say hello to someone online now."
+msgstr "راسل المشرفين، أو ابحث عن عضو، أو ألقِ التحية على شخص متصل الآن."
+
+msgid "Message the administrators, or say hello to someone online now. Their replies appear here."
+msgstr "راسل المشرفين أو ألقِ التحية على شخص متصل الآن. ستظهر ردودهم هنا."
+
+msgid "Microphone access is needed to record a voice message."
+msgstr "يلزم السماح باستخدام الميكروفون لتسجيل رسالة صوتية."
+
+msgid "No one else is online right now."
+msgstr "لا يوجد شخص آخر متصل الآن."
+
+msgid "Online"
+msgstr "متصل"
+
+msgid "Online now"
+msgstr "المتصلون الآن"
+
+msgid "Record a voice message"
+msgstr "تسجيل رسالة صوتية"
+
+msgid "Recording…"
+msgstr "جارٍ التسجيل…"
+
+msgid "Send a message"
+msgstr "إرسال رسالة"
+
+msgid "Stop and send the voice message"
+msgstr "إيقاف الرسالة الصوتية وإرسالها"
+
+msgid "Voice message"
+msgstr "رسالة صوتية"
+
+msgid "Voice message (%(length)s)"
+msgstr "رسالة صوتية (%(length)s)"
+
+msgid "Voice messages can be at most %(size)s MB."
+msgstr "يمكن أن يكون حجم الرسالة الصوتية %(size)s ميغابايت كحد أقصى."
+
+msgid "The voice message is empty."
+msgstr "الرسالة الصوتية فارغة."
+
+msgid "That file is not an audio recording the browser can play."
+msgstr "هذا الملف ليس تسجيلًا صوتيًا يمكن للمتصفح تشغيله."
+
+msgid "Could not save the voice message. Please try again."
+msgstr "تعذّر حفظ الرسالة الصوتية. يُرجى المحاولة مرة أخرى."
+
+msgid "%(counter)s person online"
+msgid_plural "%(counter)s people online"
+msgstr[0] "لا أحد متصل الآن"
+msgstr[1] "شخص واحد متصل الآن"
+msgstr[2] "شخصان متصلان الآن"
+msgstr[3] "%(counter)s أشخاص متصلون الآن"
+msgstr[4] "%(counter)s شخصًا متصلًا الآن"
+msgstr[5] "%(counter)s شخص متصل الآن"

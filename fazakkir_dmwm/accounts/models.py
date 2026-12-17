@@ -41,6 +41,9 @@ class Profile(models.Model):
     # signed-in member. These accounts are hidden from the user management page
     # and from the dashboard's user count.
     is_guest = models.BooleanField(default=False, db_index=True)
+    # Touched while a visitor is on the messages page, so other visitors can see
+    # who is online and start a chat with them.
+    last_seen = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

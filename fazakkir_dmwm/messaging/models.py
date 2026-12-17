@@ -70,14 +70,26 @@ class Message(models.Model):
         blank=True,
         related_name="sent_messages",
     )
-    body = models.TextField(max_length=MAX_MESSAGE_LENGTH)
+    body = models.TextField(max_length=MAX_MESSAGE_LENGTH, blank=True, default="")
+    # Voice notes live in private storage (Cloudflare R2 in production, media
+    # storage locally). Only the storage key is kept here; the audio endpoint
+    # streams it for the people in the conversation.
+    audio_path = models.CharField(max_length=255, blank=True, default="")
+    audio_mime = models.CharField(max_length=80, blank=True, default="")
+    audio_duration = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
         ordering = ["created_at", "id"]
 
     def __str__(self):
+        if self.audio_path and not self.body:
+            return "Voice message"
         return self.body[:60]
+
+    @property
+    def has_audio(self) -> bool:
+        return bool(self.audio_path)
 
 
 class ConversationRead(models.Model):

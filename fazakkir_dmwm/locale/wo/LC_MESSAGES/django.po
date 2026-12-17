@@ -3166,3 +3166,65 @@ msgstr "Share a video"
 
 msgid "Something went wrong. Please try again."
 msgstr "Something went wrong. Please try again."
+
+msgid "Could not record the voice message. Please try again."
+msgstr "Could not record the voice message. Please try again."
+
+msgid "Guest"
+msgstr "Guest"
+
+msgid "Message %(name)s"
+msgstr "Message %(name)s"
+
+msgid "Message the administrators, find a member, or say hello to someone online now."
+msgstr "Message the administrators, find a member, or say hello to someone online now."
+
+msgid "Message the administrators, or say hello to someone online now. Their replies appear here."
+msgstr "Message the administrators, or say hello to someone online now. Their replies appear here."
+
+msgid "Microphone access is needed to record a voice message."
+msgstr "Microphone access is needed to record a voice message."
+
+msgid "No one else is online right now."
+msgstr "No one else is online right now."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Online now"
+msgstr "Online now"
+
+msgid "Record a voice message"
+msgstr "Record a voice message"
+
+msgid "Recording…"
+msgstr "Recording…"
+
+msgid "Send a message"
+msgstr "Send a message"
+
+msgid "Stop and send the voice message"
+msgstr "Stop and send the voice message"
+
+msgid "Voice message"
+msgstr "Voice message"
+
+msgid "Voice message (%(length)s)"
+msgstr "Voice message (%(length)s)"
+
+msgid "Voice messages can be at most %(size)s MB."
+msgstr "Voice messages can be at most %(size)s MB."
+
+msgid "The voice message is empty."
+msgstr "The voice message is empty."
+
+msgid "That file is not an audio recording the browser can play."
+msgstr "That file is not an audio recording the browser can play."
+
+msgid "Could not save the voice message. Please try again."
+msgstr "Could not save the voice message. Please try again."
+
+msgid "%(counter)s person online"
+msgid_plural "%(counter)s people online"
+msgstr[0] "%(counter)s person online"
+msgstr[1] "%(counter)s people online"
