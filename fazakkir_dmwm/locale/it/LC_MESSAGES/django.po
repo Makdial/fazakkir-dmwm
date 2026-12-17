@@ -2003,7 +2003,7 @@ msgstr ""
 #: .\library\templates\library\manage_books.html:27
 #: .\library\templates\library\translation_history.html:26
 msgid "Filter"
-msgstr ""
+msgstr "Filtra"
 
 #: .\library\templates\library\manage_books.html:36
 #: .\library\templates\library\upload.html:27 .\templates\base.html:94
@@ -4972,3 +4972,18 @@ msgstr "%(hours)s h %(minutes)s min"
 
 msgid "Only the latest %(limit)s are shown."
 msgstr "Vengono mostrati solo gli ultimi %(limit)s."
+
+msgid "Filter by date and time"
+msgstr "Filtra per data e ora"
+
+msgid "From"
+msgstr "Da"
+
+msgid "To"
+msgstr "A"
+
+msgid "No activity in this range."
+msgstr "Nessuna attività in questo intervallo."
+
+msgid "No guests match this date range."
+msgstr "Nessun ospite corrisponde a questo intervallo di date."

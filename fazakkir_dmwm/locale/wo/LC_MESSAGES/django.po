@@ -1935,7 +1935,7 @@ msgid "Featured"
 msgstr ""
 
 msgid "Filter"
-msgstr ""
+msgstr "Filtre"
 
 msgid "Fit"
 msgstr ""
@@ -3267,3 +3267,18 @@ msgstr "%(hours)s h %(minutes)s min"
 
 msgid "Only the latest %(limit)s are shown."
 msgstr "Ñu ngi wone rekk %(limit)s yu mujj yi."
+
+msgid "Filter by date and time"
+msgstr "Filtre ci date ak waxtu"
+
+msgid "From"
+msgstr "Ci"
+
+msgid "To"
+msgstr "Ba"
+
+msgid "No activity in this range."
+msgstr "Amul aktivite ci jamono bii."
+
+msgid "No guests match this date range."
+msgstr "Amul invités yu nekk ci date bii."

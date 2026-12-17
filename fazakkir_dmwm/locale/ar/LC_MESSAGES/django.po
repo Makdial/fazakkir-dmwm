@@ -1963,7 +1963,7 @@ msgid "Featured"
 msgstr ""
 
 msgid "Filter"
-msgstr ""
+msgstr "تصفية"
 
 msgid "Fit"
 msgstr ""
@@ -3315,3 +3315,18 @@ msgstr "%(hours)s س %(minutes)s د"
 
 msgid "Only the latest %(limit)s are shown."
 msgstr "يتم عرض أحدث %(limit)s فقط."
+
+msgid "Filter by date and time"
+msgstr "تصفية حسب التاريخ والوقت"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "No activity in this range."
+msgstr "لا يوجد نشاط في هذه الفترة."
+
+msgid "No guests match this date range."
+msgstr "لا يوجد ضيوف يطابقون هذا النطاق الزمني."

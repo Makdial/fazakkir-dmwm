@@ -47,6 +47,10 @@ def deactivate(user):
     return user
 
 
+def datetime_input(moment):
+    return timezone.localtime(moment).strftime("%Y-%m-%dT%H:%M")
+
+
 class InboxAccessTests(TestCase):
     def test_new_visitor_gets_the_inbox(self):
         response = self.client.get(reverse("messaging:inbox"))
@@ -431,6 +435,81 @@ class ManageMessagesTests(TestCase):
         self.assertEqual(self.pks(by_text), [])
         by_name = self.client.get(reverse("dashboard:messages"), {"q": "sara"})
         self.assertEqual(self.pks(by_name), [])
+
+    def test_date_and_time_filter_narrows_conversations_and_shows_in_range_message(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        old = now - timedelta(days=3)
+        middle = now - timedelta(days=2)
+        recent = now
+        omar = make_member("omar", "Omar")
+        omar_thread = services.administrators_thread(omar)
+        omar_message = services.send(omar_thread, omar, "Last week")
+        Message.objects.filter(pk=omar_message.pk).update(
+            created_at=old - timedelta(days=3)
+        )
+        first = self.admin_thread.messages.get(body="Assalamu alaykum")
+        Message.objects.filter(pk=first.pk).update(created_at=old)
+        second = services.send(self.admin_thread, self.admin, "Middle answer")
+        Message.objects.filter(pk=second.pk).update(created_at=middle)
+        third = services.send(self.admin_thread, self.ali, "Latest question")
+        Message.objects.filter(pk=third.pk).update(created_at=recent)
+
+        start = old + timedelta(hours=1)
+        end = middle + timedelta(hours=1)
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {"from": datetime_input(start), "to": datetime_input(end)},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
+        row = response.context["rows"][0]
+        self.assertEqual(row["preview"], "Middle answer")
+        self.assertEqual(row["status"], "answered")
+        self.assertEqual(response.context["date_from"], datetime_input(start))
+        self.assertEqual(response.context["date_to"], datetime_input(end))
+        self.assertContains(response, 'type="datetime-local" name="from"')
+        self.assertContains(response, f'value="{datetime_input(start)}"')
+        self.assertContains(response, f'value="{datetime_input(end)}"')
+        self.assertIn("from=", response.context["guest_query"])
+        self.assertIn("to=", response.context["guest_query"])
+
+    def test_date_filter_excludes_conversations_outside_the_range(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        Message.objects.filter(conversation=self.admin_thread).update(
+            created_at=now - timedelta(days=5)
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {
+                "from": datetime_input(now - timedelta(days=1)),
+                "to": datetime_input(now),
+            },
+        )
+        self.assertEqual(self.pks(response), [])
+        self.assertContains(response, "No messages found")
+        self.assertContains(response, "No guests match this date range.")
+
+    def test_invalid_date_filter_is_ignored(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {"from": "not-a-date", "to": "2026-13-40T99:99"},
+        )
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
+        self.assertEqual(response.context["date_from"], "")
+        self.assertEqual(response.context["date_to"], "")
+
+    def test_date_filter_bounds_are_inclusive(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        Message.objects.filter(conversation=self.admin_thread).update(created_at=now)
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {"from": datetime_input(now), "to": datetime_input(now)},
+        )
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
 
     def test_opening_a_thread_clears_the_admin_unread_state(self):
         self.client.force_login(self.admin)
@@ -1339,6 +1418,73 @@ class GuestRosterTests(TestCase):
         self.assertIsNotNone(row["last_active"])
         self.assertEqual(row["country"], "Mali")
         self.assertEqual(row["continent"], "Africa")
+
+    def test_date_and_time_filter_limits_guests_and_their_activity(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        in_range = now - timedelta(days=2)
+        ActivityLog.objects.filter(user=self.guest).update(created_at=in_range)
+        old = create_guest_user()
+        Profile.objects.filter(user=old).update(
+            last_active=now - timedelta(days=20),
+            online_seconds=120,
+            country="Mali",
+            continent="Africa",
+        )
+        old_log = ActivityLog.objects.create(
+            user=old,
+            video=self.video,
+            kind=ActivityLog.KIND_VIEW,
+            country="Mali",
+            continent="Africa",
+        )
+        ActivityLog.objects.filter(pk=old_log.pk).update(
+            created_at=now - timedelta(days=20)
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {
+                "from": datetime_input(in_range - timedelta(hours=1)),
+                "to": datetime_input(in_range + timedelta(hours=1)),
+            },
+        )
+        rows = self.guests(response)
+        self.assertEqual(set(rows), {self.guest.pk})
+        row = rows[self.guest.pk]
+        self.assertEqual(len(row["activities"]), 2)
+        self.assertEqual(row["activity_total"], 2)
+        self.assertTrue(row["online"])
+        self.assertEqual((row["country"], row["continent"]), ("Guinea", "Africa"))
+        self.assertContains(response, "Guests on the platform")
+
+    def test_date_filter_keeps_guests_active_in_range_without_plays(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {
+                "from": datetime_input(now - timedelta(hours=4)),
+                "to": datetime_input(now - timedelta(hours=1)),
+            },
+        )
+        rows = self.guests(response)
+        self.assertEqual(set(rows), {self.quiet.pk})
+        self.assertEqual(rows[self.quiet.pk]["activities"], [])
+        self.assertContains(response, "No activity in this range.")
+        self.assertContains(response, "France")
+
+    def test_date_filter_with_no_guest_matches_says_so(self):
+        now = timezone.now().replace(second=0, microsecond=0)
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("dashboard:messages"),
+            {
+                "from": datetime_input(now - timedelta(days=30)),
+                "to": datetime_input(now - timedelta(days=20)),
+            },
+        )
+        self.assertEqual(response.context["guests_total"], 0)
+        self.assertContains(response, "No guests match this date range.")
 
     def test_visiting_any_page_marks_a_guest_active_and_remembers_location(self):
         visitor = create_guest_user()

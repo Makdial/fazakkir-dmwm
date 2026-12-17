@@ -1938,7 +1938,7 @@ msgid "Featured"
 msgstr ""
 
 msgid "Filter"
-msgstr ""
+msgstr "Filtrer"
 
 msgid "Fit"
 msgstr ""
@@ -3270,3 +3270,18 @@ msgstr "%(hours)s h %(minutes)s min"
 
 msgid "Only the latest %(limit)s are shown."
 msgstr "Seules les %(limit)s dernières sont affichées."
+
+msgid "Filter by date and time"
+msgstr "Filtrer par date et heure"
+
+msgid "From"
+msgstr "Du"
+
+msgid "To"
+msgstr "Au"
+
+msgid "No activity in this range."
+msgstr "Aucune activité sur cette période."
+
+msgid "No guests match this date range."
+msgstr "Aucun invité ne correspond à ces dates."

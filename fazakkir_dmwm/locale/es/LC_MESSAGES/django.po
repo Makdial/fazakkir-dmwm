@@ -4974,3 +4974,18 @@ msgstr "%(hours)s h %(minutes)s min"
 
 msgid "Only the latest %(limit)s are shown."
 msgstr "Solo se muestran las %(limit)s más recientes."
+
+msgid "Filter by date and time"
+msgstr "Filtrar por fecha y hora"
+
+msgid "From"
+msgstr "Desde"
+
+msgid "To"
+msgstr "Hasta"
+
+msgid "No activity in this range."
+msgstr "Sin actividad en este rango."
+
+msgid "No guests match this date range."
+msgstr "Ningún invitado coincide con este rango de fechas."

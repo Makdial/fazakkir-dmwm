@@ -42,13 +42,30 @@
 
         <form method="get" class="msg-desk-search" role="search">
             <input type="hidden" name="kind" value="{{ kind }}">
+            {% if date_from %}<input type="hidden" name="from" value="{{ date_from }}">{% endif %}
+            {% if date_to %}<input type="hidden" name="to" value="{{ date_to }}">{% endif %}
             <input type="search" name="q" value="{{ query }}" class="form-input"
                    placeholder="{% trans 'Search by name or message text' %}"
                    aria-label="{% trans 'Search by name or message text' %}">
             <button type="submit" class="btn-small">{% trans "Search" %}</button>
-            {% if query %}<a href="{% url 'dashboard:messages' %}?kind={{ kind }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
+            {% if query %}<a href="{{ clear_search_url }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
         </form>
     </div>
+
+    <form method="get" class="msg-desk-dates" role="search" aria-label="{% trans 'Filter by date and time' %}">
+        <input type="hidden" name="kind" value="{{ kind }}">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <label class="msg-date-field">
+            <span>{% trans "From" %}</span>
+            <input type="datetime-local" name="from" value="{{ date_from }}" class="form-input">
+        </label>
+        <label class="msg-date-field">
+            <span>{% trans "To" %}</span>
+            <input type="datetime-local" name="to" value="{{ date_to }}" class="form-input">
+        </label>
+        <button type="submit" class="btn-small">{% trans "Filter" %}</button>
+        {% if date_from or date_to %}<a href="{{ clear_dates_url }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
+    </form>
 
     {% if can_write %}
     <details class="msg-start"{% if find_query %} open{% endif %}>
@@ -92,7 +109,7 @@
         <span class="msg-empty-art" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H6l-2 2V4h16z"/></svg>
         </span>
-        {% if query or kind != "all" %}
+        {% if query or kind != "all" or date_from or date_to %}
             <h2>{% trans "No messages found" %}</h2>
             <p>{% trans "Nothing matches these filters." %}</p>
         {% else %}
@@ -166,7 +183,7 @@
                     <p class="msg-guest-meta">{% blocktrans with limit=guest.activity_limit %}Only the latest {{ limit }} are shown.{% endblocktrans %}</p>
                     {% endif %}
                     {% else %}
-                    <p class="msg-guest-meta">{% trans "No activity yet." %}</p>
+                    <p class="msg-guest-meta">{% if date_from or date_to %}{% trans "No activity in this range." %}{% else %}{% trans "No activity yet." %}{% endif %}</p>
                     {% endif %}
                 </div>
             </li>
@@ -188,7 +205,7 @@
         </nav>
         {% endif %}
         {% else %}
-        <p class="msg-note">{% trans "No guests have visited yet." %}</p>
+        <p class="msg-note">{% if date_from or date_to %}{% trans "No guests match this date range." %}{% else %}{% trans "No guests have visited yet." %}{% endif %}</p>
         {% endif %}
     </section>
 </div>

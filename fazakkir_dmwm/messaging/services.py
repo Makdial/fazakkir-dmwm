@@ -147,13 +147,20 @@ def visible_to(user):
     return Conversation.objects.filter(Q(first_user=user) | Q(second_user=user))
 
 
-def with_activity(conversations, viewer):
+def with_activity(conversations, viewer, *, start=None, end=None):
     """Annotate conversations with their latest message and the viewer's read marker.
 
     Threads without any message are left out: an empty thread is only a place to
-    write from, so it is neither listed nor counted as unread.
+    write from, so it is neither listed nor counted as unread. When ``start``
+    and/or ``end`` are given, "latest" means the latest message inside that
+    range and conversations without a message in the range are left out too.
     """
-    latest = Message.objects.filter(conversation=OuterRef("pk")).order_by("-created_at", "-id")
+    latest = Message.objects.filter(conversation=OuterRef("pk"))
+    if start is not None:
+        latest = latest.filter(created_at__gte=start)
+    if end is not None:
+        latest = latest.filter(created_at__lte=end)
+    latest = latest.order_by("-created_at", "-id")
     read = ConversationRead.objects.filter(conversation=OuterRef("pk"), user=viewer)
     return conversations.annotate(
         last_at=Subquery(latest.values("created_at")[:1]),

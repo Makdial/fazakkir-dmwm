@@ -19,6 +19,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.formats import date_format, time_format
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -45,11 +46,43 @@ def _thread_url(staff: bool, conversation: Conversation) -> str:
     return reverse("messaging:thread", args=[conversation.pk])
 
 
-def _list_url(kind: str, query: str = "") -> str:
+def _list_url(
+    kind: str,
+    query: str = "",
+    date_from: str = "",
+    date_to: str = "",
+) -> str:
     params = {"kind": kind}
     if query:
         params["q"] = query
+    if date_from:
+        params["from"] = date_from
+    if date_to:
+        params["to"] = date_to
     return f"{reverse('dashboard:messages')}?{urlencode(params)}"
+
+
+def _parse_local_datetime(value) -> tuple[datetime | None, str]:
+    """Parse a datetime-local form value into an aware datetime and input value."""
+    raw = (value or "").strip()[:32]
+    if not raw:
+        return None, ""
+    try:
+        parsed = parse_datetime(raw)
+    except ValueError:
+        parsed = None
+    if parsed is None:
+        try:
+            day = parse_date(raw)
+        except ValueError:
+            day = None
+        if day is not None:
+            parsed = datetime.combine(day, datetime.min.time())
+    if parsed is None:
+        return None, ""
+    if timezone.is_naive(parsed):
+        parsed = timezone.make_aware(parsed, timezone.get_current_timezone())
+    return parsed, timezone.localtime(parsed).strftime("%Y-%m-%dT%H:%M")
 
 
 def _parse_id(value) -> int | None:
@@ -374,13 +407,22 @@ def _participants(conversation: Conversation) -> list[dict]:
     ]
 
 
-def _manage_filters(active: str, query: str) -> list[dict]:
+def _manage_filters(
+    active: str,
+    query: str,
+    date_from: str = "",
+    date_to: str = "",
+) -> list[dict]:
     labels = [
         ("all", _("All")),
         ("unread", _("Unread")),
     ]
     return [
-        {"label": label, "url": _list_url(key, query), "active": key == active}
+        {
+            "label": label,
+            "url": _list_url(key, query, date_from, date_to),
+            "active": key == active,
+        }
         for key, label in labels
     ]
 
@@ -403,7 +445,7 @@ GUEST_ACTIVITY_LIMIT = 50
 _EPOCH = datetime(1970, 1, 1, tzinfo=dt_timezone.utc)
 
 
-def _guest_roster(request, now) -> dict:
+def _guest_roster(request, now, date_from=None, date_to=None) -> dict:
     """One page of guests with presence, location and the recordings they played.
 
     The roster is paginated and only the newest plays of each guest are loaded,
@@ -411,6 +453,8 @@ def _guest_roster(request, now) -> dict:
     every guest and every play at once. Online guests come first, then the most
     recently active ones. Locations come from the guest's latest located play,
     falling back to the location saved on their profile when they first visited.
+    When a date/time range is given, only guests seen or active in that range
+    are listed and only the recordings they played in that range are shown.
     """
     from django.core.paginator import Paginator
     from django.db.models import (
@@ -418,6 +462,7 @@ def _guest_roster(request, now) -> dict:
         Case,
         Count,
         DateTimeField,
+        Exists,
         F,
         OuterRef,
         Subquery,
@@ -460,6 +505,23 @@ def _guest_roster(request, now) -> dict:
     profiles = Profile.objects.filter(is_guest=True).annotate(
         effective_active=effective_active
     )
+    if date_from is not None or date_to is not None:
+        matches = Q()
+        for field in ("created_at", "last_active", "last_seen"):
+            condition = Q()
+            if date_from is not None:
+                condition &= Q(**{f"{field}__gte": date_from})
+            if date_to is not None:
+                condition &= Q(**{f"{field}__lte": date_to})
+            matches |= condition
+        recent_logs = ActivityLog.objects.filter(user_id=OuterRef("user_id"))
+        if date_from is not None:
+            recent_logs = recent_logs.filter(created_at__gte=date_from)
+        if date_to is not None:
+            recent_logs = recent_logs.filter(created_at__lte=date_to)
+        profiles = profiles.annotate(has_log_in_range=Exists(recent_logs)).filter(
+            matches | Q(has_log_in_range=True)
+        )
     online_total = profiles.filter(effective_active__gte=cutoff).count()
     ordered = (
         profiles.annotate(
@@ -478,10 +540,16 @@ def _guest_roster(request, now) -> dict:
     guest_ids = [profile.user_id for profile in page_profiles]
 
     logs_by_user = defaultdict(list)
+    latest_location = {}
+    activity_totals = {}
     if guest_ids:
+        logs_scope = ActivityLog.objects.filter(user_id__in=guest_ids)
+        if date_from is not None:
+            logs_scope = logs_scope.filter(created_at__gte=date_from)
+        if date_to is not None:
+            logs_scope = logs_scope.filter(created_at__lte=date_to)
         logs = (
-            ActivityLog.objects.filter(user_id__in=guest_ids)
-            .annotate(
+            logs_scope.annotate(
                 row_number=Window(
                     expression=RowNumber(),
                     partition_by=[F("user_id")],
@@ -495,11 +563,8 @@ def _guest_roster(request, now) -> dict:
         for log in logs:
             logs_by_user[log.user_id].append(log)
 
-    latest_location = {}
-    if guest_ids:
         locations = (
-            ActivityLog.objects.filter(user_id__in=guest_ids)
-            .exclude(country="", continent="")
+            logs_scope.exclude(country="", continent="")
             .annotate(
                 row_number=Window(
                     expression=RowNumber(),
@@ -516,12 +581,8 @@ def _guest_roster(request, now) -> dict:
             if country or continent:
                 latest_location[user_id] = (country, continent)
 
-    activity_totals = {}
-    if guest_ids:
         activity_totals = dict(
-            ActivityLog.objects.filter(user_id__in=guest_ids)
-            .values_list("user_id")
-            .annotate(total=Count("pk"))
+            logs_scope.values_list("user_id").annotate(total=Count("pk"))
         )
 
     rows = []
@@ -862,7 +923,9 @@ def start(request):
 def manage_list(request):
     user = request.user
     can_write = user_can_write(user)
-    guest_context = _guest_roster(request, timezone.now())
+    date_from, date_from_value = _parse_local_datetime(request.GET.get("from"))
+    date_to, date_to_value = _parse_local_datetime(request.GET.get("to"))
+    guest_context = _guest_roster(request, timezone.now(), date_from, date_to)
     kind = request.GET.get("kind") or "all"
     if kind not in MANAGE_FILTERS:
         kind = "all"
@@ -870,17 +933,27 @@ def manage_list(request):
     find = (request.GET.get("find") or "").strip()[:100] if can_write else ""
     host = request.get_host()
 
-    administrators = services.with_activity(
-        Conversation.objects.filter(second_user__isnull=True), user
-    )
-    conversations = administrators.select_related("first_user__profile", "second_user__profile")
+    admin_scope = Conversation.objects.filter(second_user__isnull=True)
+    administrators = services.with_activity(admin_scope, user)
+    if date_from is not None or date_to is not None:
+        conversations = services.with_activity(
+            admin_scope, user, start=date_from, end=date_to
+        )
+    else:
+        conversations = administrators
+    conversations = conversations.select_related("first_user__profile", "second_user__profile")
     if kind == "unread":
         conversations = conversations.filter(services.unread_filter())
     if query:
+        message_matches = Message.objects.filter(body__icontains=query)
+        if date_from is not None:
+            message_matches = message_matches.filter(created_at__gte=date_from)
+        if date_to is not None:
+            message_matches = message_matches.filter(created_at__lte=date_to)
         conversations = conversations.filter(
             Q(first_user__username__icontains=query)
             | Q(first_user__first_name__icontains=query)
-            | Q(pk__in=Message.objects.filter(body__icontains=query).values("conversation_id"))
+            | Q(pk__in=message_matches.values("conversation_id"))
         )
 
     return render(
@@ -892,9 +965,13 @@ def manage_list(request):
                 _monitor_row(conversation, host)
                 for conversation in conversations.order_by("-last_at", "-id")
             ],
-            "filters": _manage_filters(kind, query),
+            "filters": _manage_filters(kind, query, date_from_value, date_to_value),
             "kind": kind,
             "query": query,
+            "date_from": date_from_value,
+            "date_to": date_to_value,
+            "clear_dates_url": _list_url(kind, query),
+            "clear_search_url": _list_url(kind, "", date_from_value, date_to_value),
             "can_write": can_write,
             "find_url": reverse("dashboard:messages"),
             "find_query": find,
