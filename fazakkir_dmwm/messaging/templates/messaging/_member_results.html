@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if find_short %}
+    <p class="msg-note">{% trans "Type at least 2 characters to search." %}</p>
+{% elif find_query %}
+    {% if member_results %}
+        <ul class="msg-results">
+            {% for member in member_results %}
+            <li class="msg-result">
+                {% include "messaging/_avatar.html" with avatar=member.avatar size="msg-avatar-sm" %}
+                <span class="msg-result-name">{{ member.label }}</span>
+                <form method="post" action="{% url 'messaging:start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ member.id }}">
+                    <button type="submit" class="btn-small">{% trans "Message" %}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="msg-note">{% trans "No member matches that search." %}</p>
+    {% endif %}
+{% endif %}

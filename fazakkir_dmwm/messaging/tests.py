@@ -10,6 +10,7 @@ from accounts.models import Profile
 
 from . import services
 from .models import MAX_MESSAGE_LENGTH, Conversation, Message
+from .views import _avatar_for
 
 
 def make_user(username, **kwargs):
@@ -463,3 +464,153 @@ class ManageMessagesTests(TestCase):
         self.assertEqual(response.context["active_tab"], "messages")
         self.assertContains(response, 'href="/manage/messages/"')
         self.assertContains(response, 'class="nav-messages-count">1</span>')
+
+
+class MessengerLayoutTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+
+    def test_visitors_get_the_messenger_and_staff_get_the_desk(self):
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertContains(response, 'class="msg-app"')
+        self.assertNotContains(response, 'class="msg-desk"')
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertContains(response, 'class="msg-desk"')
+        self.assertNotContains(response, 'class="msg-app"')
+
+    def test_administrators_row_is_a_button_until_a_thread_exists(self):
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertIsNone(response.context["admin_thread"])
+        self.assertContains(response, f'action="{reverse("messaging:administrators")}"')
+
+    def test_administrators_row_links_to_the_thread_once_it_has_messages(self):
+        conversation = services.administrators_thread(self.ali)
+        services.send(conversation, self.ali, "Salam")
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertEqual(response.context["admin_row"]["conversation"], conversation)
+        self.assertContains(
+            response, f'href="{reverse("messaging:thread", args=[conversation.pk])}"'
+        )
+
+    def test_empty_administrators_thread_stays_a_link_in_the_sidebar(self):
+        conversation = services.administrators_thread(self.ali)
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:thread", args=[conversation.pk]))
+        self.assertIsNone(response.context["admin_row"])
+        self.assertEqual(response.context["admin_thread"], conversation)
+        self.assertContains(response, 'aria-current="page"')
+
+    def test_open_conversation_is_marked_as_current(self):
+        conversation = services.direct_thread(self.ali, self.sara)
+        services.send(conversation, self.sara, "Lunch?")
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:thread", args=[conversation.pk]))
+        self.assertEqual(response.context["active_id"], conversation.pk)
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, "js/messages.js")
+
+    def test_reply_box_is_limited_and_keeps_the_composer_id(self):
+        conversation = services.direct_thread(self.ali, self.sara)
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("messaging:thread", args=[conversation.pk]))
+        self.assertContains(response, f'maxlength="{MAX_MESSAGE_LENGTH}"')
+        self.assertContains(response, 'id="msgComposer"')
+
+
+class MessageRunTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.client.force_login(self.ali)
+
+    def open_thread(self):
+        response = self.client.get(reverse("messaging:thread", args=[self.conversation.pk]))
+        entries = [entry for day in response.context["days"] for entry in day["entries"]]
+        return response, entries
+
+    def test_consecutive_messages_from_one_sender_form_a_run(self):
+        services.send(self.conversation, self.ali, "one")
+        services.send(self.conversation, self.ali, "two")
+        services.send(self.conversation, self.sara, "three")
+        _response, (first, second, third) = self.open_thread()
+        self.assertTrue(first["first"])
+        self.assertFalse(first["last"])
+        self.assertFalse(second["first"])
+        self.assertTrue(second["last"])
+        self.assertTrue(third["first"])
+        self.assertTrue(third["last"])
+        self.assertTrue(first["mine"])
+        self.assertFalse(third["mine"])
+
+    def test_messages_are_grouped_under_day_labels(self):
+        old = services.send(self.conversation, self.sara, "from yesterday")
+        Message.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=1))
+        services.send(self.conversation, self.ali, "from today")
+        response, _entries = self.open_thread()
+        self.assertEqual(
+            [day["label"] for day in response.context["days"]], ["Yesterday", "Today"]
+        )
+
+
+class DeskReviewTests(TestCase):
+    def setUp(self):
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.ali_thread = services.administrators_thread(self.ali)
+        services.send(self.ali_thread, self.ali, "Question")
+        self.sara_thread = services.administrators_thread(self.sara)
+        services.send(self.sara_thread, self.sara, "Hello")
+        services.send(self.sara_thread, self.admin, "Answer")
+        self.direct = services.direct_thread(self.ali, self.sara)
+        services.send(self.direct, self.ali, "Lunch?")
+        self.client.force_login(self.admin)
+
+    def test_status_shows_who_wrote_last(self):
+        response = self.client.get(reverse("dashboard:messages"))
+        statuses = {row["conversation"].pk: row["status"] for row in response.context["rows"]}
+        self.assertEqual(statuses[self.ali_thread.pk], "awaiting")
+        self.assertEqual(statuses[self.sara_thread.pk], "answered")
+        self.assertEqual(statuses[self.direct.pk], "review")
+
+    def test_stats_count_each_kind_of_conversation(self):
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(
+            response.context["stats"],
+            {"awaiting": 1, "unread": 1, "administrators": 2, "direct": 1},
+        )
+
+    def test_staff_replies_are_flagged_in_the_log(self):
+        response = self.client.get(
+            reverse("dashboard:message_thread", args=[self.sara_thread.pk])
+        )
+        entries = [entry for day in response.context["days"] for entry in day["entries"]]
+        self.assertEqual([entry["staff"] for entry in entries], [False, True])
+        self.assertContains(response, "is-staff")
+
+    def test_member_threads_explain_that_they_are_for_review(self):
+        response = self.client.get(reverse("dashboard:message_thread", args=[self.direct.pk]))
+        self.assertContains(response, "Conversations between members are for review.")
+        self.assertNotContains(response, 'id="msgComposer"')
+
+    def test_details_list_both_participants(self):
+        response = self.client.get(reverse("dashboard:message_thread", args=[self.direct.pk]))
+        names = [person["name"] for person in response.context["participants"]]
+        self.assertEqual(names, ["Ali (ali)", "Sara (sara)"])
+        self.assertEqual(response.context["message_count"], 1)
+
+
+class AvatarTests(TestCase):
+    def test_avatar_colour_depends_only_on_the_name(self):
+        avatar = _avatar_for("Ali")
+        self.assertEqual(avatar, _avatar_for("Ali"))
+        self.assertEqual(avatar["initial"], "A")
+        self.assertTrue(0 <= avatar["tone"] < 6)

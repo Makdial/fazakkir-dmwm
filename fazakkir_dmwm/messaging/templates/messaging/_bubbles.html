@@ -1,0 +1,23 @@
+{% load i18n %}
+{% for day in days %}
+    <div class="msg-day"><span>{{ day.label }}</span></div>
+    {% for entry in day.entries %}
+    <div class="msg-line{% if entry.mine %} is-mine{% endif %}{% if entry.first %} is-first{% endif %}{% if entry.last %} is-last{% endif %}">
+        {% if not entry.mine %}
+            {% if entry.first %}
+                {% include "messaging/_avatar.html" with avatar=entry.avatar size="msg-avatar-sm" %}
+            {% else %}
+                <span class="msg-avatar-gap" aria-hidden="true"></span>
+            {% endif %}
+        {% endif %}
+        <div class="msg-bubble-stack">
+            <div class="msg-bubble">{{ entry.body|linebreaksbr }}</div>
+            {% if entry.last %}
+                <time class="msg-time" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|time:"TIME_FORMAT" }}</time>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% empty %}
+    <p class="msg-thread-empty">{% trans "Nothing has been written yet." %}</p>
+{% endfor %}

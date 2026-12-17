@@ -9,29 +9,35 @@
 {% endblock %}
 
 {% block content %}
-<p class="msg-back">
-    <a href="{% url 'messaging:inbox' %}" class="btn-small btn-outline">{% trans "Back" %}</a>
-</p>
+<div class="msg-app has-thread">
+    {% include "messaging/_sidebar.html" %}
 
-<div class="section-header">
-    <h1>{{ title }}</h1>
+    <section class="msg-pane" aria-labelledby="msgPaneTitle">
+        <header class="msg-pane-head">
+            <a href="{% url 'messaging:inbox' %}" class="msg-back" aria-label="{% trans 'Back' %}" title="{% trans 'Back' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>
+            </a>
+            {% include "messaging/_avatar.html" with avatar=avatar size="msg-avatar-md" %}
+            <div class="msg-pane-heading">
+                <h2 class="msg-pane-title" id="msgPaneTitle">{{ title }}</h2>
+                <p class="msg-pane-sub">{{ subtitle }}</p>
+            </div>
+        </header>
+
+        <div class="msg-thread" id="msgThread" role="log" aria-label="{{ title }}">
+            {% include "messaging/_bubbles.html" with days=days %}
+        </div>
+
+        {% if can_reply %}
+            <form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
+                {% csrf_token %}
+                {% include "messaging/_composer.html" %}
+            </form>
+        {% else %}
+            <p class="msg-note msg-note-bar">{% trans "You can read this conversation but cannot reply to it." %}</p>
+        {% endif %}
+    </section>
 </div>
-
-<div class="msg-thread" id="msgThread">
-    {% include "messaging/_entries.html" with entries=entries %}
-</div>
-
-{% if can_reply %}
-<form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
-    {% csrf_token %}
-    <textarea name="body" class="form-input" rows="2" maxlength="2000" required
-              aria-label="{% trans 'Write a message…' %}"
-              placeholder="{% trans 'Write a message…' %}"></textarea>
-    <button type="submit" class="btn-primary">{% trans "Send" %}</button>
-</form>
-{% else %}
-<p class="msg-note">{% trans "You can read this conversation but cannot reply to it." %}</p>
-{% endif %}
 {% endblock %}
 
 {% block extra_js %}

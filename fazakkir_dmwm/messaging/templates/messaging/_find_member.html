@@ -1,30 +1,7 @@
 {% load i18n %}
-<section class="msg-find">
-    <form method="get" action="{{ find_url }}" class="msg-search" role="search">
-        <input type="search" name="find" value="{{ find_query }}" class="form-input"
-               placeholder="{% trans 'Find a member by name or username' %}"
-               aria-label="{% trans 'Find a member by name or username' %}">
-        <button type="submit" class="btn-small">{% trans "Search" %}</button>
-    </form>
-
-    {% if find_short %}
-        <p class="msg-note">{% trans "Type at least 2 characters to search." %}</p>
-    {% elif find_query %}
-        {% if member_results %}
-            <ul class="msg-results">
-                {% for member in member_results %}
-                <li class="msg-result">
-                    <span>{{ member.label }}</span>
-                    <form method="post" action="{% url 'messaging:start' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="user_id" value="{{ member.id }}">
-                        <button type="submit" class="btn-small">{% trans "Message" %}</button>
-                    </form>
-                </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="msg-note">{% trans "No member matches that search." %}</p>
-        {% endif %}
-    {% endif %}
-</section>
+<form method="get" action="{{ find_url }}" class="msg-find" role="search">
+    <span class="msg-find-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></span>
+    <input type="search" name="find" value="{{ find_query }}" class="form-input msg-find-input"
+           placeholder="{% trans 'Find a member' %}"
+           aria-label="{% trans 'Find a member by name or username' %}">
+</form>

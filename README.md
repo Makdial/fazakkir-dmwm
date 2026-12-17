@@ -32,10 +32,11 @@ videos; every visitor can browse and play them.
   window in the corner, as on YouTube.
 - **Comments**: signed-in users can comment on videos; authors can delete their
   own comments and staff can moderate any comment.
-- **Private messages**: every visitor has a private thread with the administrators,
-  members can message each other, and the dashboard's **Messages** tab lets staff
-  read every conversation and answer the ones sent to the administrators. Unread
-  messages show a badge in the navbar.
+- **Private messages**: visitors and members get a chat-style inbox, with a private
+  thread with the administrators and direct chats between members. Staff get a desk
+  in the dashboard's **Messages** tab, which shows what is waiting for an answer, lets
+  them read every conversation and reply to the ones sent to the administrators.
+  Unread messages show a badge in the navbar.
 - **User management**: administrators can block/unblock a user, grant or revoke
   read / read & write access, and delete accounts. Deleting a video or a user
   removes the matching rows from the database *and* the files from R2.
@@ -342,10 +343,17 @@ Every visitor has a private thread with the administrators, opened from the
 username and start a conversation with them. Guests are anonymous, so they can only
 write to the administrators.
 
-The dashboard's **Messages** tab lists every conversation, with filters, search and an
-unread marker. Read & write staff can reply to threads with the administrators and
-start a conversation with a member. Read-only staff can read everything but not reply.
-Messages can be deleted only from the Django admin at `/admin/`.
+Visitors and members get a chat-style inbox: the administrators are pinned at the top,
+members are listed below, and the open conversation sits beside them. Press Enter to
+send and Shift+Enter for a new line.
+
+Staff get a desk in the dashboard's **Messages** tab. It opens with counts (awaiting a
+reply, unread, and each kind of conversation), then filters, search and a status for
+every thread: *Awaiting reply* when the visitor wrote last, *Answered* when staff did,
+and *For review* for conversations between members. Read & write staff can reply to
+threads with the administrators and start a conversation with a member. Read-only staff
+can read everything but not reply. Messages can be deleted only from the Django admin
+at `/admin/`.
 
 Each account can send at most `MESSAGE_HOURLY_LIMIT` messages per hour (30 by
 default). Set it to `0` to turn the limit off. Staff are not limited.
@@ -566,7 +574,7 @@ fazakkir_dmwm/
 │   ├── storage.py            # measure R2/SQLite usage, find reclaimable files
 │   ├── notifications.py      # storage alert emails
 │   └── management/commands/checkstorage.py   # cron-able storage check
-├── messaging/           # private messages: visitor inbox, member chats, dashboard monitor
+├── messaging/           # private messages: visitor inbox, member chats, staff desk
 │   └── services.py           # who may write to whom, unread tracking, hourly limit
 ├── videos/              # Video / VideoLike / Playlist / Comment models & views
 │   ├── audio.py              # ffmpeg MP3 extraction (local file or URL)

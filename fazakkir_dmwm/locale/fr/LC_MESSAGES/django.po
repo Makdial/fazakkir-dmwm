@@ -1185,7 +1185,7 @@ msgid "Show"
 msgstr ""
 
 msgid "Today"
-msgstr ""
+msgstr "Aujourd'hui"
 
 msgid "Top played audio"
 msgstr ""
@@ -1740,7 +1740,7 @@ msgid "Admin Dashboard"
 msgstr ""
 
 msgid "All"
-msgstr ""
+msgstr "Tous"
 
 msgid "All books"
 msgstr ""
@@ -3073,3 +3073,69 @@ msgstr "%(admin)s avec les administrateurs, %(direct)s entre membres"
 
 msgid "Delete this category and its subcategories?"
 msgstr "Supprimer cette catégorie et ses sous-catégories ?"
+
+msgid "Conversations"
+msgstr "Conversations"
+
+msgid "Support"
+msgstr "Assistance"
+
+msgid "Members"
+msgstr "Membres"
+
+msgid "Ask a question or send a request."
+msgstr "Posez une question ou envoyez une demande."
+
+msgid "Private conversation"
+msgstr "Conversation privée"
+
+msgid "Your messages"
+msgstr "Vos messages"
+
+msgid "Choose a conversation on the left to read it."
+msgstr "Choisissez une conversation à gauche pour la lire."
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "Entrée pour envoyer, Maj+Entrée pour aller à la ligne"
+
+msgid "Shown to the visitor as Administrators."
+msgstr "Le visiteur la verra sous le nom « Administrateurs »."
+
+msgid "Awaiting reply"
+msgstr "En attente de réponse"
+
+msgid "Answered"
+msgstr "Répondu"
+
+msgid "For review"
+msgstr "À consulter"
+
+msgid "Every conversation with the administrators and between members."
+msgstr "Toutes les conversations avec les administrateurs et entre membres."
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Participants"
+msgstr "Participants"
+
+msgid "Started"
+msgstr "Début"
+
+msgid "Total messages"
+msgstr "Nombre de messages"
+
+msgid "Back to messages"
+msgstr "Retour aux messages"
+
+msgid "Conversations between members are for review. Only members can reply in them."
+msgstr "Les conversations entre membres sont là pour être consultées. Seuls les membres peuvent y répondre."
+
+msgid "No conversations yet"
+msgstr "Aucune conversation pour le moment"
+
+msgid "Messages from visitors and members will appear here."
+msgstr "Les messages des visiteurs et des membres apparaîtront ici."
+
+msgid "Find a member"
+msgstr "Trouver un membre"

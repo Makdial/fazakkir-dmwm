@@ -326,7 +326,7 @@ msgstr ""
 
 #: .\accounts\templates\accounts\manage_users.html:61
 msgid "You"
-msgstr ""
+msgstr "Tu"
 
 #: .\accounts\templates\accounts\manage_users.html:77
 msgid "Active"
@@ -704,7 +704,7 @@ msgstr "Cerca"
 #: .\dashboard\templates\dashboard\comments.html:26
 #: .\dashboard\templates\dashboard\videos.html:77
 msgid "Clear"
-msgstr ""
+msgstr "Cancella"
 
 #: .\dashboard\templates\dashboard\comments.html:34
 #: .\library\templates\library\manage_books.html:34
@@ -985,7 +985,7 @@ msgstr ""
 
 #: .\dashboard\templates\dashboard\usage.html:21
 msgid "Today"
-msgstr ""
+msgstr "Oggi"
 
 #: .\dashboard\templates\dashboard\usage.html:27
 msgid "Active users"
@@ -3838,7 +3838,7 @@ msgid "Added items appear on the left. Reorder them with the arrows, then Save."
 msgstr ""
 
 msgid "All"
-msgstr ""
+msgstr "Tutti"
 
 msgid "All videos"
 msgstr ""
@@ -4775,3 +4775,69 @@ msgstr "%(admin)s con gli amministratori, %(direct)s da membro a membro"
 
 msgid "Delete this category and its subcategories?"
 msgstr "Eliminare questa categoria e le sue sottocategorie?"
+
+msgid "Conversations"
+msgstr "Conversazioni"
+
+msgid "Support"
+msgstr "Assistenza"
+
+msgid "Members"
+msgstr "Membri"
+
+msgid "Ask a question or send a request."
+msgstr "Fai una domanda o invia una richiesta."
+
+msgid "Private conversation"
+msgstr "Conversazione privata"
+
+msgid "Your messages"
+msgstr "I tuoi messaggi"
+
+msgid "Choose a conversation on the left to read it."
+msgstr "Scegli una conversazione dalla lista per leggerla."
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "Invio per inviare, Maiusc+Invio per andare a capo"
+
+msgid "Shown to the visitor as Administrators."
+msgstr "Il visitatore la vede come «Amministratori»."
+
+msgid "Awaiting reply"
+msgstr "In attesa di risposta"
+
+msgid "Answered"
+msgstr "Risposto"
+
+msgid "For review"
+msgstr "Da esaminare"
+
+msgid "Every conversation with the administrators and between members."
+msgstr "Tutte le conversazioni con gli amministratori e tra membri."
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "Participants"
+msgstr "Partecipanti"
+
+msgid "Started"
+msgstr "Inizio"
+
+msgid "Total messages"
+msgstr "Totale messaggi"
+
+msgid "Back to messages"
+msgstr "Torna ai messaggi"
+
+msgid "Conversations between members are for review. Only members can reply in them."
+msgstr "Le conversazioni tra membri servono solo per la revisione. Possono rispondere solo i membri."
+
+msgid "No conversations yet"
+msgstr "Nessuna conversazione per ora"
+
+msgid "Messages from visitors and members will appear here."
+msgstr "Qui compariranno i messaggi di visitatori e membri."
+
+msgid "Find a member"
+msgstr "Trova un membro"

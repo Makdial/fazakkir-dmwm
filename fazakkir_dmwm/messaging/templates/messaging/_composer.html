@@ -1,0 +1,17 @@
+{% load i18n %}
+<div class="msg-composer-field">
+    <textarea name="body" class="msg-input" rows="1" maxlength="{{ max_length }}" required
+              aria-label="{% trans 'Write a message…' %}"
+              placeholder="{% trans 'Write a message…' %}"></textarea>
+</div>
+<button type="submit" class="msg-send" aria-label="{% trans 'Send' %}" title="{% trans 'Send' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+</button>
+<div class="msg-composer-meta">
+    {% if desk %}
+        <span class="msg-hint">{% trans "Shown to the visitor as Administrators." %}</span>
+    {% else %}
+        <span class="msg-hint msg-hint-keys">{% trans "Enter to send, Shift+Enter for a new line" %}</span>
+    {% endif %}
+    <span class="msg-count" hidden></span>
+</div>

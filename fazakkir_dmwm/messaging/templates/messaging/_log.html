@@ -1,0 +1,16 @@
+{% load i18n %}
+{% for day in days %}
+    <div class="msg-day"><span>{{ day.label }}</span></div>
+    {% for entry in day.entries %}
+    <article class="msg-log-item msg-tone-{{ entry.avatar.tone }}{% if entry.staff %} is-staff{% endif %}">
+        <header class="msg-log-head">
+            {% include "messaging/_avatar.html" with avatar=entry.avatar size="msg-avatar-xs" %}
+            <strong class="msg-log-name">{{ entry.name }}</strong>
+            <time class="msg-log-time" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"SHORT_DATETIME_FORMAT" }}</time>
+        </header>
+        <div class="msg-log-body">{{ entry.body|linebreaksbr }}</div>
+    </article>
+    {% endfor %}
+{% empty %}
+    <p class="msg-note">{% trans "Nothing has been written yet." %}</p>
+{% endfor %}

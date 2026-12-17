@@ -1,20 +1,23 @@
 """Pages for private messages.
 
-Visitors (guests and members) use the inbox at ``/messages/``. Administrators
-are sent to the dashboard's Messages section, where they can check every
+Visitors (guests and members) use the messenger at ``/messages/``. Administrators
+are sent to the dashboard's Messages section, a desk where they can check every
 conversation and answer the ones written to the administrators.
 """
 from __future__ import annotations
 
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.formats import date_format, time_format
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -24,6 +27,7 @@ from . import services
 from .models import MAX_MESSAGE_LENGTH, Conversation, Message
 
 MANAGE_FILTERS = ("all", "unread", "administrators", "direct")
+AVATAR_TONES = 6
 
 
 def _home_url(staff: bool) -> str:
@@ -50,8 +54,69 @@ def _parse_id(value) -> int | None:
     return None
 
 
+def _avatar_for(name: str) -> dict:
+    """The letter and colour shown for a person. The colour depends only on the name."""
+    return {
+        "initial": name[:1].upper() or "?",
+        "tone": sum(map(ord, name)) % AVATAR_TONES,
+        "icon": False,
+    }
+
+
+def _avatar(user) -> dict:
+    return _avatar_for(services.display_name(user))
+
+
+def _admin_avatar() -> dict:
+    return {"initial": "", "tone": 0, "icon": True}
+
+
 def _member_rows(members) -> list[dict]:
-    return [{"id": member.pk, "label": services.account_label(member)} for member in members]
+    return [
+        {"id": member.pk, "label": services.account_label(member), "avatar": _avatar(member)}
+        for member in members
+    ]
+
+
+def _short_time(moment) -> str:
+    """The time of a message sent today, otherwise its date."""
+    local = timezone.localtime(moment)
+    if local.date() == timezone.localdate():
+        return time_format(local, "TIME_FORMAT")
+    return date_format(local, "SHORT_DATE_FORMAT")
+
+
+def _day_label(day) -> str:
+    today = timezone.localdate()
+    if day == today:
+        return _("Today")
+    if day == today - timedelta(days=1):
+        return _("Yesterday")
+    return date_format(day, "DATE_FORMAT")
+
+
+def _same_run(earlier, later) -> bool:
+    """Whether two neighbouring messages come from the same sender on the same day."""
+    return (
+        earlier is not None
+        and later is not None
+        and earlier["sender"] == later["sender"]
+        and earlier["day"] == later["day"]
+    )
+
+
+def _thread_days(entries: list[dict]) -> list[dict]:
+    """Group messages by day, and mark the first and last message of each run."""
+    days: list[dict] = []
+    for index, entry in enumerate(entries):
+        previous = entries[index - 1] if index else None
+        following = entries[index + 1] if index + 1 < len(entries) else None
+        entry["first"] = not _same_run(previous, entry)
+        entry["last"] = not _same_run(entry, following)
+        if not days or days[-1]["day"] != entry["day"]:
+            days.append({"day": entry["day"], "label": _day_label(entry["day"]), "entries": []})
+        days[-1]["entries"].append(entry)
+    return days
 
 
 def _partner(conversation: Conversation, viewer):
@@ -66,34 +131,63 @@ def _visitor_title(conversation: Conversation, viewer) -> str:
     return services.display_name(_partner(conversation, viewer))
 
 
+def _visitor_avatar(conversation: Conversation, viewer) -> dict:
+    if conversation.is_administrators:
+        return _admin_avatar()
+    return _avatar(_partner(conversation, viewer))
+
+
 def _visitor_row(conversation: Conversation, viewer) -> dict:
-    title = _visitor_title(conversation, viewer)
     return {
         "conversation": conversation,
-        "title": title,
-        "initial": title[:1].upper(),
+        "title": _visitor_title(conversation, viewer),
+        "avatar": _visitor_avatar(conversation, viewer),
         "preview": conversation.last_body,
         "from_me": conversation.last_sender_id == viewer.pk,
         "sent_at": conversation.last_at,
+        "sent_label": _short_time(conversation.last_at),
         "unread": services.is_unread(conversation),
     }
 
 
 def _visitor_entry(message, conversation: Conversation, viewer) -> dict:
     mine = message.sender_id == viewer.pk
-    if mine:
-        author = _("You")
-    elif conversation.is_administrators:
-        author = _("Administrators")
-    elif message.sender is None:
-        author = _("Deleted account")
-    else:
-        author = services.display_name(message.sender)
     return {
         "body": message.body,
         "created_at": message.created_at,
-        "author": author,
-        "align_end": mine,
+        "day": timezone.localdate(message.created_at),
+        "sender": message.sender_id,
+        "mine": mine,
+        "avatar": None if mine else _visitor_avatar(conversation, viewer),
+    }
+
+
+def _visitor_sidebar(viewer, *, active_id=None, find: str = "") -> dict:
+    """The conversation list shown beside a visitor's inbox and thread pages."""
+    can_find = not services.is_guest(viewer)
+    find = find if can_find else ""
+    conversations = (
+        services.with_activity(services.visible_to(viewer), viewer)
+        .select_related("first_user__profile", "second_user__profile")
+        .order_by("-last_at", "-id")
+    )
+    rows = [_visitor_row(conversation, viewer) for conversation in conversations]
+    admin_thread = Conversation.objects.filter(first_user=viewer, second_user__isnull=True).first()
+    admin_row = None
+    if admin_thread is not None:
+        admin_row = next((row for row in rows if row["conversation"].pk == admin_thread.pk), None)
+    return {
+        "rows": rows,
+        "admin_thread": admin_thread,
+        "admin_row": admin_row,
+        "admin_avatar": _admin_avatar(),
+        "direct_rows": [row for row in rows if not row["conversation"].is_administrators],
+        "active_id": active_id,
+        "can_find": can_find,
+        "find_url": reverse("messaging:inbox"),
+        "find_query": find,
+        "find_short": 0 < len(find) < services.SEARCH_MIN_LENGTH,
+        "member_results": _member_rows(services.find_members(find, exclude=viewer)),
     }
 
 
@@ -116,6 +210,15 @@ def _monitor_title(conversation: Conversation) -> str:
     }
 
 
+def _status(conversation: Conversation) -> str:
+    """What an administrator should do next with a conversation."""
+    if not conversation.is_administrators:
+        return "review"
+    if conversation.last_sender_id == conversation.first_user_id:
+        return "awaiting"
+    return "answered"
+
+
 def _monitor_row(conversation: Conversation) -> dict:
     administrators = conversation.is_administrators
     return {
@@ -123,26 +226,55 @@ def _monitor_row(conversation: Conversation) -> dict:
         "title": _monitor_title(conversation),
         "caption": _("With the administrators") if administrators else _("Member to member"),
         "is_administrators": administrators,
+        "status": _status(conversation),
         "unread": administrators and services.is_unread(conversation),
         "by": _sender_label(conversation, conversation.last_sender_id),
         "preview": conversation.last_body,
         "sent_at": conversation.last_at,
+        "sent_label": _short_time(conversation.last_at),
+        "avatars": [
+            _avatar(conversation.first_user),
+            _admin_avatar() if administrators else _avatar(conversation.second_user),
+        ],
     }
 
 
 def _monitor_entry(message, conversation: Conversation) -> dict:
-    if message.sender is not None:
-        author = services.account_label(message.sender)
-    elif conversation.is_administrators:
-        author = _("Administrators")
+    sender = message.sender
+    staff = conversation.is_administrators and message.sender_id != conversation.first_user_id
+    if staff:
+        name = services.account_label(sender) if sender is not None else _("Administrators")
+        avatar = _admin_avatar()
+    elif sender is not None:
+        name = services.account_label(sender)
+        avatar = _avatar(sender)
     else:
-        author = _("Deleted account")
+        name = _("Deleted account")
+        avatar = _avatar_for(name)
     return {
         "body": message.body,
         "created_at": message.created_at,
-        "author": author,
-        "align_end": message.sender_id != conversation.first_user_id,
+        "day": timezone.localdate(message.created_at),
+        "sender": message.sender_id,
+        "name": name,
+        "staff": staff,
+        "avatar": avatar,
     }
+
+
+def _participants(conversation: Conversation) -> list[dict]:
+    if conversation.is_administrators:
+        return [
+            {
+                "name": services.account_label(conversation.first_user),
+                "avatar": _avatar(conversation.first_user),
+            },
+            {"name": _("Administrators"), "avatar": _admin_avatar()},
+        ]
+    return [
+        {"name": services.account_label(user), "avatar": _avatar(user)}
+        for user in (conversation.first_user, conversation.second_user)
+    ]
 
 
 def _manage_filters(active: str, query: str) -> list[dict]:
@@ -163,26 +295,8 @@ def inbox(request):
     user = request.user
     if user_can_read(user):
         return redirect("dashboard:messages")
-
-    conversations = (
-        services.with_activity(services.visible_to(user), user)
-        .select_related("first_user__profile", "second_user__profile")
-        .order_by("-last_at", "-id")
-    )
-    can_find = not services.is_guest(user)
-    find = (request.GET.get("find") or "").strip()[:100] if can_find else ""
-    return render(
-        request,
-        "messaging/inbox.html",
-        {
-            "rows": [_visitor_row(conversation, user) for conversation in conversations],
-            "can_find": can_find,
-            "find_url": reverse("messaging:inbox"),
-            "find_query": find,
-            "find_short": 0 < len(find) < services.SEARCH_MIN_LENGTH,
-            "member_results": _member_rows(services.find_members(find, exclude=user)),
-        },
-    )
+    find = (request.GET.get("find") or "").strip()[:100]
+    return render(request, "messaging/inbox.html", _visitor_sidebar(user, find=find))
 
 
 @login_required
@@ -205,20 +319,28 @@ def thread(request, conversation_id):
         pk=conversation_id,
     )
     services.mark_read(conversation, user)
-    return render(
-        request,
-        "messaging/thread.html",
+    entries = [
+        _visitor_entry(message, conversation, user)
+        for message in conversation.messages.select_related("sender__profile")
+    ]
+    context = _visitor_sidebar(user, active_id=conversation.pk)
+    context.update(
         {
             "conversation": conversation,
             "title": _visitor_title(conversation, user),
-            "entries": [
-                _visitor_entry(message, conversation, user)
-                for message in conversation.messages.select_related("sender__profile")
-            ],
+            "subtitle": (
+                _("Conversation with the administrators")
+                if conversation.is_administrators
+                else _("Private conversation")
+            ),
+            "avatar": _visitor_avatar(conversation, user),
+            "days": _thread_days(entries),
             "can_reply": services.can_reply(conversation, user),
             "send_url": reverse("messaging:send", args=[conversation.pk]),
-        },
+            "max_length": MAX_MESSAGE_LENGTH,
+        }
     )
+    return render(request, "messaging/thread.html", context)
 
 
 @login_required
@@ -291,6 +413,10 @@ def manage_list(request):
     query = (request.GET.get("q") or "").strip()[:100]
     find = (request.GET.get("find") or "").strip()[:100] if can_write else ""
 
+    administrators = services.with_activity(
+        Conversation.objects.filter(second_user__isnull=True), user
+    )
+    direct = services.with_activity(Conversation.objects.filter(second_user__isnull=False), user)
     conversations = services.with_activity(Conversation.objects.all(), user).select_related(
         "first_user__profile", "second_user__profile"
     )
@@ -328,12 +454,12 @@ def manage_list(request):
             "find_query": find,
             "find_short": 0 < len(find) < services.SEARCH_MIN_LENGTH,
             "member_results": _member_rows(services.find_members(find)),
-            "administrators_total": services.with_activity(
-                Conversation.objects.filter(second_user__isnull=True), user
-            ).count(),
-            "direct_total": services.with_activity(
-                Conversation.objects.filter(second_user__isnull=False), user
-            ).count(),
+            "stats": {
+                "awaiting": administrators.filter(last_sender_id=F("first_user_id")).count(),
+                "unread": services.unread_count(user),
+                "administrators": administrators.count(),
+                "direct": direct.count(),
+            },
         },
     )
 
@@ -346,6 +472,7 @@ def manage_thread(request, conversation_id):
         pk=conversation_id,
     )
     services.mark_read(conversation, user)
+    stored = list(conversation.messages.select_related("sender__profile"))
     return render(
         request,
         "messaging/manage_thread.html",
@@ -358,11 +485,13 @@ def manage_thread(request, conversation_id):
                 if conversation.is_administrators
                 else _("Member to member")
             ),
-            "entries": [
-                _monitor_entry(message, conversation)
-                for message in conversation.messages.select_related("sender__profile")
-            ],
+            "days": _thread_days([_monitor_entry(message, conversation) for message in stored]),
+            "participants": _participants(conversation),
+            "message_count": len(stored),
+            "started_at": conversation.created_at,
+            "last_at": stored[-1].created_at if stored else None,
             "can_reply": services.can_reply(conversation, user),
             "send_url": reverse("messaging:send", args=[conversation.pk]),
+            "max_length": MAX_MESSAGE_LENGTH,
         },
     )

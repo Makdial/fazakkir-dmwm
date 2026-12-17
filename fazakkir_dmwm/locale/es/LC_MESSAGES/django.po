@@ -705,7 +705,7 @@ msgstr "Buscar"
 #: .\dashboard\templates\dashboard\comments.html:26
 #: .\dashboard\templates\dashboard\videos.html:77
 msgid "Clear"
-msgstr "Claro"
+msgstr "Borrar"
 
 #: .\dashboard\templates\dashboard\comments.html:34
 #: .\library\templates\library\manage_books.html:34
@@ -3839,7 +3839,7 @@ msgid "Added items appear on the left. Reorder them with the arrows, then Save."
 msgstr ""
 
 msgid "All"
-msgstr ""
+msgstr "Todos"
 
 msgid "All videos"
 msgstr ""
@@ -4776,3 +4776,69 @@ msgstr "%(admin)s con los administradores, %(direct)s entre miembros"
 
 msgid "Delete this category and its subcategories?"
 msgstr "¿Eliminar esta categoría y sus subcategorías?"
+
+msgid "Conversations"
+msgstr "Conversaciones"
+
+msgid "Support"
+msgstr "Atención"
+
+msgid "Members"
+msgstr "Miembros"
+
+msgid "Ask a question or send a request."
+msgstr "Haga una pregunta o envíe una solicitud."
+
+msgid "Private conversation"
+msgstr "Conversación privada"
+
+msgid "Your messages"
+msgstr "Sus mensajes"
+
+msgid "Choose a conversation on the left to read it."
+msgstr "Elija una conversación de la lista para leerla."
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "Intro para enviar, Mayús+Intro para un salto de línea"
+
+msgid "Shown to the visitor as Administrators."
+msgstr "El visitante lo verá como «Administradores»."
+
+msgid "Awaiting reply"
+msgstr "Pendiente de respuesta"
+
+msgid "Answered"
+msgstr "Respondido"
+
+msgid "For review"
+msgstr "Para revisar"
+
+msgid "Every conversation with the administrators and between members."
+msgstr "Todas las conversaciones con los administradores y entre miembros."
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Participants"
+msgstr "Participantes"
+
+msgid "Started"
+msgstr "Inicio"
+
+msgid "Total messages"
+msgstr "Total de mensajes"
+
+msgid "Back to messages"
+msgstr "Volver a los mensajes"
+
+msgid "Conversations between members are for review. Only members can reply in them."
+msgstr "Las conversaciones entre miembros son solo para revisar. Solo los miembros pueden responder en ellas."
+
+msgid "No conversations yet"
+msgstr "Todavía no hay conversaciones"
+
+msgid "Messages from visitors and members will appear here."
+msgstr "Aquí aparecerán los mensajes de visitantes y miembros."
+
+msgid "Find a member"
+msgstr "Buscar un miembro"

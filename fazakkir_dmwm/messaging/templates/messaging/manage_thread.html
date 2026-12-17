@@ -5,7 +5,6 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/social.css' %}">
-<link rel="stylesheet" href="{% static 'css/manage.css' %}">
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'css/messaging.css' %}">
 {% endblock %}
@@ -18,25 +17,60 @@
 
 {% include 'dashboard/_tabs.html' %}
 
-<p class="msg-back">
-    <a href="{% url 'dashboard:messages' %}" class="btn-small btn-outline">{% trans "Back" %}</a>
+<p class="msg-desk-back">
+    <a href="{% url 'dashboard:messages' %}" class="btn-small btn-outline">{% trans "Back to messages" %}</a>
 </p>
 
-<div class="msg-thread" id="msgThread">
-    {% include "messaging/_entries.html" with entries=entries %}
-</div>
+<div class="msg-desk-thread">
+    <section class="msg-desk-main" aria-label="{{ title }}">
+        <div class="msg-log" id="msgThread" role="log" aria-label="{{ title }}">
+            {% include "messaging/_log.html" with days=days %}
+        </div>
 
-{% if can_reply %}
-<form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
-    {% csrf_token %}
-    <textarea name="body" class="form-input" rows="2" maxlength="2000" required
-              aria-label="{% trans 'Write a message…' %}"
-              placeholder="{% trans 'Write a message…' %}"></textarea>
-    <button type="submit" class="btn-primary">{% trans "Send" %}</button>
-</form>
-{% else %}
-<p class="msg-note">{% trans "You can read this conversation but cannot reply to it." %}</p>
-{% endif %}
+        {% if can_reply %}
+            <form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
+                {% csrf_token %}
+                {% include "messaging/_composer.html" with desk=True %}
+            </form>
+        {% elif conversation.is_administrators %}
+            <p class="msg-note msg-note-bar">{% trans "You can read this conversation but cannot reply to it." %}</p>
+        {% else %}
+            <p class="msg-note msg-note-bar">{% trans "Conversations between members are for review. Only members can reply in them." %}</p>
+        {% endif %}
+    </section>
+
+    <aside class="msg-desk-info" aria-label="{% trans 'Details' %}">
+        <h2>{% trans "Details" %}</h2>
+        <dl class="msg-info">
+            <div>
+                <dt>{% trans "Conversation" %}</dt>
+                <dd>{{ subtitle }}</dd>
+            </div>
+            <div>
+                <dt>{% trans "Participants" %}</dt>
+                <dd class="msg-info-people">
+                    {% for person in participants %}
+                    <span class="msg-info-person">{% include "messaging/_avatar.html" with avatar=person.avatar size="msg-avatar-xs" %}{{ person.name }}</span>
+                    {% endfor %}
+                </dd>
+            </div>
+            <div>
+                <dt>{% trans "Started" %}</dt>
+                <dd><time datetime="{{ started_at|date:'c' }}">{{ started_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
+            </div>
+            {% if last_at %}
+            <div>
+                <dt>{% trans "Last activity" %}</dt>
+                <dd><time datetime="{{ last_at|date:'c' }}">{{ last_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
+            </div>
+            {% endif %}
+            <div>
+                <dt>{% trans "Total messages" %}</dt>
+                <dd>{{ message_count }}</dd>
+            </div>
+        </dl>
+    </aside>
+</div>
 {% endblock %}
 
 {% block extra_js %}

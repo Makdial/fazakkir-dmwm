@@ -1210,7 +1210,7 @@ msgid "Show"
 msgstr ""
 
 msgid "Today"
-msgstr ""
+msgstr "اليوم"
 
 msgid "Top played audio"
 msgstr ""
@@ -1765,7 +1765,7 @@ msgid "Admin Dashboard"
 msgstr ""
 
 msgid "All"
-msgstr ""
+msgstr "الكل"
 
 msgid "All books"
 msgstr ""
@@ -3114,3 +3114,69 @@ msgstr "%(admin)s مع المشرفين، و%(direct)s من عضو إلى عضو
 
 msgid "Delete this category and its subcategories?"
 msgstr "هل تريد حذف هذه الفئة وفئاتها الفرعية؟"
+
+msgid "Conversations"
+msgstr "المحادثات"
+
+msgid "Support"
+msgstr "الدعم"
+
+msgid "Members"
+msgstr "الأعضاء"
+
+msgid "Ask a question or send a request."
+msgstr "اطرح سؤالًا أو أرسل طلبًا."
+
+msgid "Private conversation"
+msgstr "محادثة خاصة"
+
+msgid "Your messages"
+msgstr "رسائلك"
+
+msgid "Choose a conversation on the left to read it."
+msgstr "اختر محادثة من القائمة لقراءتها."
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "اضغط Enter للإرسال، وShift+Enter لسطر جديد"
+
+msgid "Shown to the visitor as Administrators."
+msgstr "سيراها الزائر باسم «المشرفون»."
+
+msgid "Awaiting reply"
+msgstr "في انتظار الرد"
+
+msgid "Answered"
+msgstr "تم الرد"
+
+msgid "For review"
+msgstr "للمراجعة"
+
+msgid "Every conversation with the administrators and between members."
+msgstr "كل المحادثات مع المشرفين وبين الأعضاء."
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Participants"
+msgstr "المشاركون"
+
+msgid "Started"
+msgstr "البداية"
+
+msgid "Total messages"
+msgstr "عدد الرسائل"
+
+msgid "Back to messages"
+msgstr "العودة إلى الرسائل"
+
+msgid "Conversations between members are for review. Only members can reply in them."
+msgstr "المحادثات بين الأعضاء للاطلاع فقط، ولا يرد فيها إلا الأعضاء."
+
+msgid "No conversations yet"
+msgstr "لا توجد محادثات بعد"
+
+msgid "Messages from visitors and members will appear here."
+msgstr "ستظهر هنا رسائل الزوار والأعضاء."
+
+msgid "Find a member"
+msgstr "ابحث عن عضو"

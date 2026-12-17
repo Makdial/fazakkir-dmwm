@@ -9,54 +9,28 @@
 {% endblock %}
 
 {% block content %}
-<div class="section-header">
-    <h1>{% trans "Messages" %}</h1>
-    <p class="section-subtitle">
-        {% if can_find %}
-            {% trans "Message the administrators, or find a member and start a private conversation." %}
-        {% else %}
-            {% trans "Message the administrators. Their replies appear here." %}
-        {% endif %}
-    </p>
-</div>
+<div class="msg-app">
+    {% include "messaging/_sidebar.html" %}
 
-<div class="msg-page">
-    <form method="post" action="{% url 'messaging:administrators' %}" class="msg-toolbar">
-        {% csrf_token %}
-        <button type="submit" class="btn-primary">{% trans "Message the administrators" %}</button>
-    </form>
-
-    {% if can_find %}
-        {% include "messaging/_find_member.html" %}
-    {% endif %}
-
-    {% if rows %}
-        <ul class="msg-list">
-            {% for row in rows %}
-            <li>
-                <a href="{% url 'messaging:thread' row.conversation.pk %}"
-                   class="msg-row{% if row.unread %} is-unread{% endif %}">
-                    <span class="msg-avatar" aria-hidden="true">{{ row.initial }}</span>
-                    <span class="msg-row-body">
-                        <span class="msg-row-top">
-                            <span class="msg-row-title">{{ row.title }}</span>
-                            <time class="msg-row-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_at|date:"SHORT_DATETIME_FORMAT" }}</time>
-                        </span>
-                        <span class="msg-row-preview">
-                            {% if row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ row.preview|truncatechars:90 }}
-                        </span>
-                    </span>
-                    {% if row.unread %}<span class="msg-dot"><span class="msg-sr">{% trans "Unread" %}</span></span>{% endif %}
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    {% else %}
+    <section class="msg-pane msg-pane-empty" aria-label="{% trans 'Messages' %}">
         <div class="msg-empty">
-            <span class="msg-empty-icon" aria-hidden="true">✉️</span>
-            <h2>{% trans "No messages yet" %}</h2>
-            <p>{% trans "Conversations you start or receive will appear here." %}</p>
+            <span class="msg-empty-art" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H6l-2 2V4h16z"/></svg>
+            </span>
+            {% if rows %}
+                <h2>{% trans "Your messages" %}</h2>
+                <p>{% trans "Choose a conversation on the left to read it." %}</p>
+            {% else %}
+                <h2>{% trans "No messages yet" %}</h2>
+                <p>{% if can_find %}{% trans "Message the administrators, or find a member and start a private conversation." %}{% else %}{% trans "Message the administrators. Their replies appear here." %}{% endif %}</p>
+            {% endif %}
+            {% if not admin_thread %}
+                <form method="post" action="{% url 'messaging:administrators' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="msg-cta">{% trans "Message the administrators" %}</button>
+                </form>
+            {% endif %}
         </div>
-    {% endif %}
+    </section>
 </div>
 {% endblock %}

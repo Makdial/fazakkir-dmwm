@@ -1182,7 +1182,7 @@ msgid "Show"
 msgstr ""
 
 msgid "Today"
-msgstr ""
+msgstr "Today"
 
 msgid "Top played audio"
 msgstr ""
@@ -3070,3 +3070,69 @@ msgstr "%(admin)s with the administrators, %(direct)s member to member"
 
 msgid "Delete this category and its subcategories?"
 msgstr "Dindi kategori bii ak yi ci biir?"
+
+msgid "Conversations"
+msgstr "Conversations"
+
+msgid "Support"
+msgstr "Support"
+
+msgid "Members"
+msgstr "Members"
+
+msgid "Ask a question or send a request."
+msgstr "Ask a question or send a request."
+
+msgid "Private conversation"
+msgstr "Private conversation"
+
+msgid "Your messages"
+msgstr "Your messages"
+
+msgid "Choose a conversation on the left to read it."
+msgstr "Choose a conversation on the left to read it."
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "Enter to send, Shift+Enter for a new line"
+
+msgid "Shown to the visitor as Administrators."
+msgstr "Shown to the visitor as Administrators."
+
+msgid "Awaiting reply"
+msgstr "Awaiting reply"
+
+msgid "Answered"
+msgstr "Answered"
+
+msgid "For review"
+msgstr "For review"
+
+msgid "Every conversation with the administrators and between members."
+msgstr "Every conversation with the administrators and between members."
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Participants"
+msgstr "Participants"
+
+msgid "Started"
+msgstr "Started"
+
+msgid "Total messages"
+msgstr "Total messages"
+
+msgid "Back to messages"
+msgstr "Back to messages"
+
+msgid "Conversations between members are for review. Only members can reply in them."
+msgstr "Conversations between members are for review. Only members can reply in them."
+
+msgid "No conversations yet"
+msgstr "No conversations yet"
+
+msgid "Messages from visitors and members will appear here."
+msgstr "Messages from visitors and members will appear here."
+
+msgid "Find a member"
+msgstr "Find a member"

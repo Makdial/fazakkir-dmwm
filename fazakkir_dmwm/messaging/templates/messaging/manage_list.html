@@ -5,7 +5,6 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/social.css' %}">
-<link rel="stylesheet" href="{% static 'css/manage.css' %}">
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'css/messaging.css' %}">
 {% endblock %}
@@ -13,80 +12,98 @@
 {% block content %}
 <div class="section-header">
     <h1>{% trans "Messages" %}</h1>
-    <p class="section-subtitle">
-        {% blocktrans with admin=administrators_total direct=direct_total %}{{ admin }} with the administrators, {{ direct }} member to member{% endblocktrans %}
-    </p>
+    <p class="section-subtitle">{% trans "Every conversation with the administrators and between members." %}</p>
 </div>
 
 {% include 'dashboard/_tabs.html' %}
 
-<nav class="msg-filters" aria-label="{% trans 'Filter messages' %}">
-    {% for item in filters %}
-    <a href="{{ item.url }}" class="msg-filter{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
-    {% endfor %}
-</nav>
+<div class="msg-desk">
+    <div class="stat-grid msg-stats">
+        <div class="stat-card msg-stat{% if stats.awaiting %} is-alert{% endif %}">
+            <span class="stat-value">{{ stats.awaiting }}</span>
+            <span class="stat-label">{% trans "Awaiting reply" %}</span>
+        </div>
+        <div class="stat-card msg-stat">
+            <span class="stat-value">{{ stats.unread }}</span>
+            <span class="stat-label">{% trans "Unread" %}</span>
+        </div>
+        <div class="stat-card msg-stat">
+            <span class="stat-value">{{ stats.administrators }}</span>
+            <span class="stat-label">{% trans "With the administrators" %}</span>
+        </div>
+        <div class="stat-card msg-stat">
+            <span class="stat-value">{{ stats.direct }}</span>
+            <span class="stat-label">{% trans "Member to member" %}</span>
+        </div>
+    </div>
 
-<form method="get" class="msg-search" role="search">
-    <input type="hidden" name="kind" value="{{ kind }}">
-    <input type="search" name="q" value="{{ query }}" class="form-input"
-           placeholder="{% trans 'Search by name or message text' %}"
-           aria-label="{% trans 'Search by name or message text' %}">
-    <button type="submit" class="btn-small">{% trans "Search" %}</button>
-    {% if query %}<a href="{% url 'dashboard:messages' %}?kind={{ kind }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
-</form>
-
-{% if can_write %}
-<div class="dash-panel">
-    <h2>{% trans "Start a conversation with a member" %}</h2>
-    <p class="section-subtitle">{% trans "Opens a conversation with the administrators for that member." %}</p>
-    {% include "messaging/_find_member.html" %}
-</div>
-{% endif %}
-
-{% if rows %}
-<div class="manage-table-wrap">
-    <table class="manage-table">
-        <thead>
-            <tr>
-                <th>{% trans "Conversation" %}</th>
-                <th>{% trans "Latest message" %}</th>
-                <th>{% trans "Last activity" %}</th>
-                <th>{% trans "Status" %}</th>
-                <th class="col-actions">{% trans "Actions" %}</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in rows %}
-            <tr class="{% if row.unread %}is-unread{% endif %}">
-                <td>
-                    <strong>{{ row.title }}</strong>
-                    <span class="muted msg-caption">{{ row.caption }}</span>
-                </td>
-                <td>
-                    <span class="muted msg-caption">{{ row.by }}</span>
-                    {{ row.preview|truncatechars:120 }}
-                </td>
-                <td>{{ row.sent_at|date:"SHORT_DATETIME_FORMAT" }}</td>
-                <td>
-                    {% if row.is_administrators %}
-                        {% if row.unread %}<span class="msg-status-unread">{% trans "Unread" %}</span>{% else %}<span class="muted">{% trans "Read" %}</span>{% endif %}
-                    {% else %}
-                        <span class="muted">—</span>
-                    {% endif %}
-                </td>
-                <td class="col-actions">
-                    <a href="{% url 'dashboard:message_thread' row.conversation.pk %}" class="btn-small">{% trans "Open" %}</a>
-                </td>
-            </tr>
+    <div class="msg-desk-toolbar">
+        <nav class="msg-seg" aria-label="{% trans 'Filter messages' %}">
+            {% for item in filters %}
+            <a href="{{ item.url }}"{% if item.active %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a>
             {% endfor %}
-        </tbody>
-    </table>
+        </nav>
+
+        <form method="get" class="msg-desk-search" role="search">
+            <input type="hidden" name="kind" value="{{ kind }}">
+            <input type="search" name="q" value="{{ query }}" class="form-input"
+                   placeholder="{% trans 'Search by name or message text' %}"
+                   aria-label="{% trans 'Search by name or message text' %}">
+            <button type="submit" class="btn-small">{% trans "Search" %}</button>
+            {% if query %}<a href="{% url 'dashboard:messages' %}?kind={{ kind }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
+        </form>
+    </div>
+
+    {% if can_write %}
+    <details class="msg-start"{% if find_query %} open{% endif %}>
+        <summary>{% trans "Start a conversation with a member" %}</summary>
+        <div class="msg-start-body">
+            <p class="msg-note">{% trans "Opens a conversation with the administrators for that member." %}</p>
+            {% include "messaging/_find_member.html" %}
+            {% include "messaging/_member_results.html" %}
+        </div>
+    </details>
+    {% endif %}
+
+    {% if rows %}
+    <ul class="msg-desk-list">
+        {% for row in rows %}
+        <li>
+            <a href="{% url 'dashboard:message_thread' row.conversation.pk %}" class="msg-desk-row{% if row.unread %} is-unread{% endif %}">
+                <span class="msg-desk-people">
+                    <span class="msg-stack">
+                        {% for avatar in row.avatars %}{% include "messaging/_avatar.html" with size="msg-avatar-sm" %}{% endfor %}
+                    </span>
+                    <span class="msg-desk-names">
+                        <span class="msg-desk-title">{{ row.title }}</span>
+                        <span class="msg-desk-caption">{{ row.caption }}</span>
+                    </span>
+                </span>
+                <span class="msg-desk-latest">
+                    <span class="msg-desk-by">{{ row.by }}</span>
+                    <span class="msg-desk-preview">{% if row.unread %}<span class="msg-dot"><span class="msg-sr">{% trans "Unread" %}</span></span>{% endif %}{{ row.preview|truncatechars:120 }}</span>
+                </span>
+                <span class="msg-desk-side">
+                    <span class="msg-pill is-{{ row.status }}">{% if row.status == "awaiting" %}{% trans "Awaiting reply" %}{% elif row.status == "answered" %}{% trans "Answered" %}{% else %}{% trans "For review" %}{% endif %}</span>
+                    <time class="msg-desk-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_label }}</time>
+                </span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="msg-empty">
+        <span class="msg-empty-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H6l-2 2V4h16z"/></svg>
+        </span>
+        {% if query or kind != "all" %}
+            <h2>{% trans "No messages found" %}</h2>
+            <p>{% trans "Nothing matches these filters." %}</p>
+        {% else %}
+            <h2>{% trans "No conversations yet" %}</h2>
+            <p>{% trans "Messages from visitors and members will appear here." %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
 </div>
-{% else %}
-<div class="msg-empty">
-    <span class="msg-empty-icon" aria-hidden="true">✉️</span>
-    <h2>{% trans "No messages found" %}</h2>
-    <p>{% trans "Nothing matches these filters." %}</p>
-</div>
-{% endif %}
 {% endblock %}
