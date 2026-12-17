@@ -39,6 +39,42 @@ def no_sound(source, dest):
     return False
 
 
+class ShortsBackgroundTests(TestCase):
+    """The Shorts page uses the DMWM North America poster as its full backdrop."""
+
+    def setUp(self):
+        self.project = Path(__file__).resolve().parent.parent
+        self.css = (self.project / "static" / "css" / "shorts.css").read_text(
+            encoding="utf-8"
+        )
+
+    def test_the_shorts_page_loads_the_poster_asset(self):
+        self.assertTrue(
+            (self.project / "static" / "img" / "shorts-bg.jpg").is_file()
+        )
+        response = self.client.get(reverse("shorts:list"))
+        self.assertContains(response, "shorts-immersive")
+
+    def test_the_poster_covers_the_whole_page(self):
+        self.assertIn('url("../img/shorts-bg.jpg")', self.css)
+        self.assertRegex(
+            self.css,
+            r"body\.shorts-immersive\s*\{[^}]*center center / cover no-repeat",
+        )
+
+    def test_the_feed_and_slides_let_the_poster_show_around_the_video(self):
+        self.assertRegex(
+            self.css, r"\.shorts-feed\s*\{[^}]*background:\s*transparent"
+        )
+        self.assertRegex(
+            self.css, r"\.short-slide\s*\{[^}]*background:\s*transparent"
+        )
+        self.assertRegex(
+            self.css,
+            r"\.short-detail-page\s*\{[^}]*background:\s*transparent",
+        )
+
+
 class ShortsSoundTests(TestCase):
     def setUp(self):
         user = User.objects.create_user("maker", password="pw12345678")

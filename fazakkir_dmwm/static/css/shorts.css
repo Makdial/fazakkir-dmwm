@@ -1,7 +1,13 @@
 /* YouTube-Shorts-style vertical feed */
 body.shorts-immersive .navbar { display: none; }
 body.shorts-immersive .main-content { padding: 0; margin: 0; max-width: none; }
-body.shorts-immersive { overflow: hidden; }
+body.shorts-immersive {
+    overflow: hidden;
+    /* The DMWM North America poster fills the whole page behind the feed. The
+       body itself never scrolls (the feed does), so the artwork stays put
+       while the visitor moves from one short to the next. */
+    background: #04140d url("../img/shorts-bg.jpg") center center / cover no-repeat;
+}
 
 .shorts-topbar {
     position: fixed;
@@ -76,7 +82,7 @@ body.shorts-immersive { overflow: hidden; }
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
-    background: #000;
+    background: transparent;
     /* hide scrollbar */
     scrollbar-width: none;
 }
@@ -91,7 +97,7 @@ body.shorts-immersive { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #000;
+    background: transparent;
     overflow: hidden;
 }
 
@@ -240,6 +246,9 @@ body.shorts-immersive { overflow: hidden; }
     height: 100dvh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; color: #fff; text-align: center;
     padding: 24px;
+    /* Keeps the message readable over the poster without hiding it. */
+    background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.2) 45%, rgba(0,0,0,0) 72%);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
 }
 .shorts-empty .empty-icon { font-size: 64px; margin-bottom: 16px; }
 
@@ -306,15 +315,15 @@ body.shorts-immersive { overflow: hidden; }
 .short-comments-backdrop.open { opacity: 1; pointer-events: auto; }
 
 /* light theme overrides */
-[data-theme="light"] .shorts-feed { background: #f2f2f2; }
-[data-theme="light"] .short-slide { background: #000; }
+[data-theme="light"] .shorts-feed { background: transparent; }
+[data-theme="light"] .short-slide { background: transparent; }
 [data-theme="light"] .short-comments-drawer { background: #fff; color: #000; }
 [data-theme="light"] .short-comments-header { border-color: #eee; }
 [data-theme="light"] .short-comments-form input { background: #f2f2f2; color: #000; border-color: #ddd; }
 [data-theme="light"] .short-comment .avatar { background: #eee; color: #000; }
 
 /* detail page single player */
-.short-detail-page { height: 100dvh; background: #000; position: relative; }
+.short-detail-page { height: 100dvh; background: transparent; position: relative; }
 .short-detail-page .short-video-wrap { max-width: 420px; height: 100dvh; margin: 0 auto; }
 
 /* upload page */
