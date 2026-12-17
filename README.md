@@ -578,7 +578,11 @@ Open **Dashboard** (`/manage/`) to see, at a glance:
 - tabs to manage **videos**, **comments** and **users** (deletes here go through
   the same code as the rest of the site, so the database and R2 stay in sync);
 - on the **Videos** tab, the MP3 state of every video and a one-click
-  **Generate missing MP3s** run (see [Automatic MP3 conversion](#automatic-mp3-conversion)).
+  **Generate missing MP3s** run (see [Automatic MP3 conversion](#automatic-mp3-conversion));
+- on the **Usage** tab, daily active users, top videos and where visitors
+  (guests included) use the app, estimated from their IP address. The map and
+  country/continent breakdown are shown to administrators only and are never
+  included in the pages or live updates sent to guests and members.
 
 The **Alerts** panel (read & write staff) lets you set the quota, the alert
 threshold and the notification email, and send a test email.

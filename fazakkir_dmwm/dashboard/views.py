@@ -21,6 +21,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext, gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from core.permissions import read_required, write_required
@@ -760,9 +761,16 @@ def audio_status(request):
     )
 
 
+@never_cache
 @read_required
 def usage(request):
-    """Daily usage: active users (guest vs registered) and top played videos."""
+    """Daily usage: active users (guest vs registered) and top played videos.
+
+    The visitor country/continent breakdown and map on this page are for
+    administrators only. Members and guests must never receive them: the
+    ``read_required`` gate keeps them out and ``never_cache`` stops a shared
+    browser or proxy from replaying the page to another visitor.
+    """
     today = timezone.localdate()
     date_str = (request.GET.get("date") or "").strip()
     try:
