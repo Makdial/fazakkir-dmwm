@@ -382,6 +382,9 @@ a status for every thread: *Awaiting reply* when the visitor wrote last, *Answer
 staff did. Conversations between members are private to the two members and are not
 shown on the desk. Read & write staff can reply to threads with the administrators and
 start a conversation with a member. Read-only staff can read those threads but not reply.
+The desk also lists every guest visitor, online or offline, with the time they spent on
+the platform, their country and continent (estimated from their IP address) and the
+videos or audio they played. That list is visible to administrators only.
 Messages older than a week are deleted automatically from the database, along
 with their stored voice notes. A background sweep runs on startup and then
 hourly; set `MESSAGE_RETENTION_DAYS` to change the period (7 by default, `0`

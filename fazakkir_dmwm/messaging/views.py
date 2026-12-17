@@ -6,6 +6,7 @@ conversations written to the administrators.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -20,6 +21,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format, time_format
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from core.permissions import login_required, read_required, user_can_read, user_can_write
@@ -383,6 +385,105 @@ def _manage_filters(active: str, query: str) -> list[dict]:
     ]
 
 
+def _online_time_label(seconds: int, online: bool) -> str:
+    """How long a guest has been on the platform, or "" when never recorded."""
+    if not online and seconds <= 0:
+        return ""
+    if seconds < 60:
+        return _("Less than a minute")
+    minutes = seconds // 60
+    if minutes < 60:
+        return _("%(minutes)s min") % {"minutes": minutes}
+    hours, minutes = divmod(minutes, 60)
+    return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
+
+
+def _guest_rows(now) -> list[dict]:
+    """Every guest account with presence, location and the recordings they played.
+
+    Location comes from the guest's latest recorded view/audio play, falling
+    back to the location saved on their profile when they first visited.
+    """
+    from accounts.models import Profile
+    from accounts.presence import ONLINE_WINDOW
+    from dashboard.models import ActivityLog
+
+    profiles = list(
+        Profile.objects.filter(is_guest=True)
+        .select_related("user")
+        .order_by("-last_active", "-created_at", "-pk")
+    )
+    logs_by_user = defaultdict(list)
+    latest_log_at = {}
+    latest_location = {}
+    if profiles:
+        logs = (
+            ActivityLog.objects.filter(user_id__in=[p.user_id for p in profiles])
+            .select_related("video")
+            .order_by("-created_at", "-pk")
+        )
+        for log in logs:
+            logs_by_user[log.user_id].append(log)
+            latest_log_at.setdefault(log.user_id, log.created_at)
+            country = (log.country or "").strip()
+            continent = (log.continent or "").strip()
+            if log.user_id not in latest_location and (country or continent):
+                latest_location[log.user_id] = (country, continent)
+
+    rows = []
+    for profile in profiles:
+        user = profile.user
+        moments = [
+            moment
+            for moment in (
+                profile.last_active,
+                latest_log_at.get(user.pk),
+                profile.last_seen,
+            )
+            if moment is not None
+        ]
+        last_active = max(moments) if moments else None
+        online = bool(last_active and last_active >= now - ONLINE_WINDOW)
+        seconds = profile.online_seconds or 0
+        if online and profile.last_active:
+            seconds += max(0, int((now - profile.last_active).total_seconds()))
+        country, continent = latest_location.get(user.pk, ("", ""))
+        if not country and not continent:
+            country = (profile.country or "").strip()
+            continent = (profile.continent or "").strip()
+        name = _("Guest #%(number)s") % {"number": user.pk}
+        rows.append(
+            {
+                "id": user.pk,
+                "name": name,
+                "avatar": _avatar_for(name),
+                "created_at": profile.created_at,
+                "last_active": last_active,
+                "online": online,
+                "online_label": _online_time_label(seconds, online),
+                "country": country,
+                "continent": continent,
+                "activities": [
+                    {
+                        "kind": log.kind,
+                        "video_id": log.video_id,
+                        "title": log.video.title if log.video_id else "",
+                        "at": log.created_at,
+                    }
+                    for log in logs_by_user.get(user.pk, [])
+                ],
+            }
+        )
+    rows.sort(
+        key=lambda row: (
+            not row["online"],
+            -(row["last_active"].timestamp() if row["last_active"] else 0),
+            row["id"],
+        )
+    )
+    return rows
+
+
 @login_required
 def inbox(request):
     user = request.user
@@ -660,10 +761,12 @@ def start(request):
     return redirect("messaging:thread", conversation.pk)
 
 
+@never_cache
 @read_required
 def manage_list(request):
     user = request.user
     can_write = user_can_write(user)
+    guests = _guest_rows(timezone.now())
     kind = request.GET.get("kind") or "all"
     if kind not in MANAGE_FILTERS:
         kind = "all"
@@ -706,6 +809,8 @@ def manage_list(request):
                 "unread": services.unread_count(user),
                 "administrators": administrators.count(),
             },
+            "guests": guests,
+            "guests_online": sum(1 for guest in guests if guest["online"]),
         },
     )
 

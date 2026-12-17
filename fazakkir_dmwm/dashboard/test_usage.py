@@ -158,6 +158,31 @@ class VisitorLocationPrivacyTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response["Location"])
 
+    def test_administrators_see_guest_locations_on_the_messages_desk(self):
+        for account in (self.admin, self.reader):
+            with self.subTest(account=account.username):
+                self.client.force_login(account)
+                response = self.client.get(reverse("dashboard:messages"))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Guinea")
+                self.assertContains(response, "Africa")
+                cache_control = response["Cache-Control"]
+                self.assertIn("private", cache_control)
+                self.assertIn("no-store", cache_control)
+
+    def test_members_and_guests_cannot_open_the_messages_desk_guest_list(self):
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("Guinea", response.content.decode())
+        self.assertNotIn("Africa", response.content.decode())
+
+        self.client.force_login(self.guest)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+        self.assertNotIn("Guinea", response.content.decode())
+
     def test_messaging_pages_and_updates_never_reveal_guest_locations(self):
         conversation = messaging_services.direct_thread(self.member, self.guest)
         self.message = messaging_services.send(conversation, self.guest, "Hello")

@@ -44,6 +44,13 @@ class Profile(models.Model):
     # Touched while a visitor is on the messages page, so other visitors can see
     # who is online and start a chat with them.
     last_seen = models.DateTimeField(null=True, blank=True, db_index=True)
+    # Platform-wide activity for guests, used by the administrator messages
+    # desk to list guests online and offline, how long they stayed and where
+    # they are from (estimated from their IP address).
+    last_active = models.DateTimeField(null=True, blank=True, db_index=True)
+    online_seconds = models.PositiveIntegerField(default=0)
+    country = models.CharField(max_length=64, blank=True, default="")
+    continent = models.CharField(max_length=64, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

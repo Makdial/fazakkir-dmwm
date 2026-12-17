@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from accounts.guests import create_guest_user
 from accounts.models import Profile
+from dashboard.models import ActivityLog
 from videos.models import Orator, Video
 
 from . import audio, links, retention, services
@@ -1180,6 +1181,166 @@ class PresenceTests(TestCase):
         response = self.client.get(reverse("messaging:inbox"))
         self.assertTrue(response.context["rows"][0]["online"])
         self.assertContains(response, 'aria-label="Online"')
+
+
+class GuestRosterTests(TestCase):
+    """The administrator messages desk lists every guest with their activity."""
+
+    def setUp(self):
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.reader = make_staff("reader", Profile.Access.READ)
+        self.member = make_member("ali", "Ali")
+        self.guest = create_guest_user()
+        self.quiet = create_guest_user()
+        self.video = Video.objects.create(
+            user=self.admin,
+            title="Morning lesson",
+            file_id="videos/morning.mp4",
+            video_url="https://example.com/morning.mp4",
+        )
+        now = timezone.now()
+        Profile.objects.filter(user=self.guest).update(
+            last_active=now - timedelta(seconds=5),
+            online_seconds=90,
+            country="Senegal",
+            continent="Africa",
+        )
+        Profile.objects.filter(user=self.quiet).update(
+            last_active=now - timedelta(hours=3),
+            online_seconds=30,
+            country="France",
+            continent="Europe",
+        )
+        ActivityLog.objects.create(
+            user=self.guest,
+            video=self.video,
+            kind=ActivityLog.KIND_VIEW,
+            country="Guinea",
+            continent="Africa",
+        )
+        ActivityLog.objects.create(
+            user=self.guest,
+            video=self.video,
+            kind=ActivityLog.KIND_AUDIO,
+            country="Guinea",
+            continent="Africa",
+        )
+
+    def guests(self, response):
+        return {row["id"]: row for row in response.context["guests"]}
+
+    def test_desk_lists_all_guests_with_status_time_location_and_plays(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 200)
+        rows = self.guests(response)
+        self.assertEqual(set(rows), {self.guest.pk, self.quiet.pk})
+        self.assertEqual(response.context["guests"][0]["id"], self.guest.pk)
+
+        online_guest = rows[self.guest.pk]
+        self.assertTrue(online_guest["online"])
+        guest_label = services.display_name(User.objects.get(pk=self.guest.pk))
+        self.assertEqual(online_guest["name"], guest_label)
+        self.assertEqual(online_guest["online_label"], "1 min")
+        self.assertEqual(online_guest["country"], "Guinea")
+        self.assertEqual(online_guest["continent"], "Africa")
+        self.assertEqual(
+            [(item["kind"], item["title"]) for item in online_guest["activities"]],
+            [
+                (ActivityLog.KIND_AUDIO, "Morning lesson"),
+                (ActivityLog.KIND_VIEW, "Morning lesson"),
+            ],
+        )
+
+        offline_guest = rows[self.quiet.pk]
+        self.assertFalse(offline_guest["online"])
+        self.assertEqual(offline_guest["online_label"], "Less than a minute")
+        self.assertEqual(offline_guest["country"], "France")
+        self.assertEqual(offline_guest["continent"], "Europe")
+        self.assertEqual(offline_guest["activities"], [])
+
+        self.assertContains(response, "Guests on the platform")
+        self.assertContains(response, guest_label)
+        self.assertContains(response, services.display_name(User.objects.get(pk=self.quiet.pk)))
+        self.assertContains(response, "Morning lesson")
+        self.assertContains(response, "Guinea")
+        self.assertContains(response, "Africa")
+        self.assertContains(response, "France")
+        self.assertContains(response, "Europe")
+        self.assertContains(response, "No activity yet.")
+        self.assertIn("private", response["Cache-Control"])
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_read_only_staff_also_see_the_guest_list(self):
+        self.client.force_login(self.reader)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Guinea")
+        self.assertEqual(response.context["guests_online"], 1)
+
+    def test_members_and_guests_cannot_open_the_guest_list(self):
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("Guinea", response.content.decode())
+
+        self.client.force_login(self.guest)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+        self.assertNotIn("Guinea", response.content.decode())
+
+    def test_visiting_any_page_marks_a_guest_active_and_remembers_location(self):
+        visitor = create_guest_user()
+        self.client.force_login(visitor)
+        self.client.get(reverse("videos:list"))
+        profile = Profile.objects.get(user=visitor)
+        self.assertIsNotNone(profile.last_active)
+        self.assertEqual(profile.country, "Local")
+        self.assertEqual(profile.continent, "Local")
+        # The visitor messenger's own online list still needs the Messages page.
+        self.assertIsNone(profile.last_seen)
+        self.assertFalse(services.is_online(visitor))
+
+    def test_guest_time_online_accumulates_between_requests(self):
+        self.client.force_login(self.guest)
+        Profile.objects.filter(user=self.guest).update(
+            last_active=timezone.now() - timedelta(seconds=30),
+            online_seconds=10,
+        )
+        self.client.get(reverse("videos:list"))
+        profile = Profile.objects.get(user=self.guest)
+        self.assertGreaterEqual(profile.online_seconds, 40)
+        self.assertLess(profile.online_seconds, 50)
+        self.assertGreater(profile.last_active, timezone.now() - timedelta(seconds=5))
+
+    def test_quick_repeat_requests_do_not_double_count(self):
+        self.client.force_login(self.guest)
+        self.client.get(reverse("videos:list"))
+        first = Profile.objects.get(user=self.guest)
+        self.client.get(reverse("videos:list"))
+        second = Profile.objects.get(user=self.guest)
+        self.assertEqual(second.online_seconds, first.online_seconds)
+        self.assertEqual(second.last_active, first.last_active)
+
+    def test_a_long_gap_starts_a_new_visit_without_counting_it(self):
+        self.client.force_login(self.guest)
+        Profile.objects.filter(user=self.guest).update(
+            last_active=timezone.now() - timedelta(days=1),
+            online_seconds=25,
+        )
+        self.client.get(reverse("videos:list"))
+        profile = Profile.objects.get(user=self.guest)
+        self.assertEqual(profile.online_seconds, 25)
+        self.assertGreater(profile.last_active, timezone.now() - timedelta(seconds=5))
+
+    def test_members_are_not_listed_as_guests_or_tracked(self):
+        self.client.force_login(self.member)
+        self.client.get(reverse("videos:list"))
+        self.assertIsNone(Profile.objects.get(user=self.member).last_active)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertNotIn(self.member.pk, self.guests(response))
 
 
 class AudioSniffTests(TestCase):

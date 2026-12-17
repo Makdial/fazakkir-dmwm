@@ -4,6 +4,7 @@ from __future__ import annotations
 from django.contrib.auth import logout
 
 from .guests import is_guest_user, login_guest
+from .presence import touch_guest_activity
 
 # On these prefixes a guest must step aside so an administrator can sign in.
 # No guest account is created here.
@@ -71,6 +72,7 @@ class GuestAccessMiddleware:
 
         user = getattr(request, "user", None)
         if not user or not user.is_authenticated:
-            login_guest(request)
+            user = login_guest(request)
+        touch_guest_activity(user, request)
 
         return self.get_response(request)

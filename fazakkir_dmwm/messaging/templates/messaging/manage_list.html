@@ -101,5 +101,77 @@
         {% endif %}
     </div>
     {% endif %}
+
+    <section class="msg-guests" aria-labelledby="msgGuestsTitle">
+        <div class="msg-guests-head">
+            <div>
+                <h2 class="msg-guests-title" id="msgGuestsTitle">{% trans "Guests on the platform" %}</h2>
+                <p class="msg-note">{% trans "Every guest visitor, online or offline, with their time on the platform, location and what they played." %}</p>
+            </div>
+            <div class="msg-guests-counts">
+                <span class="msg-pill is-online"><strong>{{ guests_online }}</strong> {% trans "Online" %}</span>
+                <span class="msg-pill"><strong>{{ guests|length }}</strong> {% trans "Guests" %}</span>
+            </div>
+        </div>
+
+        {% if guests %}
+        <ul class="msg-guest-list">
+            {% for guest in guests %}
+            <li class="msg-guest">
+                <div class="msg-guest-head">
+                    <span class="msg-guest-who">
+                        {% include "messaging/_avatar.html" with avatar=guest.avatar size="msg-avatar-sm" %}
+                        <span class="msg-guest-name">
+                            <strong>{{ guest.name }}</strong>
+                            <span class="msg-guest-meta">{% trans "First seen" %} <time datetime="{{ guest.created_at|date:'c' }}">{{ guest.created_at|date:"SHORT_DATETIME_FORMAT" }}</time></span>
+                        </span>
+                    </span>
+                    <span class="msg-pill {% if guest.online %}is-online{% else %}is-offline{% endif %}">{% if guest.online %}{% trans "Online" %}{% else %}{% trans "Offline" %}{% endif %}</span>
+                </div>
+
+                <dl class="msg-guest-facts">
+                    <div>
+                        <dt>{% trans "Time online" %}</dt>
+                        <dd>{% if guest.online_label %}{{ guest.online_label }}{% else %}<span class="msg-guest-meta">—</span>{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>{% trans "Last active" %}</dt>
+                        <dd>{% if guest.last_active %}<time datetime="{{ guest.last_active|date:'c' }}">{{ guest.last_active|date:"SHORT_DATETIME_FORMAT" }}</time>{% else %}<span class="msg-guest-meta">—</span>{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>{% trans "Location" %}</dt>
+                        <dd>
+                            {% if guest.country or guest.continent %}
+                                {{ guest.country }}{% if guest.country and guest.continent %} · {% endif %}{{ guest.continent }}
+                            {% else %}
+                                <span class="msg-guest-meta">—</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="msg-guest-activity">
+                    <h3>{% trans "Video or audio played" %}</h3>
+                    {% if guest.activities %}
+                    <ul class="msg-guest-activity-list">
+                        {% for item in guest.activities %}
+                        <li class="msg-guest-activity-item">
+                            <span class="msg-kind{% if item.kind == 'audio' %} is-audio{% endif %}">{% if item.kind == "audio" %}{% trans "Audio" %}{% else %}{% trans "Video" %}{% endif %}</span>
+                            {% if item.video_id %}<a href="{% url 'videos:detail' item.video_id %}">{{ item.title }}</a>{% else %}{% trans "Deleted video" %}{% endif %}
+                            <time datetime="{{ item.at|date:'c' }}">{{ item.at|date:"SHORT_DATETIME_FORMAT" }}</time>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="msg-guest-meta">{% trans "No activity yet." %}</p>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="msg-note">{% trans "No guests have visited yet." %}</p>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

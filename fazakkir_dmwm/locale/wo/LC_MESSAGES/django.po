@@ -3228,3 +3228,39 @@ msgid "%(counter)s person online"
 msgid_plural "%(counter)s people online"
 msgstr[0] "%(counter)s person online"
 msgstr[1] "%(counter)s people online"
+
+msgid "Guests on the platform"
+msgstr "Invités yi ci plateforme bi"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played."
+msgstr "Invités yépp, online walla offline, ak jamono bi leen ci plateforme bi, fu leen nekk ak li leen def."
+
+msgid "First seen"
+msgstr "Gis bu njëkk"
+
+msgid "Last active"
+msgstr "Aktivite bu mujj"
+
+msgid "Time online"
+msgstr "Jamono online"
+
+msgid "Location"
+msgstr "Bérab"
+
+msgid "Video or audio played"
+msgstr "Vidéo walla audio yu ñu def"
+
+msgid "No activity yet."
+msgstr "Amul aktivite ba leegi."
+
+msgid "No guests have visited yet."
+msgstr "Amul invités yu ñu visited ba leegi."
+
+msgid "Less than a minute"
+msgstr "Lu gaa ngi wàññ ci benn minut"
+
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"

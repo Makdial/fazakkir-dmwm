@@ -4933,3 +4933,39 @@ msgid "%(counter)s person online"
 msgid_plural "%(counter)s people online"
 msgstr[0] "%(counter)s persona online"
 msgstr[1] "%(counter)s persone online"
+
+msgid "Guests on the platform"
+msgstr "Ospiti sulla piattaforma"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played."
+msgstr "Ogni visitatore ospite, online o offline, con il tempo trascorso sulla piattaforma, la posizione e ciò che ha ascoltato."
+
+msgid "First seen"
+msgstr "Prima visita"
+
+msgid "Last active"
+msgstr "Ultima attività"
+
+msgid "Time online"
+msgstr "Tempo online"
+
+msgid "Location"
+msgstr "Posizione"
+
+msgid "Video or audio played"
+msgstr "Video o audio ascoltati"
+
+msgid "No activity yet."
+msgstr "Ancora nessuna attività."
+
+msgid "No guests have visited yet."
+msgstr "Nessun ospite ha ancora visitato il sito."
+
+msgid "Less than a minute"
+msgstr "Meno di un minuto"
+
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"

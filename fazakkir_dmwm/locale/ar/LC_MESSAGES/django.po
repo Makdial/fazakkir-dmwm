@@ -3276,3 +3276,39 @@ msgstr[2] "شخصان متصلان الآن"
 msgstr[3] "%(counter)s أشخاص متصلون الآن"
 msgstr[4] "%(counter)s شخصًا متصلًا الآن"
 msgstr[5] "%(counter)s شخص متصل الآن"
+
+msgid "Guests on the platform"
+msgstr "الضيوف على المنصة"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played."
+msgstr "كل زائر ضيف، متصلًا كان أو غير متصل، مع مدة وجوده على المنصة وموقعه وما استمع إليه."
+
+msgid "First seen"
+msgstr "أول زيارة"
+
+msgid "Last active"
+msgstr "آخر نشاط"
+
+msgid "Time online"
+msgstr "مدة الاتصال"
+
+msgid "Location"
+msgstr "الموقع"
+
+msgid "Video or audio played"
+msgstr "الفيديو أو الصوت الذي استمع إليه"
+
+msgid "No activity yet."
+msgstr "لا يوجد نشاط بعد."
+
+msgid "No guests have visited yet."
+msgstr "لم يزر أي ضيف بعد."
+
+msgid "Less than a minute"
+msgstr "أقل من دقيقة"
+
+msgid "%(minutes)s min"
+msgstr "%(minutes)s د"
+
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s س %(minutes)s د"
