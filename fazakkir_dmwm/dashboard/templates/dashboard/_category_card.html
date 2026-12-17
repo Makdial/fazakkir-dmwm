@@ -1,0 +1,82 @@
+{% load i18n %}
+{% with category=row.category %}
+<div class="dash-card category-card{% if row.depth %} category-card-subcategory{% endif %}" data-category-card="{{ category.id }}">
+    <form method="post" action="{% url 'dashboard:category_update' category.id %}" class="category-form" data-category="{{ category.id }}">
+        {% csrf_token %}
+        <div class="category-header">
+            <label class="category-field category-field-name">
+                <span class="category-field-label">{% trans "Category name" %}</span>
+                <input type="text" name="name" class="form-input category-name" value="{{ category.name }}" required>
+            </label>
+            <label class="category-field category-field-parent">
+                <span class="category-field-label">{% trans "Parent category" %}</span>
+                <select name="parent" class="form-input">
+                    <option value="">{% trans "Top level" %}</option>
+                    {% for option in row.parent_options %}
+                    <option value="{{ option.id }}"{% if category.parent_id == option.id %} selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="category-field category-field-order">
+                <span class="category-field-label">{% trans "Display order" %}</span>
+                <input type="number" name="order" class="form-input" value="{{ category.order }}">
+            </label>
+            <div class="category-actions">
+                <button type="submit" class="btn-small">{% trans "Save" %}</button>
+                <button type="button" class="btn-small btn-outline" data-add-subcategory="{{ category.id }}">{% trans "Add subcategory" %}</button>
+                <button type="submit" formaction="{% url 'dashboard:category_delete' category.id %}" class="btn-small btn-danger" onclick="return confirm('{% if row.has_children %}{% trans 'Delete this category and its subcategories?' %}{% else %}{% trans 'Delete this category?' %}{% endif %}')">{% trans "Delete" %}</button>
+            </div>
+        </div>
+        {% if row.depth %}
+        <p class="category-path">{{ row.path }}</p>
+        {% endif %}
+
+        <div class="category-body">
+            <div class="category-column">
+                <h3>{% trans "In this category" %}</h3>
+                <ul class="ordered-list" data-list="{{ category.id }}">
+                    {% for vid in category.video_order %}
+                        {% for video in videos %}
+                            {% if video.id == vid %}
+                            <li data-id="{{ video.id }}" title="{{ video.title }}">
+                                <span class="video-title">{{ video.title }}</span>
+                                <span class="video-actions">
+                                    <button type="button" class="move-up" title="{% trans 'Move up' %}">↑</button>
+                                    <button type="button" class="move-down" title="{% trans 'Move down' %}">↓</button>
+                                    <button type="button" class="remove" title="{% trans 'Remove' %}">✕</button>
+                                </span>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                    {% empty %}
+                    <li class="empty-placeholder">{% trans "No videos yet. Add some from the right." %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="category-column">
+                <h3>{% trans "Add videos / audio" %}</h3>
+                <div class="add-row">
+                    <select class="form-input" data-available="{{ category.id }}" multiple size="8" style="width:100%;min-height:160px">
+                        {% for video in videos %}
+                        <option value="{{ video.id }}" title="{{ video.title }}">{{ video.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn-small" data-add="{{ category.id }}">{% trans "Add selected" %}</button>
+                </div>
+                <p class="dash-hint">{% trans "Added items appear on the left. Reorder them with the arrows, then Save." %}</p>
+            </div>
+        </div>
+
+        <input type="hidden" name="ordered_videos" class="ordered-input" data-ordered="{{ category.id }}" value="{{ category.video_order|join:',' }}">
+    </form>
+
+    {% if row.children %}
+    <div class="category-children" data-children-of="{{ category.id }}">
+        {% for child in row.children %}
+            {% include "dashboard/_category_card.html" with row=child %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endwith %}

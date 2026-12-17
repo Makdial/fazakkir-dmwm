@@ -45,80 +45,8 @@
     </form>
 </div>
 
-{% for row in category_rows %}
-{% with category=row.category %}
-<div class="dash-card category-card{% if row.depth %} category-card-subcategory{% endif %}"{% if row.indent_style %} style="{{ row.indent_style }}"{% endif %}>
-    <form method="post" action="{% url 'dashboard:category_update' category.id %}" class="category-form" data-category="{{ category.id }}">
-        {% csrf_token %}
-        <div class="category-header">
-            <label class="category-field category-field-name">
-                <span class="category-field-label">{% trans "Category name" %}</span>
-                <input type="text" name="name" class="form-input category-name" value="{{ category.name }}" required>
-            </label>
-            <label class="category-field category-field-parent">
-                <span class="category-field-label">{% trans "Parent category" %}</span>
-                <select name="parent" class="form-input">
-                    <option value="">{% trans "Top level" %}</option>
-                    {% for option in row.parent_options %}
-                    <option value="{{ option.id }}"{% if category.parent_id == option.id %} selected{% endif %}>{{ option.label }}</option>
-                    {% endfor %}
-                </select>
-            </label>
-            <label class="category-field category-field-order">
-                <span class="category-field-label">{% trans "Display order" %}</span>
-                <input type="number" name="order" class="form-input" value="{{ category.order }}">
-            </label>
-            <div class="category-actions">
-                <button type="submit" class="btn-small">{% trans "Save" %}</button>
-                <button type="button" class="btn-small btn-outline" data-add-subcategory="{{ category.id }}">{% trans "Add subcategory" %}</button>
-                <button type="submit" formaction="{% url 'dashboard:category_delete' category.id %}" class="btn-small btn-danger" onclick="return confirm('{% if row.has_children %}{% trans 'Delete this category and its subcategories?' %}{% else %}{% trans 'Delete this category?' %}{% endif %}')">{% trans "Delete" %}</button>
-            </div>
-        </div>
-        {% if row.depth %}
-        <p class="category-path">{{ row.path }}</p>
-        {% endif %}
-
-        <div class="category-body">
-            <div class="category-column">
-                <h3>{% trans "In this category" %}</h3>
-                <ul class="ordered-list" data-list="{{ category.id }}">
-                    {% for vid in category.video_order %}
-                        {% for video in videos %}
-                            {% if video.id == vid %}
-                            <li data-id="{{ video.id }}" title="{{ video.title }}">
-                                <span class="video-title">{{ video.title }}</span>
-                                <span class="video-actions">
-                                    <button type="button" class="move-up" title="{% trans 'Move up' %}">↑</button>
-                                    <button type="button" class="move-down" title="{% trans 'Move down' %}">↓</button>
-                                    <button type="button" class="remove" title="{% trans 'Remove' %}">✕</button>
-                                </span>
-                            </li>
-                            {% endif %}
-                        {% endfor %}
-                    {% empty %}
-                    <li class="empty-placeholder">{% trans "No videos yet. Add some from the right." %}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-
-            <div class="category-column">
-                <h3>{% trans "Add videos / audio" %}</h3>
-                <div class="add-row">
-                    <select class="form-input" data-available="{{ category.id }}" multiple size="8" style="width:100%;min-height:160px">
-                        {% for video in videos %}
-                        <option value="{{ video.id }}" title="{{ video.title }}">{{ video.title }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="button" class="btn-small" data-add="{{ category.id }}">{% trans "Add selected" %}</button>
-                </div>
-                <p class="dash-hint">{% trans "Added items appear on the left. Reorder them with the arrows, then Save." %}</p>
-            </div>
-        </div>
-
-        <input type="hidden" name="ordered_videos" class="ordered-input" data-ordered="{{ category.id }}" value="{{ category.video_order|join:',' }}">
-    </form>
-</div>
-{% endwith %}
+{% for row in category_tree %}
+    {% include "dashboard/_category_card.html" with row=row %}
 {% empty %}
 <p class="dash-hint">{% trans "No categories yet. Create one above." %}</p>
 {% endfor %}
@@ -135,6 +63,9 @@
 .category-field-order { flex:0 0 110px; width:110px; }
 .category-card { margin-bottom: 20px; }
 .category-card-subcategory { border-inline-start: 3px solid var(--accent-red, #ff4444); }
+.category-children { display:flex; flex-direction:column; gap:16px; margin-block-start:16px; padding-block-start:16px; padding-inline-start:16px; padding-inline-end:0; padding-block-end:0; border-top:1px dashed var(--border-color); }
+.category-children > .category-card { margin-bottom:0; background:var(--bg-secondary); }
+.category-children > .category-card .category-children { padding-inline-start:12px; }
 .category-header { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px; }
 .category-header .category-field-name { min-width:180px; }
 .category-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-inline-start:auto; }

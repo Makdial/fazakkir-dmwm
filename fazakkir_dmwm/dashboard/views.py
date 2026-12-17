@@ -353,31 +353,40 @@ def _category_rows():
         return found
 
     rows = []
+    roots = []
+    stack = []
     for category, depth in tree:
         blocked = subtree_ids(category.id)
-        rows.append(
-            {
-                "category": category,
-                "depth": depth,
-                "label": labels[category.id],
-                "path": paths[category.id],
-                "has_children": bool(children.get(category.id)),
-                "indent_style": (
-                    f"margin-inline-start:{depth * 28}px" if depth else ""
-                ),
-                "parent_options": [
-                    option
-                    for option in all_options
-                    if option["id"] not in blocked
-                ],
-            }
-        )
-    return rows
+        row = {
+            "category": category,
+            "depth": depth,
+            "label": labels[category.id],
+            "path": paths[category.id],
+            "has_children": bool(children.get(category.id)),
+            "indent_style": (
+                f"margin-inline-start:{depth * 28}px" if depth else ""
+            ),
+            "parent_options": [
+                option
+                for option in all_options
+                if option["id"] not in blocked
+            ],
+            "children": [],
+        }
+        rows.append(row)
+        if depth > 0 and len(stack) >= depth:
+            del stack[depth:]
+            stack[-1]["children"].append(row)
+            stack.append(row)
+        else:
+            roots.append(row)
+            stack = [row]
+    return rows, roots
 
 
 @read_required
 def category_manage(request):
-    rows = _category_rows()
+    rows, category_tree = _category_rows()
     videos = Video.objects.all().order_by("title")
     return render(
         request,
@@ -386,6 +395,7 @@ def category_manage(request):
             "active_tab": "categories",
             "categories": [row["category"] for row in rows],
             "category_rows": rows,
+            "category_tree": category_tree,
             "videos": videos,
         },
     )

@@ -1178,6 +1178,60 @@ a.activity-title:hover { color: var(--accent-red); }
     margin-inline-end: 2px;
 }
 
+.category-group {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full, 999px);
+    background: var(--bg-secondary);
+    scroll-snap-align: start;
+}
+
+.category-group > .category-chip-parent {
+    padding: 4px 12px;
+    border-color: transparent;
+    background: var(--bg-tertiary);
+    font-weight: 700;
+}
+
+.category-group > .category-chip-parent.active {
+    background: var(--accent-red, #ff4444);
+}
+
+.category-group-children {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline-start: 6px;
+    border-inline-start: 1px dashed var(--border-color);
+}
+
+.category-group-children .category-chip {
+    padding: 4px 10px;
+    border-style: dashed;
+    background: transparent;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.category-group-children .category-chip.active {
+    background: var(--accent-red, #ff4444);
+    border-color: var(--accent-red, #ff4444);
+}
+
+.category-group-children .category-group {
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.category-group-children .category-group-children {
+    padding-inline-start: 4px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Responsive (tablet and phones)                                     */
 /* ------------------------------------------------------------------ */

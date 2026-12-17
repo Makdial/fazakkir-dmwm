@@ -1,0 +1,13 @@
+{% load i18n %}
+{% if row.children %}
+<div class="category-group" data-category-group="{{ row.category.id }}">
+    <a href="{% url 'videos:list' %}?category={{ row.category.slug }}" class="category-chip category-chip-parent{% if selected_category == row.category.slug %} active{% endif %}{% if row.depth %} category-chip-subcategory{% endif %}" data-category-chip="{{ row.category.id }}">{% if row.depth %}<span class="category-chip-caret" aria-hidden="true">↳</span> {% endif %}{{ row.category.name }}</a>
+    <div class="category-group-children" data-children-of="{{ row.category.id }}">
+        {% for child in row.children %}
+            {% include "videos/_category_chip.html" with row=child %}
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<a href="{% url 'videos:list' %}?category={{ row.category.slug }}" class="category-chip{% if selected_category == row.category.slug %} active{% endif %}{% if row.depth %} category-chip-subcategory{% endif %}" data-category-chip="{{ row.category.id }}">{% if row.depth %}<span class="category-chip-caret" aria-hidden="true">↳</span> {% endif %}{{ row.category.name }}</a>
+{% endif %}

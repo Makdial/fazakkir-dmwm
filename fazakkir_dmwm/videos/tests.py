@@ -7588,6 +7588,63 @@ class CategoryHierarchyPublicTests(TestCase):
             [0, 0, 1, 2],
         )
 
+    def test_public_category_bar_nests_subcategories_inside_parent_group(self):
+        class GroupNestingParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack = []
+                self.groups = {}
+                self.chip_groups = {}
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "div":
+                    group = attrs.get("data-category-group")
+                    if group is None:
+                        self.stack.append(None)
+                        return
+                    parent = next(
+                        (item for item in reversed(self.stack) if item), None
+                    )
+                    self.groups[group] = parent
+                    self.stack.append(group)
+                elif tag == "a":
+                    chip = attrs.get("data-category-chip")
+                    if chip is not None:
+                        parent = next(
+                            (item for item in reversed(self.stack) if item), None
+                        )
+                        self.chip_groups[chip] = parent
+
+            def handle_endtag(self, tag):
+                if tag == "div" and self.stack:
+                    self.stack.pop()
+
+        response = self.client.get(reverse("videos:list"))
+        parser = GroupNestingParser()
+        parser.feed(response.content.decode())
+        self.assertEqual(parser.stack, [])
+        self.assertEqual(
+            parser.groups,
+            {
+                str(self.root.id): None,
+                str(self.child.id): str(self.root.id),
+            },
+        )
+        self.assertEqual(
+            set(parser.chip_groups),
+            {
+                str(self.other.id),
+                str(self.root.id),
+                str(self.child.id),
+                str(self.grandchild.id),
+            },
+        )
+        self.assertEqual(parser.chip_groups[str(self.other.id)], None)
+        self.assertEqual(
+            parser.chip_groups[str(self.grandchild.id)], str(self.child.id)
+        )
+
     def test_invalid_category_falls_back_to_the_full_list(self):
         response, ids = self.listed_ids(reverse("videos:list") + "?category=nope")
         self.assertEqual(response.context["selected_category"], "")

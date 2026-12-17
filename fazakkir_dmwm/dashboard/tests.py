@@ -1,3 +1,4 @@
+from html.parser import HTMLParser
 import json
 from unittest import mock
 
@@ -763,6 +764,48 @@ class CategoryHierarchyDashboardTests(DashboardBaseTests):
         self.assertIn(self.parent.id, child_options)
         self.assertNotIn(self.child.id, child_options)
         self.assertNotIn(self.grandchild.id, child_options)
+
+    def test_subcategory_cards_render_inside_their_parent_card(self):
+        class CardNestingParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack = []
+                self.parents = {}
+
+            def handle_starttag(self, tag, attrs):
+                if tag != "div":
+                    return
+                card = dict(attrs).get("data-category-card")
+                if card is None:
+                    self.stack.append(None)
+                    return
+                parent = next((item for item in reversed(self.stack) if item), None)
+                self.parents[card] = parent
+                self.stack.append(card)
+
+            def handle_endtag(self, tag):
+                if tag == "div" and self.stack:
+                    self.stack.pop()
+
+        response = self.client.get(self.category_url)
+        parser = CardNestingParser()
+        parser.feed(response.content.decode())
+        self.assertEqual(parser.stack, [])
+        self.assertEqual(
+            parser.parents,
+            {
+                str(self.other.id): None,
+                str(self.parent.id): None,
+                str(self.child.id): str(self.parent.id),
+                str(self.grandchild.id): str(self.child.id),
+            },
+        )
+        self.assertContains(
+            response, f'data-children-of="{self.parent.id}"', count=1
+        )
+        self.assertContains(
+            response, f'data-children-of="{self.child.id}"', count=1
+        )
 
     def test_create_subcategory_with_parent(self):
         response = self.client.post(

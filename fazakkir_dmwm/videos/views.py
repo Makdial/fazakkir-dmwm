@@ -524,12 +524,22 @@ def video_playback(request, video_id):
 
 
 def video_list(request):
-    # Categories are shown in tree order, with subcategories marked so a
-    # visitor can tell them apart from main categories.
+    # Categories are shown in tree order, with subcategories nested inside
+    # their parent category so visitors can see the hierarchy at a glance.
     categories = []
+    category_tree = []
+    stack = []
     for category, depth in Category.tree():
         category.depth = depth
         categories.append(category)
+        row = {"category": category, "depth": depth, "children": []}
+        if depth > 0 and len(stack) >= depth:
+            del stack[depth:]
+            stack[-1]["children"].append(row)
+            stack.append(row)
+        else:
+            category_tree.append(row)
+            stack = [row]
     by_slug = {category.slug: category for category in categories}
     selected = (request.GET.get("category") or "").strip()
     selected_category = by_slug.get(selected)
@@ -567,6 +577,7 @@ def video_list(request):
         {
             "videos": videos,
             "categories": categories,
+            "category_tree": category_tree,
             "selected_category": selected,
         },
     )
