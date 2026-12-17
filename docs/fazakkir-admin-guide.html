@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fazakkir — Administrator Guide</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #161616; font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  header.cover { background: #0f0f0f; color: #f5f5f5; border-radius: 10px; padding: 26px 28px 22px; margin-bottom: 22px; }
+  header.cover img.logo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #fff; }
+  header.cover h1 { margin: 10px 0 4px; font-size: 24pt; line-height: 1.2; }
+  header.cover h1 .red { color: #ff3b30; }
+  header.cover p.sub { margin: 0; color: #c9c9c9; font-size: 11.5pt; }
+  header.cover p.site { margin: 12px 0 0; font-size: 10.5pt; color: #fff; }
+  header.cover p.site a { color: #ffb3ab; text-decoration: none; }
+  h2 { font-size: 14.5pt; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #e5e5e5; color: #111; }
+  h2 .n { color: #e00; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ol.steps { margin: 6px 0 10px 20px; padding: 0; }
+  ol.steps li { margin: 4px 0; }
+  ul.tips { margin: 6px 0 10px 18px; padding: 0; }
+  ul.tips li { margin: 3px 0; }
+  .task { break-inside: avoid; }
+  .note { background: #f4f6fb; border-left: 4px solid #2b6cb0; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .warn { background: #fdf3e7; border-left: 4px solid #dd8a00; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .kbd { background: #ececec; border: 1px solid #cfcfcf; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 9.5pt; font-family: Consolas, monospace; }
+  table.roles { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+  table.roles th, table.roles td { border: 1px solid #dcdcdc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.roles th { background: #f4f4f4; }
+  code.cmd { background: #141414; color: #e8e8e8; border-radius: 6px; padding: 2px 7px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  .toc { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px; padding: 14px 20px; margin-bottom: 8px; }
+  .toc h2 { border: 0; margin-top: 0; }
+  .toc ol { margin: 0 0 0 18px; padding: 0; columns: 2; }
+  .toc li { margin: 3px 0; break-inside: avoid; }
+  footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e5e5; color: #777; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <img class="logo" src="../fazakkir_dmwm/static/img/dmwm-logo-usa.jpg" alt="DMWM logo">
+  <h1>Fazakkir <span class="red">Administrator Guide</span></h1>
+  <p class="sub">How to run Fazakkir step by step — uploading, organising, moderating, messaging and monitoring.</p>
+  <p class="site">Website: <a href="https://fazakkirdmwm.com">https://fazakkirdmwm.com</a> · Dashboard: <a href="https://fazakkirdmwm.com/manage/">/manage/</a></p>
+</header>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>Signing in and access levels</li>
+    <li>Dashboard overview and storage alerts</li>
+    <li>Freeing up space</li>
+    <li>Upload videos and audio</li>
+    <li>Import from YouTube</li>
+    <li>Edit and delete videos; MP3 and captions</li>
+    <li>Subtitles and lyrics</li>
+    <li>Home order and categories</li>
+    <li>Orator pictures</li>
+    <li>Comments moderation</li>
+    <li>Messages desk and guest roster</li>
+    <li>Message notifications</li>
+    <li>Usage statistics</li>
+    <li>AI knowledge (Ask DMWM)</li>
+    <li>Users and administrators</li>
+    <li>Library administration</li>
+    <li>Shorts</li>
+    <li>Daily checklist and safety</li>
+  </ol>
+</div>
+
+<h2><span class="n">1.</span> Signing in and access levels</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open the site and press <b>Admin Sign In</b> (top bar, shown when you are browsing as a guest). Enter your administrator username and password.</li>
+  <li>After signing in, the <b>Upload</b>, <b>Dashboard</b>, <b>Library Admin</b>, <b>Manage Books</b> and <b>Users</b> links appear in the top bar according to your access level:</li>
+</ol>
+<table class="roles">
+  <tr><th>Access level</th><th>Can do</th></tr>
+  <tr><td><b>Member</b> (default)</td><td>Browse, comment, like, playlists, messages. Cannot open the dashboard.</td></tr>
+  <tr><td><b>Read-only staff</b></td><td>Open the dashboard, view the Messages desk and guest roster, view users and usage. Cannot upload, delete or reply.</td></tr>
+  <tr><td><b>Read &amp; write staff</b></td><td>Everything above, plus upload/edit/delete videos and books, moderate comments, manage users and reply to messages. Also has Django admin access.</td></tr>
+  <tr><td><b>Superuser</b></td><td>Full access; only a superuser can manage another superuser.</td></tr>
+</table>
+<div class="note">You cannot block, change the access of, or delete your own account. The full Django admin is at <b>/admin/</b> (read &amp; write staff and superusers).</div>
+</div>
+
+<h2><span class="n">2.</span> Dashboard overview and storage alerts</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Dashboard</b> in the top bar, or go to <b>/manage/</b>. The tabs are: Overview, Videos, Home order, Categories, Orator pictures, Comments, Messages, Usage, AI knowledge, Users.</li>
+  <li><b>Overview</b> shows counts (videos, users, comments, stored files, photos), the <b>Media storage (Cloudflare R2)</b> and <b>Database</b> bars with used/free/remaining space and a status (OK / Nearly full / Full), plus <b>Refresh</b> to re-measure.</li>
+  <li><b>Alerts</b> (read &amp; write): set <b>Media quota (GB)</b>, <b>Database quota (GB)</b>, <b>Alert threshold (%)</b> and <b>Notification email</b>, then <b>Save settings</b>. An email is sent once when usage crosses the threshold (and again at 100% or after freeing space and filling again).</li>
+  <li>Press <b>Send test email</b> to confirm delivery. Until the mail server (<span class="kbd">EMAIL_HOST</span> etc.) is configured on the server, alert mail is only printed to the console.</li>
+</ol>
+</div>
+
+<h2><span class="n">3.</span> Freeing up space</h2>
+<div class="task">
+<ol class="steps">
+  <li>On <b>Overview</b>, <b>Largest videos</b> lists the biggest recordings first. Press <b>Delete</b> (with <b>Manage all</b> for the full list) to remove a video and its files.</li>
+  <li><b>Reclaimable space</b> shows files left behind by interrupted uploads. Press <b>Free this space</b> to delete only those unused files — no video is touched.</li>
+  <li>Confirm each deletion. Deleting a video permanently removes its database row, comments, subtitle tracks, playlist entries and the video/thumbnail/MP3 files in storage — it cannot be undone.</li>
+</ol>
+</div>
+
+<h2><span class="n">4.</span> Upload videos and audio</h2>
+<div class="task">
+<p>Read &amp; write staff only. Press <b>Upload</b> in the top bar.</p>
+<ol class="steps">
+  <li>Choose <b>Upload type</b>: <b>Video</b> (film file) or <b>Audio only (MP3)</b> (audio file; an MP3 version is part of the upload either way).</li>
+  <li>Fill in <b>Title</b> and <b>Description</b>; choose a <b>Category</b> (including subcategories) and an <b>Orator</b> — or leave Orator on “Detect automatically”.</li>
+  <li>Select the video/audio file (up to <b>3 GB</b>; uploads stream directly to storage) and, optionally, a <b>thumbnail</b>. If you leave the thumbnail empty, one is captured from the video in your browser.</li>
+  <li>Press <b>Submit</b>/upload and <b>do not close the page</b> while it uploads. The duration badge and the MP3 track are created automatically.</li>
+  <li>If the page warns that video storage is not configured, the server’s Cloudflare R2 credentials (<span class="kbd">R2_*</span> in <span class="kbd">.env</span>) are missing — uploads cannot be stored until they are set.</li>
+</ol>
+</div>
+
+<h2><span class="n">5.</span> Import from YouTube</h2>
+<div class="task">
+<ol class="steps">
+  <li>On the Upload page, open the <b>Import from YouTube</b> section and paste the YouTube link.</li>
+  <li>Choose the <b>Mode</b>:
+    <ul class="tips">
+      <li><b>Import</b> (default): the video is downloaded into storage, so it gets every feature — MP3, subtitles, offline and downloads.</li>
+      <li><b>Add as YouTube link (embed only)</b>: only the URL is saved and it plays through YouTube’s embedded player.</li>
+    </ul>
+  </li>
+  <li>Add title/description/category if needed and press <b>Import</b>.</li>
+</ol>
+</div>
+
+<h2><span class="n">6.</span> Edit and delete videos; MP3 and captions</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Edit:</b> open a video page and press <b>Edit</b>; change the title, description, thumbnail or category, then <b>Save changes</b> (or <b>Cancel</b>).</li>
+  <li><b>Delete:</b> use the Delete action on the video page or in <b>Dashboard → Videos</b> and confirm. This also deletes the files from storage.</li>
+  <li><b>MP3:</b> in <b>Dashboard → Videos</b>, the <b>MP3</b> column shows each video’s audio state. “Every video has an MP3” means you are done; otherwise press <b>Generate missing MP3s</b> and watch the progress bar (one run at a time, in the background). <b>Retry</b> re-runs a single failed video. Missing MP3s are also generated automatically the first time a video is played.</li>
+  <li><b>Captions:</b> the <b>Captions</b> column summarises subtitle coverage. Press <b>Generate subtitles for all</b> to build captions for every video with the server’s speech-to-text/translation service, or generate for one video from its page (next section).</li>
+  <li>Search the list by <b>title or uploader</b> with the search box; <b>Clear</b> resets it.</li>
+</ol>
+</div>
+
+<h2><span class="n">7.</span> Subtitles and lyrics</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Manual upload</b> (read &amp; write): on the video page, in the subtitles area, pick a <b>language</b> (or the special <b>lyrics</b> track) and choose a <span class="kbd">.vtt</span>, <span class="kbd">.srt</span> or <span class="kbd">.txt</span> file, then upload. SRT is converted to WebVTT automatically; a plain text file becomes one full-length track (handy for lyrics).</li>
+  <li><b>Automatic captions:</b> on the video page press <b>Generate captions</b> (“Automatic subtitles”). The server transcribes the MP3 in the spoken language and translates it into the configured target languages; viewers then pick a language from the <b>Subtitles (CC)</b> row above the player.</li>
+  <li>Viewers can turn any track on or off; browsers show one track at a time. The last choice is remembered per browser.</li>
+</ol>
+<div class="note">Automatic captions need an API key on the server (<span class="kbd">OPENAI_API_KEY</span>, <span class="kbd">GOOGLE_API_KEY</span> or <span class="kbd">ELEVENLABS_API_KEY</span>, selected by <span class="kbd">SUBTITLE_PROVIDER</span>). If generation is unavailable, manual upload still works.</div>
+</div>
+
+<h2><span class="n">8.</span> Home order and categories</h2>
+<div class="task">
+<h3>Home order</h3>
+<ol class="steps">
+  <li>Open <b>Dashboard → Home order</b>. Rows are listed in exactly the order visitors see them.</li>
+  <li>Drag a row, or use <b>Move up / Move down</b>, then press <b>Save order</b>. Audio and video rows are labelled.</li>
+</ol>
+<h3>Categories (video categories)</h3>
+<ol class="steps">
+  <li>Open <b>Dashboard → Categories</b>. Under “Create a category”, enter the <b>Category name</b> and a <b>Display order</b>.</li>
+  <li>Leave <b>Parent category</b> on <b>Top level</b> for a main category, or choose a parent to create a <b>subcategory</b> (shown nested inside its parent card, and grouped under the parent on the public home page).</li>
+  <li>Press <b>Create</b>. Drag videos into category cards to assign them; use <b>Move up / Move down</b> to order categories (order matters on the main page) and <b>Remove</b> to delete a category.</li>
+</ol>
+</div>
+
+<h2><span class="n">9.</span> Orator pictures</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Dashboard → Orator pictures</b> and <b>Choose an orator</b> (read &amp; write staff upload; read-only staff can view, and only read &amp; write staff can upload pictures).</li>
+  <li>Press <b>New album</b>, give it an <b>Album title</b> and optional <b>Description</b>, then <b>Create album</b>.</li>
+  <li>Drop pictures or click to choose them (JPEG, PNG, WebP or GIF, up to 12 MB each, several at once). The first picture of an empty album becomes its cover. Add an optional caption for the batch and confirm the upload.</li>
+  <li>Per picture: <b>Set as cover</b>, edit its <b>Caption</b> (<b>Save caption</b>), or <b>Delete</b> it (this removes the file from storage). <b>Delete album</b> removes the album and every picture in it. <b>View album / View profile</b> shows the public result.</li>
+  <li>The orator records themselves (name, order, photo) are managed in <b>Django admin → Orators</b> (/admin/).</li>
+</ol>
+</div>
+
+<h2><span class="n">10.</span> Comments moderation</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Dashboard → Comments</b>.</li>
+  <li>Search by <b>author or text</b>, or <b>Clear</b> the search. Each row shows the author, comment, its video and when it was posted.</li>
+  <li>Press <b>Delete</b> and confirm to remove a comment permanently. Authors can also delete their own comments on the video page.</li>
+</ol>
+</div>
+
+<h2><span class="n">11.</span> Messages desk and guest roster</h2>
+<div class="task">
+<p>Open <b>Dashboard → Messages</b> (or <b>Messages</b> in the top bar). This desk lists the conversations <b>with the administrators</b>. Member-to-member chats are private and are <b>not</b> shown here.</p>
+<ol class="steps">
+  <li>Read the counters: <b>Awaiting reply</b> (the visitor wrote last), <b>Unread</b>, and <b>With the administrators</b>.</li>
+  <li>Filter with <b>All / Unread</b>, search by <b>name or message text</b>, and/or set a <b>From / To</b> date-and-time range, then <b>Filter</b> (Clear resets each part).</li>
+  <li>Each row shows who wrote last, a preview, the time, and a status pill — <b>Awaiting reply</b> (visitor last) or <b>Answered</b> (staff last). Open a row to read the thread; opening it clears your unread state.</li>
+  <li><b>Reply:</b> read &amp; write staff can type and send in the reply box (text, voice notes and shared video links work as on the visitor side). Read-only staff can read but cannot reply — they see “You can read this conversation but cannot reply to it.” The Details panel shows participants, start date, last activity and message count.</li>
+  <li><b>Start a conversation:</b> expand “Start a conversation with a member”, find the member, and open a thread with the administrators for them (write staff only).</li>
+  <li><b>Guests on the platform</b> (below the desk, administrators only): every guest visitor, online or offline, with online/offline status, <b>Time online</b>, <b>Last active</b>, <b>Location</b> (country · continent, estimated from IP — country level, not a street) and <b>Videos, audio and books</b> activity (Video/Audio/Book/Read badges with links, or “Deleted video/book”). The same From/To filter applies. Use the pager to page through guests.</li>
+  <li>Messages older than <b>7 days</b> are deleted automatically (including voice notes). Change with <span class="kbd">MESSAGE_RETENTION_DAYS</span> (0 = keep forever) or run <code class="cmd">python manage.py purgemessages</code> (<span class="kbd">--days N</span>, <span class="kbd">--dry-run</span>). Visitors are limited to <span class="kbd">MESSAGE_HOURLY_LIMIT</span> messages/hour (30 by default); staff are exempt.</li>
+</ol>
+</div>
+
+<h2><span class="n">12.</span> Message notifications</h2>
+<div class="task">
+<ol class="steps">
+  <li>Unread counts appear live on the <b>Messages</b> links (top bar and dashboard tabs) and in the browser tab title — no refresh needed.</li>
+  <li>When a visitor writes to the administrators, a popup (toast) appears in the corner of whatever page you are on, and — if you enabled them — a browser notification. Click either to open the conversation.</li>
+  <li>To enable browser notifications, open the Messages desk (or any Messages page) and press <b>Enable browser notifications</b>, then <b>Allow</b> in the browser prompt. The button then shows “Browser notifications are on”, or “blocked” if your browser refused them (re-allow in the browser’s site settings).</li>
+  <li>Your own replies, a colleague’s replies, and member-to-member chats do not raise new-message alerts for you; the conversation you already have open never pops up.</li>
+</ol>
+</div>
+
+<h2><span class="n">13.</span> Usage statistics</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Dashboard → Usage</b> and pick a day with <b>Show</b> (or <b>Today</b>); the 14-day table summarises daily users.</li>
+  <li>See <b>Active users</b> split into Guests and Registered, plus <b>Video views</b> and <b>Audio plays</b>.</li>
+  <li><b>Top viewed videos</b> and <b>Top played audio</b> rank the day’s recordings (deleted items are labelled as such).</li>
+  <li><b>Where people are using the app</b>: a world map plus country/continent breakdowns for videos, audio and visitors. This location data is <b>administrators only</b> — it is estimated from IP addresses (country level) and is never sent to guests or members.</li>
+</ol>
+</div>
+
+<h2><span class="n">14.</span> AI knowledge (Ask DMWM)</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Dashboard → AI knowledge</b>. The coverage cards show <b>Indexed passages</b>, <b>Books indexed</b> and <b>Videos indexed</b>; <b>Provider status</b> tells you whether a chat provider is configured (add <span class="kbd">GROQ_API_KEY</span> or <span class="kbd">OPENAI_API_KEY</span> on the server).</li>
+  <li><b>Indexing:</b> press <b>Index next batch</b> (up to 5 books, 10 videos, 10 shorts) and repeat until coverage matches the totals. Rebuild embeddings after changing providers.</li>
+  <li><b>Answer policy:</b> edit the <b>System prompt</b> (blank = built-in), <b>Temperature</b> and <b>Maximum evidence characters</b>; toggle <b>Allow external research</b> and <b>Assistant is enabled</b>; then <b>Save policy</b>.</li>
+  <li><b>Source review:</b> unapproved sources are excluded from retrieval. Set each source’s <b>Authority</b>, optional <b>Perspective / notes</b>, and <b>Approved</b> state, then <b>Save review</b> or <b>Reindex</b>.</li>
+  <li><b>External web sources:</b> only allowlisted or approved domains can be used. Add a <b>Domain</b> with a note explaining why it is trusted and <b>Save domain</b> (Allowed/Blocked).</li>
+  <li><b>Feedback:</b> review recent visitor feedback (Helpful / Not helpful), add a comment if needed, and press <b>Mark reviewed</b>. Check <b>Unanswered questions and errors</b> for gaps to fix by indexing or approving sources.</li>
+</ol>
+</div>
+
+<h2><span class="n">15.</span> Users and administrators</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Users</b> in the top bar (or <b>Dashboard → Users</b>). Each row shows the user, their video count, <b>Access</b> level and <b>Status</b> (Active/Blocked); “Superuser” and “You” are marked.</li>
+  <li>Change access with the <b>Access</b> control: Member, Read-only staff, or Read &amp; write staff (see section 1).</li>
+  <li><b>Block / Unblock</b> an account, or <b>Delete</b> it — deleting a user also deletes their videos and comments. Only a superuser can manage another superuser, and you cannot manage your own account.</li>
+  <li><b>Add administrator:</b> fill in <b>Username</b>, <b>Email</b>, <b>Password</b> and <b>Confirm password</b>, then <b>Add admin</b>. The same form is on the dashboard Overview.</li>
+</ol>
+</div>
+
+<h2><span class="n">16.</span> Library administration</h2>
+<div class="task">
+<h3>Library Admin dashboard</h3>
+<ol class="steps">
+  <li>Open <b>Library Admin</b> in the top bar: total books, published count, registered users, reading sessions and translations, plus most popular books, recently uploaded books and most active readers.</li>
+</ol>
+<h3>Manage books</h3>
+<ol class="steps">
+  <li>Open <b>Manage Books</b>. Search by title/author, filter by status (<b>Draft / Published / Archived</b>) and press <b>Filter</b>; Clear shows everything. The table shows views and downloads per book.</li>
+  <li><b>Upload book:</b> add the title, author, description, language and category; attach the book file (PDF or other supported format) and an optional cover image; choose Draft or Published; then save.</li>
+  <li><b>Edit / Delete:</b> use the row actions. Deleting removes the book and its stored file; past reader activity then shows as “Deleted book” in the Messages guest roster.</li>
+</ol>
+<h3>Book categories</h3>
+<ol class="steps">
+  <li>Open <b>Manage Books → Categories</b> (or the dashboard’s Categories link): <b>Add</b> a category by name, or <b>Delete</b> one. <b>Back to books</b> returns to the list.</li>
+</ol>
+<div class="note">Visitors use <b>Library</b> to read, download, favorite, bookmark, highlight, translate and review books; their progress appears on their pages (<b>More → Dashboard / My Library</b>). Book clicks and reads also appear in the admin Messages guest roster with Book/Read badges.</div>
+</div>
+
+<h2><span class="n">17.</span> Shorts</h2>
+<div class="task">
+<ol class="steps">
+  <li>Open <b>Shorts</b> in the top bar. Read &amp; write staff see the <b>Upload short</b> button (⬆) on the feed and on the empty state.</li>
+  <li>Press <b>Upload short</b>, choose the vertical video file, add its title/description if asked, and submit.</li>
+  <li>On your own shorts, the <b>Delete</b> action (write staff) removes the short. Visitors can comment, share, download the video or its MP3, and listen in audio mode.</li>
+</ol>
+</div>
+
+<h2><span class="n">18.</span> Daily checklist and safety</h2>
+<div class="task">
+<ul class="tips">
+  <li>Check the <b>Messages</b> badge and <b>Awaiting reply</b> count; enable browser notifications (section 12) so nothing waits unnoticed.</li>
+  <li>Glance at <b>Storage</b> on the dashboard Overview; act before “Nearly full” — delete largest videos or free reclaimable space (section 3).</li>
+  <li>Run <b>Generate missing MP3s</b> / <b>Generate subtitles for all</b> after bulk uploads (Dashboard → Videos).</li>
+  <li>Moderate new comments (Dashboard → Comments) and review Ask DMWM <b>feedback</b> and unanswered questions (Dashboard → AI knowledge).</li>
+  <li>Keep server secrets private: never commit <span class="kbd">.env</span> (R2 keys, <span class="kbd">SECRET_KEY</span>, API keys). Back up the database regularly (<code class="cmd">python manage.py dumpdata --natural-foreign --natural-primary &gt; backup.json</code>).</li>
+  <li>Deployment is automatic: pushing to the <b>master</b> branch redeploys the site on Northflank. The health probe at <b>/healthz/</b> should return <code class="cmd">{"status": "ok", "database": true}</code>.</li>
+  <li>Messages are auto-deleted after 7 days — if a conversation matters, note the essentials in your own records before then.</li>
+</ul>
+</div>
+
+<footer>Fazakkir — https://fazakkirdmwm.com · Administrator Guide · Guest location/activity data is visible to administrators only.</footer>
+
+</body>
+</html>
