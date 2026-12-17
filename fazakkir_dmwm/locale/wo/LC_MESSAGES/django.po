@@ -3282,3 +3282,15 @@ msgstr "Amul aktivite ci jamono bii."
 
 msgid "No guests match this date range."
 msgstr "Amul invités yu nekk ci date bii."
+
+msgid "Book"
+msgstr "Téere"
+
+msgid "Videos, audio and books"
+msgstr "Vidéyo, audio ak téere"
+
+msgid "Deleted book"
+msgstr "Téere bi ñu dindi"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
+msgstr "Invités yépp, online walla offline, ak jamono bi leen ci plateforme bi, fu leen nekk ak li leen def walla li leen jàng."

@@ -89,18 +89,22 @@ class StorageMonitor(models.Model):
 
 
 class ActivityLog(models.Model):
-    """A single usage event: a page view or an audio play.
+    """A single usage event: a video view, audio play, or a book click/read.
 
     Rows are append-only and aggregated in the dashboard's usage view, so the
     administrator can see how many (guest or registered) users touched the app
-    on a given day and which recordings they played.
+    on a given day and which recordings, books and pages they opened.
     """
 
     KIND_VIEW = "view"
     KIND_AUDIO = "audio"
+    KIND_BOOK = "book"
+    KIND_READ = "read"
     KIND_CHOICES = [
         (KIND_VIEW, _("View")),
         (KIND_AUDIO, _("Audio")),
+        (KIND_BOOK, _("Book")),
+        (KIND_READ, _("Read")),
     ]
 
     user = models.ForeignKey(
@@ -112,6 +116,13 @@ class ActivityLog(models.Model):
     )
     video = models.ForeignKey(
         "videos.Video",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="activity_logs",
+    )
+    book = models.ForeignKey(
+        "library.Book",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
@@ -130,4 +141,5 @@ class ActivityLog(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.kind} {self.video_id} by {self.user_id} at {self.created_at}"
+        target = self.video_id or self.book_id
+        return f"{self.kind} {target} by {self.user_id} at {self.created_at}"

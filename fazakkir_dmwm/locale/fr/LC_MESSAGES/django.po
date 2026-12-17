@@ -3285,3 +3285,15 @@ msgstr "Aucune activité sur cette période."
 
 msgid "No guests match this date range."
 msgstr "Aucun invité ne correspond à ces dates."
+
+msgid "Book"
+msgstr "Livre"
+
+msgid "Videos, audio and books"
+msgstr "Vidéos, audio et livres"
+
+msgid "Deleted book"
+msgstr "Livre supprimé"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
+msgstr "Chaque visiteur invité, en ligne ou hors ligne, avec son temps passé sur la plateforme, sa localisation et ce qu'il a écouté ou lu."

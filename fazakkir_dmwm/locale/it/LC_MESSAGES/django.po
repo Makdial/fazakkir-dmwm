@@ -1655,7 +1655,7 @@ msgstr ""
 
 #: .\library\models.py:168
 msgid "Book"
-msgstr ""
+msgstr "Libro"
 
 #: .\library\models.py:169 .\library\templates\library\admin_dashboard.html:49
 #: .\library\templates\library\book_list.html:60
@@ -4987,3 +4987,12 @@ msgstr "Nessuna attività in questo intervallo."
 
 msgid "No guests match this date range."
 msgstr "Nessun ospite corrisponde a questo intervallo di date."
+
+msgid "Videos, audio and books"
+msgstr "Video, audio e libri"
+
+msgid "Deleted book"
+msgstr "Libro eliminato"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
+msgstr "Ogni visitatore ospite, online o offline, con il tempo trascorso sulla piattaforma, la posizione e ciò che ha ascoltato o letto."

@@ -15,6 +15,7 @@ from django.utils import timezone
 from accounts.guests import create_guest_user
 from accounts.models import Profile
 from dashboard.models import ActivityLog
+from library.models import Book
 from videos.models import Orator, Video
 
 from . import audio, links, retention, services
@@ -1349,6 +1350,62 @@ class GuestRosterTests(TestCase):
         self.assertContains(response, "No activity yet.")
         self.assertIn("private", response["Cache-Control"])
         self.assertIn("no-store", response["Cache-Control"])
+
+    def test_desk_shows_books_clicked_and_read_by_guests(self):
+        book = Book.objects.create(uploader=self.admin, title="Book of Light")
+        ActivityLog.objects.create(
+            user=self.guest,
+            book=book,
+            kind=ActivityLog.KIND_BOOK,
+            country="Guinea",
+            continent="Africa",
+        )
+        ActivityLog.objects.create(
+            user=self.guest,
+            book=book,
+            kind=ActivityLog.KIND_READ,
+            country="Guinea",
+            continent="Africa",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        row = self.guests(response)[self.guest.pk]
+        entries = [
+            (item["kind"], item["title"], item["book_slug"])
+            for item in row["activities"]
+        ]
+        self.assertIn(
+            (ActivityLog.KIND_BOOK, "Book of Light", book.slug), entries
+        )
+        self.assertIn(
+            (ActivityLog.KIND_READ, "Book of Light", book.slug), entries
+        )
+        self.assertContains(response, "Videos, audio and books")
+        self.assertContains(response, "Book of Light")
+        self.assertContains(
+            response, reverse("library:book_detail", args=[book.slug])
+        )
+        self.assertContains(response, ">Book</span>", html=False)
+        self.assertContains(response, ">Read</span>", html=False)
+
+    def test_deleted_book_still_shows_in_guest_activity(self):
+        book = Book.objects.create(uploader=self.admin, title="Gone Book")
+        ActivityLog.objects.create(
+            user=self.guest,
+            book=book,
+            kind=ActivityLog.KIND_BOOK,
+            country="Guinea",
+            continent="Africa",
+        )
+        book.delete()
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        row = self.guests(response)[self.guest.pk]
+        item = row["activities"][0]
+        self.assertEqual(item["kind"], ActivityLog.KIND_BOOK)
+        self.assertIsNone(item["book_id"])
+        self.assertEqual(item["title"], "")
+        self.assertContains(response, "Deleted book")
 
     def test_read_only_staff_also_see_the_guest_list(self):
         self.client.force_login(self.reader)

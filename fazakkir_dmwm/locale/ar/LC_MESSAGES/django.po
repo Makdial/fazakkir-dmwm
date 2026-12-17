@@ -3330,3 +3330,15 @@ msgstr "لا يوجد نشاط في هذه الفترة."
 
 msgid "No guests match this date range."
 msgstr "لا يوجد ضيوف يطابقون هذا النطاق الزمني."
+
+msgid "Book"
+msgstr "كتاب"
+
+msgid "Videos, audio and books"
+msgstr "مقاطع الفيديو والصوت والكتب"
+
+msgid "Deleted book"
+msgstr "كتاب محذوف"
+
+msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
+msgstr "كل زائر ضيف، متصلًا كان أو غير متصل، مع مدة وجوده على المنصة وموقعه وما استمع إليه أو قرأه."

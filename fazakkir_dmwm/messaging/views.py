@@ -446,15 +446,16 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=dt_timezone.utc)
 
 
 def _guest_roster(request, now, date_from=None, date_to=None) -> dict:
-    """One page of guests with presence, location and the recordings they played.
+    """One page of guests with presence, location, plays and book activity.
 
-    The roster is paginated and only the newest plays of each guest are loaded,
-    so a busy production database cannot make the dashboard fetch and render
-    every guest and every play at once. Online guests come first, then the most
-    recently active ones. Locations come from the guest's latest located play,
-    falling back to the location saved on their profile when they first visited.
-    When a date/time range is given, only guests seen or active in that range
-    are listed and only the recordings they played in that range are shown.
+    The roster is paginated and only the newest activity of each guest is
+    loaded, so a busy production database cannot make the dashboard fetch and
+    render every guest and every event at once. Online guests come first, then
+    the most recently active ones. Locations come from the guest's latest
+    located event, falling back to the location saved on their profile when
+    they first visited. When a date/time range is given, only guests seen or
+    active in that range are listed and only their activity in that range is
+    shown.
     """
     from django.core.paginator import Paginator
     from django.db.models import (
@@ -557,7 +558,7 @@ def _guest_roster(request, now, date_from=None, date_to=None) -> dict:
                 )
             )
             .filter(row_number__lte=GUEST_ACTIVITY_LIMIT)
-            .select_related("video")
+            .select_related("video", "book")
             .order_by("-created_at", "-pk")
         )
         for log in logs:
@@ -617,9 +618,17 @@ def _guest_roster(request, now, date_from=None, date_to=None) -> dict:
                     {
                         "kind": log.kind,
                         "video_id": log.video_id,
-                        "title": log.video.title
-                        if log.video_id and log.video
+                        "book_id": log.book_id,
+                        "book_slug": log.book.slug
+                        if log.book_id and log.book
                         else "",
+                        "title": (
+                            log.video.title
+                            if log.video_id and log.video
+                            else log.book.title
+                            if log.book_id and log.book
+                            else ""
+                        ),
                         "at": log.created_at,
                     }
                     for log in activities

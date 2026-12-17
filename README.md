@@ -384,7 +384,7 @@ shown on the desk. Read & write staff can reply to threads with the administrato
 start a conversation with a member. Read-only staff can read those threads but not reply.
 The desk also lists every guest visitor, online or offline, with the time they spent on
 the platform, their country and continent (estimated from their IP address) and the
-videos or audio they played. Administrators can filter both the conversations and the
+videos or audio they played, and the books they clicked or read. Administrators can filter both the conversations and the
 guest list by a From/To date and time range. That list is visible to administrators only.
 Messages older than a week are deleted automatically from the database, along
 with their stored voice notes. A background sweep runs on startup and then

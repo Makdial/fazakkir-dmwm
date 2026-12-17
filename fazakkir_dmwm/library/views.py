@@ -40,6 +40,25 @@ def _public_books():
     return Book.objects.filter(status="published", is_public=True).select_related("category", "uploader")
 
 
+def _register_book_activity(request: HttpRequest, book, kind: str) -> None:
+    """Record a book click or read for the usage dashboard and guest roster."""
+    try:
+        from dashboard.geo import get_client_ip, resolve_continent, resolve_country
+        from dashboard.models import ActivityLog
+
+        ip = get_client_ip(request)
+        ActivityLog.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            book=book,
+            kind=kind,
+            ip_address=ip,
+            country=resolve_country(ip),
+            continent=resolve_continent(ip),
+        )
+    except Exception:
+        logger.debug("Could not record book activity", exc_info=True)
+
+
 def book_list(request: HttpRequest) -> HttpResponse:
     qs = _public_books()
     q = (request.GET.get("q") or "").strip()
@@ -100,6 +119,8 @@ def book_detail(request: HttpRequest, slug: str) -> HttpResponse:
     ):
         return redirect("library:book_list")
 
+    _register_book_activity(request, book, "book")
+
     # count a view once per session
     viewed = request.session.get("viewed_books", [])
     if book.id not in viewed:
@@ -156,6 +177,8 @@ def read_book(request: HttpRequest, slug: str) -> HttpResponse:
             % {"format": book.file_label},
         )
         return redirect("library:book_detail", slug=book.slug)
+
+    _register_book_activity(request, book, "read")
 
     progress = ReadingProgress.objects.filter(user=request.user, book=book).first()
     start_page = progress.page if progress else 1
