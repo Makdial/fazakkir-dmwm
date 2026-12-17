@@ -2,6 +2,7 @@
 <aside class="msg-sidebar">
     <div class="msg-sidebar-head">
         <h1 class="msg-title">{% trans "Messages" %}</h1>
+        {% include "messaging/_notify_toggle.html" %}
         {% if can_find %}
             {% include "messaging/_find_member.html" %}
         {% endif %}

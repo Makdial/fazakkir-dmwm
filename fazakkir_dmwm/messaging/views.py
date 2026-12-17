@@ -34,6 +34,8 @@ from .models import MAX_MESSAGE_LENGTH, Conversation, Message
 
 MANAGE_FILTERS = ("all", "unread")
 AVATAR_TONES = 6
+# How many unread conversations the live notification poll describes at once.
+NOTIFY_LIMIT = 8
 
 
 def _home_url(staff: bool) -> str:
@@ -872,6 +874,75 @@ def list_updates(request):
         context = _visitor_sidebar(user, request.get_host())
         payload["sidebar_html"] = render_to_string("messaging/_list.html", context, request=request)
     return JsonResponse(payload)
+
+
+def _notification_sender(conversation: Conversation, viewer, staff: bool) -> tuple[str, dict]:
+    """Who wrote the last message of a conversation, as the viewer should read it."""
+    if conversation.is_administrators:
+        if conversation.last_sender_id == conversation.first_user_id:
+            user = conversation.first_user
+            name = services.account_label(user) if staff else services.display_name(user)
+            return name, _avatar(user)
+        return _("Administrators"), _admin_avatar()
+    partner = _partner(conversation, viewer)
+    if partner is None:
+        name = _("Deleted account")
+        return name, _avatar_for(name)
+    name = services.account_label(partner) if staff else services.display_name(partner)
+    return name, _avatar(partner)
+
+
+@login_required
+@require_GET
+@never_cache
+def notifications(request):
+    """Unread conversations for the live badges, toasts and browser alerts.
+
+    Visitors get what is waiting for them in their conversations. Staff get the
+    threads with the administrators where the visitor wrote last; a colleague's
+    reply is not announced as a new message, and member-to-member chats stay
+    private. The ``unread`` count matches the badges rendered by the pages.
+    """
+    user = request.user
+    staff = user_can_read(user)
+    host = request.get_host()
+    if staff:
+        scope = Conversation.objects.filter(second_user__isnull=True)
+    else:
+        scope = services.visible_to(user)
+    unread = list(
+        services.with_activity(scope, user)
+        .filter(services.unread_filter())
+        .select_related("first_user__profile", "second_user__profile")
+        .order_by("-last_at", "-id")
+    )
+    items = []
+    for conversation in unread:
+        if conversation.last_sender_id == user.pk:
+            continue
+        if staff and conversation.last_sender_id != conversation.first_user_id:
+            continue
+        if len(items) >= NOTIFY_LIMIT:
+            break
+        sender, avatar = _notification_sender(conversation, user, staff)
+        items.append(
+            {
+                "id": conversation.last_id,
+                "conversation": conversation.pk,
+                "sender": sender,
+                "preview": _message_preview(
+                    conversation.last_body,
+                    conversation.last_audio_path,
+                    conversation.last_audio_duration,
+                    host,
+                ),
+                "audio": bool(conversation.last_audio_path),
+                "url": _thread_url(staff, conversation),
+                "at": conversation.last_at.isoformat() if conversation.last_at else "",
+                "avatar": avatar,
+            }
+        )
+    return JsonResponse({"unread": len(unread), "items": items})
 
 
 @login_required

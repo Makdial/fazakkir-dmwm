@@ -112,6 +112,10 @@
             .then(function (data) {
                 failures = 0;
                 apply(data);
+                // Let the site-wide badge and notification poll refresh at once.
+                if (has(data.thread_html) || has(data.sidebar_html)) {
+                    document.dispatchEvent(new CustomEvent("fz:messages-changed"));
+                }
             })
             .catch(function () {
                 failures += 1;

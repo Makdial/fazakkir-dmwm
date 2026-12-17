@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.inbox, name="inbox"),
     path("administrators/", views.open_administrators, name="administrators"),
     path("start/", views.start, name="start"),
+    path("notifications/", views.notifications, name="notifications"),
     path("updates/", views.list_updates, name="list_updates"),
     path("videos/", views.video_search, name="video_search"),
     path("audio/<int:message_id>/", views.message_audio, name="audio"),

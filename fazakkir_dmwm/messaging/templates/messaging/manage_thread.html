@@ -13,6 +13,7 @@
 <div class="section-header">
     <h1>{{ title }}</h1>
     <p class="section-subtitle">{{ subtitle }}</p>
+    {% include "messaging/_notify_toggle.html" %}
 </div>
 
 {% include 'dashboard/_tabs.html' %}
@@ -25,7 +26,8 @@
     <section class="msg-desk-main" aria-label="{{ title }}">
         <div class="msg-thread-area">
             <div class="msg-log" id="msgThread" role="log" aria-label="{{ title }}"
-                 data-updates-url="{{ updates_url }}" data-version="{{ thread_version }}">
+                 data-updates-url="{{ updates_url }}" data-version="{{ thread_version }}"
+                 data-conversation-id="{{ conversation.pk }}">
                 {% include "messaging/_log.html" with days=days %}
             </div>
             <button type="button" class="msg-jump" id="msgJump" hidden>{% trans "New messages" %}</button>

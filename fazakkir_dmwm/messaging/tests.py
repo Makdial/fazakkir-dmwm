@@ -89,7 +89,7 @@ class NavigationTests(TestCase):
         self.client.force_login(member)
         response = self.client.get(reverse("videos:list"))
         self.assertContains(response, f'href="{reverse("messaging:inbox")}"')
-        self.assertContains(response, 'class="nav-messages-count">1</span>')
+        self.assertContains(response, 'class="nav-messages-count" data-unread-badge>1</span>')
 
     def test_staff_see_the_messages_link_in_the_dashboard(self):
         self.client.force_login(make_staff("boss", Profile.Access.WRITE))
@@ -563,7 +563,7 @@ class ManageMessagesTests(TestCase):
         response = self.client.get(reverse("dashboard:messages"))
         self.assertEqual(response.context["active_tab"], "messages")
         self.assertContains(response, 'href="/manage/messages/"')
-        self.assertContains(response, 'class="nav-messages-count">1</span>')
+        self.assertContains(response, 'class="nav-messages-count" data-unread-badge>1</span>')
 
 
 class MessengerLayoutTests(TestCase):
@@ -1953,6 +1953,152 @@ class RetentionTests(TestCase):
         out = StringIO()
         call_command("purgemessages", "--days", "0", stdout=out)
         self.assertIn("disabled", out.getvalue().lower())
+
+
+class NotificationEndpointTests(TestCase):
+    def setUp(self):
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+
+    def _poll(self, user):
+        self.client.force_login(user)
+        response = self.client.get(reverse("messaging:notifications"))
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_visitor_is_notified_about_administrator_replies(self):
+        conversation = services.administrators_thread(self.ali)
+        message = services.send(conversation, self.admin, "Wa alaikum assalam")
+        data = self._poll(self.ali)
+        self.assertEqual(data["unread"], 1)
+        self.assertEqual(len(data["items"]), 1)
+        item = data["items"][0]
+        self.assertEqual(item["id"], message.pk)
+        self.assertEqual(item["conversation"], conversation.pk)
+        self.assertEqual(item["sender"], "Administrators")
+        self.assertEqual(item["preview"], "Wa alaikum assalam")
+        self.assertFalse(item["audio"])
+        self.assertEqual(
+            item["url"], reverse("messaging:thread", args=[conversation.pk])
+        )
+        self.assertTrue(item["avatar"]["icon"])
+
+    def test_guest_is_notified_in_their_own_thread(self):
+        guest = create_guest_user()
+        conversation = services.administrators_thread(guest)
+        services.send(conversation, self.admin, "Hello")
+        data = self._poll(guest)
+        self.assertEqual(data["unread"], 1)
+        self.assertEqual(data["items"][0]["sender"], "Administrators")
+        # Another visitor's thread is not leaked into this poll.
+        other = create_guest_user()
+        services.send(services.administrators_thread(other), self.admin, "Secret")
+        data = self._poll(guest)
+        self.assertEqual(data["unread"], 1)
+        self.assertEqual(len(data["items"]), 1)
+
+    def test_member_direct_messages_notify_the_partner_only(self):
+        conversation = services.direct_thread(self.ali, self.sara)
+        services.send(conversation, self.ali, "Salam Sara")
+        data = self._poll(self.sara)
+        self.assertEqual(data["unread"], 1)
+        item = data["items"][0]
+        self.assertEqual(item["sender"], "Ali")
+        self.assertEqual(
+            item["url"], reverse("messaging:thread", args=[conversation.pk])
+        )
+        # The sender has nothing unread, and staff never see member chats.
+        self.assertEqual(self._poll(self.ali)["unread"], 0)
+        staff_data = self._poll(self.admin)
+        self.assertEqual(staff_data["unread"], 0)
+        self.assertEqual(staff_data["items"], [])
+
+    def test_staff_are_notified_when_a_visitor_writes(self):
+        conversation = services.administrators_thread(self.ali)
+        services.send(conversation, self.ali, "Assalamu alaykum")
+        data = self._poll(self.admin)
+        self.assertEqual(data["unread"], 1)
+        item = data["items"][0]
+        self.assertEqual(item["sender"], "Ali (ali)")
+        self.assertEqual(item["preview"], "Assalamu alaykum")
+        self.assertEqual(
+            item["url"], reverse("dashboard:message_thread", args=[conversation.pk])
+        )
+        self.assertFalse(item["avatar"]["icon"])
+
+    def test_a_colleagues_reply_counts_but_is_not_announced_to_staff(self):
+        conversation = services.administrators_thread(self.ali)
+        services.send(conversation, self.ali, "Assalamu alaykum")
+        services.send(conversation, self.admin, "Wa alaikum assalam")
+        colleague = make_staff("other", Profile.Access.READ)
+        data = self._poll(colleague)
+        # The badge still counts the thread, but items stay empty: a staff
+        # reply is not treated as a new visitor message.
+        self.assertEqual(data["unread"], 1)
+        self.assertEqual(data["items"], [])
+
+    def test_opening_the_thread_clears_the_notification(self):
+        conversation = services.administrators_thread(self.ali)
+        services.send(conversation, self.admin, "Reply")
+        self.client.force_login(self.ali)
+        self.client.get(reverse("messaging:thread", args=[conversation.pk]))
+        data = self._poll(self.ali)
+        self.assertEqual(data["unread"], 0)
+        self.assertEqual(data["items"], [])
+
+    def test_voice_messages_are_described_in_the_notification(self):
+        conversation = services.administrators_thread(self.ali)
+        services.send_audio(
+            conversation, self.admin, "audio/messages/voice.webm", "audio/webm", 65
+        )
+        data = self._poll(self.ali)
+        self.assertEqual(data["unread"], 1)
+        item = data["items"][0]
+        self.assertTrue(item["audio"])
+        self.assertEqual(item["preview"], "Voice message (1:05)")
+
+    def test_the_poll_is_get_only(self):
+        self.client.force_login(self.ali)
+        response = self.client.post(reverse("messaging:notifications"))
+        self.assertEqual(response.status_code, 405)
+
+    def test_pages_load_the_notifier_and_the_toggle(self):
+        self.client.force_login(self.ali)
+        response = self.client.get(reverse("videos:list"))
+        self.assertContains(response, "js/notifications.js")
+        self.assertContains(response, 'data-notify-url="/messages/notifications/"')
+        self.assertContains(response, "data-messages-link")
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertContains(response, "data-notify-toggle")
+        self.assertContains(response, "Enable browser notifications")
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertContains(response, "data-notify-toggle")
+
+
+class NotificationFrontendSourceTests(TestCase):
+    def test_notifier_uses_browser_notifications_and_toasts(self):
+        source = (ROOT / "static" / "js" / "notifications.js").read_text(encoding="utf-8")
+        self.assertIn("requestPermission", source)
+        self.assertIn("showNotification", source)
+        self.assertIn("fz:messages-changed", source)
+        self.assertIn("data-notify-toggle", source)
+        # The toast class must not reuse the queue player's ".fz-toast".
+        self.assertNotIn('"fz-toast"', source)
+        self.assertIn("fz-msg-toast", source)
+
+    def test_toast_styles_are_loaded_on_every_page(self):
+        css = (ROOT / "static" / "css" / "messages.css").read_text(encoding="utf-8")
+        self.assertIn(".fz-msg-toaster", css)
+        self.assertIn(".fz-msg-toast", css)
+        self.assertIn("@keyframes fz-msg-toast-in", css)
+
+    def test_service_worker_opens_the_conversation_on_click(self):
+        sw = (ROOT / "core" / "templates" / "core" / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("notificationclick", sw)
+        self.assertIn("js/notifications.js", sw)
 
 
 class VoiceFrontendSourceTests(TestCase):

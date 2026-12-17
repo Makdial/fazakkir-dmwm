@@ -3342,3 +3342,21 @@ msgstr "كتاب محذوف"
 
 msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
 msgstr "كل زائر ضيف، متصلًا كان أو غير متصل، مع مدة وجوده على المنصة وموقعه وما استمع إليه أو قرأه."
+
+msgid "New message from %(name)s"
+msgstr "رسالة جديدة من %(name)s"
+
+msgid "Dismiss"
+msgstr "تجاهل"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Enable browser notifications"
+msgstr "تفعيل إشعارات المتصفح"
+
+msgid "Browser notifications are on"
+msgstr "إشعارات المتصفح مفعّلة"
+
+msgid "Browser notifications are blocked in this browser"
+msgstr "إشعارات المتصفح محظورة في هذا المتصفح"

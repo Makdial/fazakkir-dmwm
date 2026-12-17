@@ -143,7 +143,7 @@
                 <li><a href="{% url 'videos:orator_list' %}" class="nav-link">{% trans "Orators" %}</a></li>
                 <li><a href="{% url 'videos:ask' %}" class="nav-link">{% trans "Ask DMWM" %}</a></li>
                 {% if user.is_authenticated %}
-                    <li><a href="{% if can_read %}{% url 'dashboard:messages' %}{% else %}{% url 'messaging:inbox' %}{% endif %}" class="nav-link">{% trans "Messages" %}{% if unread_messages %}<span class="nav-messages-count">{{ unread_messages }}</span>{% endif %}</a></li>
+                    <li><a href="{% if can_read %}{% url 'dashboard:messages' %}{% else %}{% url 'messaging:inbox' %}{% endif %}" class="nav-link" data-messages-link>{% trans "Messages" %}{% if unread_messages %}<span class="nav-messages-count" data-unread-badge>{{ unread_messages }}</span>{% endif %}</a></li>
                 {% endif %}
                 <li><details class="nav-more">
                     <summary class="nav-link nav-more-toggle">{% trans "More" %} ▾</summary>
@@ -239,6 +239,18 @@
     <script src="{% static 'js/player.js' %}"></script>
     <script src="{% static 'js/card-preview.js' %}"></script>
     <script src="{% static 'js/youtube-player.js' %}"></script>
+    {% if user.is_authenticated %}
+    {# Site-wide unread badges, in-page toasts and optional browser notifications. #}
+    <script src="{% static 'js/notifications.js' %}"
+            data-notify-url="{% url 'messaging:notifications' %}"
+            data-notify-icon="{% static 'img/dmwm-logo-usa.jpg' %}"
+            data-notify-title="{% trans 'New message from %(name)s' %}"
+            data-notify-dismiss="{% trans 'Dismiss' %}"
+            data-notify-region="{% trans 'Notifications' %}"
+            data-notify-enable="{% trans 'Enable browser notifications' %}"
+            data-notify-on="{% trans 'Browser notifications are on' %}"
+            data-notify-blocked="{% trans 'Browser notifications are blocked in this browser' %}"></script>
+    {% endif %}
     {% block extra_js %}{% endblock %}
     <script>
         (function () {

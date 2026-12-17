@@ -3294,3 +3294,21 @@ msgstr "Téere bi ñu dindi"
 
 msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
 msgstr "Invités yépp, online walla offline, ak jamono bi leen ci plateforme bi, fu leen nekk ak li leen def walla li leen jàng."
+
+msgid "New message from %(name)s"
+msgstr "Bat bu bees — %(name)s"
+
+msgid "Dismiss"
+msgstr "Tëj"
+
+msgid "Notifications"
+msgstr "Notification yi"
+
+msgid "Enable browser notifications"
+msgstr "Ubbi notification yi"
+
+msgid "Browser notifications are on"
+msgstr "Notification yi am nañu"
+
+msgid "Browser notifications are blocked in this browser"
+msgstr "Notification yi tëj nañu ci navigateur bi"

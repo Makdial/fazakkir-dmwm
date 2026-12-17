@@ -2014,6 +2014,69 @@
     margin: 0;
 }
 
+/* --- Message notifications (toggles, in-page toasts) --------------------- */
+
+.msg-notify-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 4px 12px;
+    padding: 6px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.msg-notify-toggle[hidden] {
+    display: none;
+}
+
+.msg-notify-toggle:hover:not(:disabled) {
+    background: var(--yt-hover);
+    color: var(--text-primary);
+    border-color: var(--accent-red);
+}
+
+.msg-notify-toggle:focus-visible {
+    outline: 2px solid var(--accent-red-light);
+    outline-offset: 2px;
+}
+
+.msg-notify-toggle:disabled {
+    cursor: default;
+}
+
+.msg-notify-toggle.is-on {
+    color: var(--success-green);
+    border-color: rgba(46, 204, 113, 0.45);
+    background: rgba(46, 204, 113, 0.08);
+}
+
+.msg-notify-toggle.is-blocked {
+    color: var(--text-secondary);
+    opacity: 0.75;
+}
+
+.msg-notify-toggle-icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+.section-header .msg-notify-toggle {
+    margin: 10px 0 0;
+}
+
 /* --- Responsive ----------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -2132,7 +2195,8 @@
     .msg-tool,
     .msg-input,
     .msg-online-btn,
-    .msg-seg a {
+    .msg-seg a,
+    .msg-notify-toggle {
         transition: none;
     }
 

@@ -13,6 +13,7 @@
 <div class="section-header">
     <h1>{% trans "Messages" %}</h1>
     <p class="section-subtitle">{% trans "Every conversation with the administrators." %}</p>
+    {% include "messaging/_notify_toggle.html" %}
 </div>
 
 {% include 'dashboard/_tabs.html' %}

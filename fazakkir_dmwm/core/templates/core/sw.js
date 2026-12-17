@@ -5,7 +5,7 @@
  * local cache for any recording — a whole video file or a whole MP3 — that
  * the user chose to "Save offline".
  */
-const SHELL_CACHE = "fazakkir-shell-v13";
+const SHELL_CACHE = "fazakkir-shell-v14";
 const MEDIA_CACHE = "fazakkir-media-v1";
 const OFFLINE_URL = "{% url 'videos:offline' %}";
 
@@ -32,6 +32,7 @@ const SHELL_ASSETS = [
     "{% static 'js/confirm.js' %}",
     "{% static 'js/offline.js' %}",
     "{% static 'js/install-prompt.js' %}",
+    "{% static 'js/notifications.js' %}",
     "{% static 'icons/icon.svg' %}",
     "{% static 'img/dmwm-logo-usa.jpg' %}",
     "{% static 'img/al-janna.jpg' %}",
@@ -80,6 +81,36 @@ self.addEventListener("activate", (event) => {
                 )
             )
             .then(() => self.clients.claim())
+    );
+});
+
+/* A clicked message notification opens (or returns to) the conversation. */
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const data = event.notification.data || {};
+    let target;
+    try {
+        target = new URL(data.url || "/", self.location.origin).href;
+    } catch (error) {
+        target = self.location.origin + "/";
+    }
+    event.waitUntil(
+        self.clients
+            .matchAll({ type: "window", includeUncontrolled: true })
+            .then((windows) => {
+                const sameOrigin = windows.filter(
+                    (client) => new URL(client.url).origin === self.location.origin
+                );
+                const exact = sameOrigin.find((client) => client.url === target);
+                if (exact && "focus" in exact) return exact.focus();
+                const available = sameOrigin.find(
+                    (client) => "focus" in client && "navigate" in client
+                );
+                if (available) {
+                    return available.focus().then(() => available.navigate(target));
+                }
+                return self.clients.openWindow(target);
+            })
     );
 });
 

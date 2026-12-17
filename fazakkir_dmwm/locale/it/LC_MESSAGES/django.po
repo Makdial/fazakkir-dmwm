@@ -4996,3 +4996,21 @@ msgstr "Libro eliminato"
 
 msgid "Every guest visitor, online or offline, with their time on the platform, location and what they played or read."
 msgstr "Ogni visitatore ospite, online o offline, con il tempo trascorso sulla piattaforma, la posizione e ciò che ha ascoltato o letto."
+
+msgid "New message from %(name)s"
+msgstr "Nuovo messaggio da %(name)s"
+
+msgid "Dismiss"
+msgstr "Ignora"
+
+msgid "Notifications"
+msgstr "Notifiche"
+
+msgid "Enable browser notifications"
+msgstr "Attiva le notifiche del browser"
+
+msgid "Browser notifications are on"
+msgstr "Le notifiche del browser sono attive"
+
+msgid "Browser notifications are blocked in this browser"
+msgstr "Le notifiche del browser sono bloccate in questo browser"

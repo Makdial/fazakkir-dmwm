@@ -163,6 +163,7 @@ def with_activity(conversations, viewer, *, start=None, end=None):
     latest = latest.order_by("-created_at", "-id")
     read = ConversationRead.objects.filter(conversation=OuterRef("pk"), user=viewer)
     return conversations.annotate(
+        last_id=Subquery(latest.values("id")[:1]),
         last_at=Subquery(latest.values("created_at")[:1]),
         last_body=Subquery(latest.values("body")[:1]),
         last_sender_id=Subquery(latest.values("sender_id")[:1]),

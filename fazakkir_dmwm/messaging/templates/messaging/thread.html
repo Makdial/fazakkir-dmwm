@@ -26,7 +26,8 @@
 
         <div class="msg-thread-area">
             <div class="msg-thread" id="msgThread" role="log" aria-label="{{ title }}"
-                 data-updates-url="{{ updates_url }}" data-version="{{ thread_version }}">
+                 data-updates-url="{{ updates_url }}" data-version="{{ thread_version }}"
+                 data-conversation-id="{{ conversation.pk }}">
                 {% include "messaging/_bubbles.html" with days=days %}
             </div>
             <button type="button" class="msg-jump" id="msgJump" hidden>{% trans "New messages" %}</button>
