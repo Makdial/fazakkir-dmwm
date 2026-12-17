@@ -32,6 +32,10 @@ videos; every visitor can browse and play them.
   window in the corner, as on YouTube.
 - **Comments**: signed-in users can comment on videos; authors can delete their
   own comments and staff can moderate any comment.
+- **Private messages**: every visitor has a private thread with the administrators,
+  members can message each other, and the dashboard's **Messages** tab lets staff
+  read every conversation and answer the ones sent to the administrators. Unread
+  messages show a badge in the navbar.
 - **User management**: administrators can block/unblock a user, grant or revoke
   read / read & write access, and delete accounts. Deleting a video or a user
   removes the matching rows from the database *and* the files from R2.
@@ -331,6 +335,21 @@ Signed-in users see a comment box under each video. Authors can delete their own
 comments, and staff can delete any comment. When a comment is deleted the count
 updates in place without a page reload.
 
+### Messages
+
+Every visitor has a private thread with the administrators, opened from the
+**Messages** link in the navbar. Members can also find another member by name or
+username and start a conversation with them. Guests are anonymous, so they can only
+write to the administrators.
+
+The dashboard's **Messages** tab lists every conversation, with filters, search and an
+unread marker. Read & write staff can reply to threads with the administrators and
+start a conversation with a member. Read-only staff can read everything but not reply.
+Messages can be deleted only from the Django admin at `/admin/`.
+
+Each account can send at most `MESSAGE_HOURLY_LIMIT` messages per hour (30 by
+default). Set it to `0` to turn the limit off. Staff are not limited.
+
 ### Subtitles & lyrics
 
 Subtitles and lyrics are managed from the video page (read & write staff only):
@@ -419,6 +438,11 @@ python manage.py generatesubtitles --force      # retry failures too
 Every video card shows its running time in the corner of the thumbnail, exactly
 like YouTube. The length is measured once, when the file is uploaded, and stored
 with the video.
+
+Some recordings (WebM and MKV written while recording, for example) do not state
+their length in the file header. The server then reads through the file to find
+it. YouTube links take their length from YouTube itself. If YouTube asks the
+server to sign in, set `YOUTUBE_COOKIES` as described in `DEPLOYMENT.md`.
 
 Videos uploaded before this existed have no length recorded yet. They fill
 themselves in automatically: the first time a page displays such a video, its
@@ -542,6 +566,8 @@ fazakkir_dmwm/
 │   ├── storage.py            # measure R2/SQLite usage, find reclaimable files
 │   ├── notifications.py      # storage alert emails
 │   └── management/commands/checkstorage.py   # cron-able storage check
+├── messaging/           # private messages: visitor inbox, member chats, dashboard monitor
+│   └── services.py           # who may write to whom, unread tracking, hourly limit
 ├── videos/              # Video / VideoLike / Playlist / Comment models & views
 │   ├── audio.py              # ffmpeg MP3 extraction (local file or URL)
 │   ├── audio_tasks.py        # background MP3 generation, on-play + bulk sweeps

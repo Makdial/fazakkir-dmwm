@@ -5502,6 +5502,50 @@ class UploadOratorTests(TestCase):
         self.assertTrue(response.json()["success"])
         self.assertIsNone(Video.objects.get().orator)
 
+    def test_youtube_link_records_the_length_youtube_reports(self):
+        with mock.patch("videos.views.youtube_info", return_value={"duration": 250}):
+            response = self.youtube_link_post()
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(Video.objects.get().duration_seconds, 250)
+
+    @mock.patch("videos.views._notify_storage_after_upload")
+    @mock.patch("videos.views.upload_video")
+    @mock.patch("videos.views.extract_mp3", return_value=False)
+    @mock.patch("videos.views.get_duration", return_value=0.0)
+    @mock.patch("videos.views.is_configured", return_value=True)
+    def test_youtube_import_keeps_the_length_youtube_reports(
+        self, configured, measure, extract, upload, notify
+    ):
+        def downloader(options):
+            # Stands in for yt-dlp: it writes the file, then the view measures it.
+            path = options["outtmpl"].replace("%(ext)s", "mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"footage")
+            ydl = mock.MagicMock()
+            ydl.__enter__.return_value = ydl
+            ydl.extract_info.return_value = {"duration": 321, "description": ""}
+            ydl.prepare_filename.return_value = path
+            return ydl
+
+        fake_yt_dlp = mock.MagicMock()
+        fake_yt_dlp.YoutubeDL.side_effect = downloader
+        upload.return_value = {
+            "path": "videos/talk.mp4",
+            "url": "https://example.com/talk.mp4",
+        }
+        with mock.patch.dict(sys.modules, {"yt_dlp": fake_yt_dlp}):
+            response = self.client.post(
+                reverse("videos:youtube_import"),
+                {
+                    "youtube_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                    "title": "Talk",
+                    "description": "",
+                    "mode": "import",
+                },
+            )
+        self.assertTrue(response.json()["success"], response.json())
+        self.assertEqual(Video.objects.get().duration_seconds, 321)
+
 
 class AudioPreparationTests(TestCase):
     """Any uploaded audio becomes a real MP3 before it is stored.
@@ -5711,7 +5755,7 @@ class DurationDisplayTests(TestCase):
 
         duration_tasks._QUEUE.clear()
         duration_tasks._QUEUED.clear()
-        duration_tasks._FAILED.discard(7)
+        duration_tasks._FAILED.pop(7, None)
         with override_settings(TESTING=False):
             with mock.patch.object(duration_tasks, "is_configured", return_value=True):
                 with mock.patch("videos.duration_tasks.threading.Thread") as thread:
@@ -5729,6 +5773,105 @@ class DurationDisplayTests(TestCase):
         with mock.patch("videos.views.schedule_missing_durations") as schedule:
             self.client.get(reverse("videos:list"))
         schedule.assert_called_once()
+
+
+def reset_length_queue() -> None:
+    from . import duration_tasks
+
+    duration_tasks._QUEUE.clear()
+    duration_tasks._QUEUED.clear()
+    duration_tasks._FAILED.clear()
+    duration_tasks._WORKER_RUNNING = False
+
+
+class LengthMeasurementTests(TestCase):
+    """Every video gets its length, even when its header does not state one."""
+
+    def setUp(self):
+        self.user = make_user("measurer")
+        reset_length_queue()
+        self.addCleanup(reset_length_queue)
+
+    def test_a_header_without_a_length_is_counted_from_the_packets(self):
+        banner = b"  Duration: N/A, start: 0.000000, bitrate: N/A\n"
+        counted = b"frame=   30 fps=0.0 q=-1.0 Lsize=N/A time=00:02:05.50 bitrate=N/A\n"
+        runs = [
+            subprocess.CompletedProcess([], 1, stdout=b"", stderr=banner),
+            subprocess.CompletedProcess([], 1, stdout=b"", stderr=counted),
+        ]
+        with mock.patch.object(audio, "_ffmpeg_exe", return_value="ffmpeg"):
+            with mock.patch.object(audio.subprocess, "run", side_effect=runs) as run:
+                duration = audio.get_duration("clip.webm")
+        self.assertAlmostEqual(duration, 125.5)
+        self.assertEqual(run.call_count, 2)
+
+    def test_undecodable_ffmpeg_output_still_yields_the_length(self):
+        banner = b"  title           : Caf\xe9\n  Duration: 00:01:00.00, start: 0.000000\n"
+        report = subprocess.CompletedProcess([], 1, stdout=b"", stderr=banner)
+        with mock.patch.object(audio, "_ffmpeg_exe", return_value="ffmpeg"):
+            with mock.patch.object(audio.subprocess, "run", return_value=report):
+                self.assertEqual(audio.get_duration("clip.mp4"), 60.0)
+
+    def test_a_recording_written_to_a_pipe_gets_its_length(self):
+        try:
+            ffmpeg = audio._ffmpeg_exe()
+        except ImportError:
+            self.skipTest("ffmpeg is not available")
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "recording.mkv")
+        # Written to a pipe, as browser recorders write them: the output cannot
+        # seek back, so the header never receives a length.
+        with open(path, "wb") as handle:
+            done = subprocess.run(
+                [
+                    ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi", "-i", "testsrc=duration=2:size=160x120:rate=10",
+                    "-c:v", "mpeg4", "-f", "matroska", "-",
+                ],
+                stdout=handle,
+                stderr=subprocess.PIPE,
+                timeout=120,
+            )
+        if done.returncode:
+            self.skipTest("ffmpeg could not write a test recording")
+        self.assertAlmostEqual(audio.get_duration(path), 2.0, delta=0.5)
+
+    def test_youtube_lookups_sign_in_with_the_server_cookies(self):
+        encoded = base64.b64encode(b"# Netscape HTTP Cookie File\n").decode()
+        fake_yt_dlp = mock.MagicMock()
+        ydl = fake_yt_dlp.YoutubeDL.return_value.__enter__.return_value
+        ydl.extract_info.return_value = {"duration": 300}
+        with mock.patch.dict(
+            os.environ, {"YOUTUBE_COOKIES": encoded, "YOUTUBE_COOKIES_FILE": ""}
+        ):
+            with mock.patch.dict(sys.modules, {"yt_dlp": fake_yt_dlp}):
+                duration = audio.get_youtube_duration("https://youtu.be/dQw4w9WgXcQ")
+        self.assertEqual(duration, 300.0)
+        options = fake_yt_dlp.YoutubeDL.call_args.args[0]
+        self.assertTrue(options["skip_download"])
+        with open(options["cookiefile"], "rb") as handle:
+            self.assertEqual(handle.read(), b"# Netscape HTTP Cookie File\n")
+
+    def test_youtube_lookups_have_no_cookies_when_none_are_set(self):
+        with mock.patch.dict(os.environ, {"YOUTUBE_COOKIES": "", "YOUTUBE_COOKIES_FILE": ""}):
+            self.assertNotIn("cookiefile", audio.youtube_ydl_options())
+
+    def test_a_failed_length_is_retried_after_an_hour(self):
+        import time
+
+        from . import duration_tasks
+
+        video = make_video(self.user, duration_seconds=0)
+        with override_settings(TESTING=False):
+            with mock.patch.object(duration_tasks, "is_configured", return_value=True):
+                with mock.patch("videos.duration_tasks.threading.Thread"):
+                    duration_tasks._FAILED[video.id] = time.monotonic()
+                    soon = duration_tasks.schedule_duration_fill([video.id])
+                    duration_tasks._FAILED[video.id] -= duration_tasks.FAILED_RETRY_SECONDS + 1
+                    later = duration_tasks.schedule_duration_fill([video.id])
+        self.assertEqual(soon, 0)
+        self.assertEqual(later, 1)
 
 
 class TranslationCoverageTests(TestCase):

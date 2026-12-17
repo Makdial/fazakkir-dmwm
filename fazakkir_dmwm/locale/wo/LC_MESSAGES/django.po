@@ -1737,7 +1737,7 @@ msgid "Admin Dashboard"
 msgstr ""
 
 msgid "All"
-msgstr ""
+msgstr "All"
 
 msgid "All books"
 msgstr ""
@@ -2953,6 +2953,120 @@ msgstr "Am na ba noppi benn kategori bu am tudd bii."
 
 msgid "Leave the parent on Top level for a main category, or choose a parent to create a subcategory."
 msgstr "Bàyyi kategori bu mag bi ci « Niveau supérieur » ngir benn kategori bu mag, walla tànnal benn kategori bu mag ngir sos benn sous-catégorie."
+
+msgid "Administrators"
+msgstr "Administrators"
+
+msgid "Deleted account"
+msgstr "Deleted account"
+
+msgid "Guests can write to the administrators only."
+msgstr "Guests can write to the administrators only."
+
+msgid "You cannot reply to this conversation."
+msgstr "You cannot reply to this conversation."
+
+msgid "Messages can be at most %(limit)s characters long."
+msgstr "Messages can be at most %(limit)s characters long."
+
+msgid "You have sent many messages recently. Please try again later."
+msgstr "You have sent many messages recently. Please try again later."
+
+msgid "Only administrators with write access can start conversations."
+msgstr "Only administrators with write access can start conversations."
+
+msgid "No member matches that search."
+msgstr "No member matches that search."
+
+msgid "You cannot message yourself."
+msgstr "You cannot message yourself."
+
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s and %(second)s"
+
+msgid "With the administrators"
+msgstr "With the administrators"
+
+msgid "Member to member"
+msgstr "Member to member"
+
+msgid "Unread"
+msgstr "Unread"
+
+msgid "Conversation with the administrators"
+msgstr "Conversation with the administrators"
+
+msgid "Guest #%(number)s"
+msgstr "Guest #%(number)s"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Message the administrators"
+msgstr "Message the administrators"
+
+msgid "Message the administrators, or find a member and start a private conversation."
+msgstr "Message the administrators, or find a member and start a private conversation."
+
+msgid "Message the administrators. Their replies appear here."
+msgstr "Message the administrators. Their replies appear here."
+
+msgid "Write a message…"
+msgstr "Write a message…"
+
+msgid "You can read this conversation but cannot reply to it."
+msgstr "You can read this conversation but cannot reply to it."
+
+msgid "Nothing has been written yet."
+msgstr "Nothing has been written yet."
+
+msgid "No messages yet"
+msgstr "No messages yet"
+
+msgid "Conversations you start or receive will appear here."
+msgstr "Conversations you start or receive will appear here."
+
+msgid "Find a member by name or username"
+msgstr "Find a member by name or username"
+
+msgid "Type at least 2 characters to search."
+msgstr "Type at least 2 characters to search."
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Filter messages"
+msgstr "Filter messages"
+
+msgid "Search by name or message text"
+msgstr "Search by name or message text"
+
+msgid "Start a conversation with a member"
+msgstr "Start a conversation with a member"
+
+msgid "Opens a conversation with the administrators for that member."
+msgstr "Opens a conversation with the administrators for that member."
+
+msgid "Conversation"
+msgstr "Conversation"
+
+msgid "Latest message"
+msgstr "Latest message"
+
+msgid "Last activity"
+msgstr "Last activity"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "No messages found"
+msgstr "No messages found"
+
+msgid "Nothing matches these filters."
+msgstr "Nothing matches these filters."
+
+msgid "%(admin)s with the administrators, %(direct)s member to member"
+msgstr "%(admin)s with the administrators, %(direct)s member to member"
 
 msgid "Delete this category and its subcategories?"
 msgstr "Dindi kategori bii ak yi ci biir?"

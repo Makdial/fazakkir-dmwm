@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% trans "Messages" %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/social.css' %}">
+<link rel="stylesheet" href="{% static 'css/manage.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/messaging.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>{% trans "Messages" %}</h1>
+    <p class="section-subtitle">
+        {% blocktrans with admin=administrators_total direct=direct_total %}{{ admin }} with the administrators, {{ direct }} member to member{% endblocktrans %}
+    </p>
+</div>
+
+{% include 'dashboard/_tabs.html' %}
+
+<nav class="msg-filters" aria-label="{% trans 'Filter messages' %}">
+    {% for item in filters %}
+    <a href="{{ item.url }}" class="msg-filter{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+</nav>
+
+<form method="get" class="msg-search" role="search">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input type="search" name="q" value="{{ query }}" class="form-input"
+           placeholder="{% trans 'Search by name or message text' %}"
+           aria-label="{% trans 'Search by name or message text' %}">
+    <button type="submit" class="btn-small">{% trans "Search" %}</button>
+    {% if query %}<a href="{% url 'dashboard:messages' %}?kind={{ kind }}" class="btn-small btn-outline">{% trans "Clear" %}</a>{% endif %}
+</form>
+
+{% if can_write %}
+<div class="dash-panel">
+    <h2>{% trans "Start a conversation with a member" %}</h2>
+    <p class="section-subtitle">{% trans "Opens a conversation with the administrators for that member." %}</p>
+    {% include "messaging/_find_member.html" %}
+</div>
+{% endif %}
+
+{% if rows %}
+<div class="manage-table-wrap">
+    <table class="manage-table">
+        <thead>
+            <tr>
+                <th>{% trans "Conversation" %}</th>
+                <th>{% trans "Latest message" %}</th>
+                <th>{% trans "Last activity" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th class="col-actions">{% trans "Actions" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr class="{% if row.unread %}is-unread{% endif %}">
+                <td>
+                    <strong>{{ row.title }}</strong>
+                    <span class="muted msg-caption">{{ row.caption }}</span>
+                </td>
+                <td>
+                    <span class="muted msg-caption">{{ row.by }}</span>
+                    {{ row.preview|truncatechars:120 }}
+                </td>
+                <td>{{ row.sent_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                <td>
+                    {% if row.is_administrators %}
+                        {% if row.unread %}<span class="msg-status-unread">{% trans "Unread" %}</span>{% else %}<span class="muted">{% trans "Read" %}</span>{% endif %}
+                    {% else %}
+                        <span class="muted">—</span>
+                    {% endif %}
+                </td>
+                <td class="col-actions">
+                    <a href="{% url 'dashboard:message_thread' row.conversation.pk %}" class="btn-small">{% trans "Open" %}</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="msg-empty">
+    <span class="msg-empty-icon" aria-hidden="true">✉️</span>
+    <h2>{% trans "No messages found" %}</h2>
+    <p>{% trans "Nothing matches these filters." %}</p>
+</div>
+{% endif %}
+{% endblock %}

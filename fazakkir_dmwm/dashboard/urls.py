@@ -1,6 +1,7 @@
 from django.urls import path
 
 from knowledge import views as knowledge_views
+from messaging import views as messaging_views
 
 from . import views
 
@@ -66,6 +67,12 @@ urlpatterns = [
         name="orator_picture_photo_caption",
     ),
     path("comments/", views.comment_manage, name="comments"),
+    path("messages/", messaging_views.manage_list, name="messages"),
+    path(
+        "messages/<int:conversation_id>/",
+        messaging_views.manage_thread,
+        name="message_thread",
+    ),
     path("usage/", views.usage, name="usage"),
     path("users/", views.users, name="users"),
     path("users/", views.users, name="manage_users"),

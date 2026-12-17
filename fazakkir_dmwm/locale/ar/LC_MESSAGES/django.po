@@ -2998,5 +2998,119 @@ msgstr "توجد فئة بهذا الاسم بالفعل."
 msgid "Leave the parent on Top level for a main category, or choose a parent to create a subcategory."
 msgstr "اترك الفئة الأصل على «المستوى الأعلى» لفئة رئيسية، أو اختر فئة أصل لإنشاء فئة فرعية."
 
+msgid "Administrators"
+msgstr "المشرفون"
+
+msgid "Deleted account"
+msgstr "حساب محذوف"
+
+msgid "Guests can write to the administrators only."
+msgstr "يمكن للزوار مراسلة المشرفين فقط."
+
+msgid "You cannot reply to this conversation."
+msgstr "لا يمكنك الرد على هذه المحادثة."
+
+msgid "Messages can be at most %(limit)s characters long."
+msgstr "لا يمكن أن تتجاوز الرسالة %(limit)s حرفًا."
+
+msgid "You have sent many messages recently. Please try again later."
+msgstr "لقد أرسلت عددًا كبيرًا من الرسائل مؤخرًا. يُرجى المحاولة لاحقًا."
+
+msgid "Only administrators with write access can start conversations."
+msgstr "يمكن للمشرفين الذين يملكون صلاحية الكتابة فقط بدء المحادثات."
+
+msgid "No member matches that search."
+msgstr "لا يوجد عضو يطابق هذا البحث."
+
+msgid "You cannot message yourself."
+msgstr "لا يمكنك مراسلة نفسك."
+
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s و%(second)s"
+
+msgid "With the administrators"
+msgstr "مع المشرفين"
+
+msgid "Member to member"
+msgstr "من عضو إلى عضو"
+
+msgid "Unread"
+msgstr "غير مقروءة"
+
+msgid "Conversation with the administrators"
+msgstr "محادثة مع المشرفين"
+
+msgid "Guest #%(number)s"
+msgstr "الزائر رقم %(number)s"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Message the administrators"
+msgstr "راسل المشرفين"
+
+msgid "Message the administrators, or find a member and start a private conversation."
+msgstr "راسل المشرفين، أو ابحث عن عضو وابدأ محادثة خاصة."
+
+msgid "Message the administrators. Their replies appear here."
+msgstr "راسل المشرفين. ستظهر ردودهم هنا."
+
+msgid "Write a message…"
+msgstr "اكتب رسالة…"
+
+msgid "You can read this conversation but cannot reply to it."
+msgstr "يمكنك قراءة هذه المحادثة، لكن لا يمكنك الرد عليها."
+
+msgid "Nothing has been written yet."
+msgstr "لم تُكتب أي رسالة بعد."
+
+msgid "No messages yet"
+msgstr "لا توجد رسائل بعد"
+
+msgid "Conversations you start or receive will appear here."
+msgstr "ستظهر هنا المحادثات التي تبدؤها أو تتلقاها."
+
+msgid "Find a member by name or username"
+msgstr "ابحث عن عضو بالاسم أو اسم المستخدم"
+
+msgid "Type at least 2 characters to search."
+msgstr "اكتب حرفين على الأقل للبحث."
+
+msgid "Message"
+msgstr "راسل"
+
+msgid "Filter messages"
+msgstr "تصفية الرسائل"
+
+msgid "Search by name or message text"
+msgstr "ابحث بالاسم أو بنص الرسالة"
+
+msgid "Start a conversation with a member"
+msgstr "ابدأ محادثة مع عضو"
+
+msgid "Opens a conversation with the administrators for that member."
+msgstr "تفتح محادثة مع المشرفين بخصوص هذا العضو."
+
+msgid "Conversation"
+msgstr "المحادثة"
+
+msgid "Latest message"
+msgstr "آخر رسالة"
+
+msgid "Last activity"
+msgstr "آخر نشاط"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "No messages found"
+msgstr "لم يُعثر على رسائل"
+
+msgid "Nothing matches these filters."
+msgstr "لا توجد نتائج تطابق هذه الفلاتر."
+
+msgid "%(admin)s with the administrators, %(direct)s member to member"
+msgstr "%(admin)s مع المشرفين، و%(direct)s من عضو إلى عضو"
+
 msgid "Delete this category and its subcategories?"
 msgstr "هل تريد حذف هذه الفئة وفئاتها الفرعية؟"

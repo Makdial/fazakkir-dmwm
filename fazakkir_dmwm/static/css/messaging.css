@@ -1,0 +1,327 @@
+/**
+ * Private messages: the inbox, a conversation, and the dashboard's Messages section.
+ */
+
+.msg-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 760px;
+}
+
+.msg-page .msg-search {
+    margin-bottom: 0;
+}
+
+.msg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.msg-toolbar .btn-primary {
+    width: auto;
+}
+
+.msg-back {
+    margin: 0 0 12px;
+}
+
+.msg-note {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 12px 0;
+}
+
+/* --- Empty states (same look as the other pages) ------------------------- */
+
+.msg-empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-secondary);
+}
+
+.msg-empty-icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.msg-empty h2 {
+    font-size: 1.25rem;
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.msg-empty p {
+    margin: 0;
+}
+
+/* --- Member search ------------------------------------------------------- */
+
+.msg-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.msg-search .form-input {
+    flex: 1 1 240px;
+}
+
+.msg-results {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msg-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--yt-surface);
+}
+
+.msg-result form {
+    margin: 0;
+}
+
+/* --- Inbox list ---------------------------------------------------------- */
+
+.msg-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--yt-border);
+}
+
+.msg-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--yt-border);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+
+.msg-row:hover {
+    background: var(--yt-hover);
+}
+
+.msg-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-red-light) 100%);
+    color: #fff;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.msg-row-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.msg-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+}
+
+.msg-row-title {
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.msg-row-time {
+    flex: none;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.msg-row-preview {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.msg-you {
+    font-weight: 600;
+}
+
+.msg-row.is-unread .msg-row-title,
+.msg-row.is-unread .msg-row-preview {
+    color: var(--text-primary);
+}
+
+.msg-row.is-unread .msg-row-preview {
+    font-weight: 600;
+}
+
+.msg-dot {
+    position: relative;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-red);
+}
+
+.msg-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- Conversation -------------------------------------------------------- */
+
+.msg-thread {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px 4px 12px;
+    margin-bottom: 16px;
+}
+
+.msg-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 80%;
+}
+
+.msg-entry.is-end {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.msg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.msg-author {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.msg-bubble {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--yt-chip);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.msg-entry.is-end .msg-bubble {
+    background: var(--accent-red-hover);
+    color: #fff;
+}
+
+.msg-composer {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.msg-composer .form-input {
+    flex: 1;
+    min-width: 0;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.msg-composer .btn-primary {
+    flex: none;
+    width: auto;
+}
+
+/* --- Dashboard section --------------------------------------------------- */
+
+.msg-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.msg-filter {
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    background: var(--yt-chip);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+
+.msg-filter:hover {
+    background: var(--yt-chip-hover);
+}
+
+.msg-filter.active {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+}
+
+.msg-caption {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+.msg-status-unread {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--accent-red-hover);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.manage-table tr.is-unread td {
+    font-weight: 600;
+}

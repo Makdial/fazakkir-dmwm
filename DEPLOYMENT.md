@@ -82,6 +82,8 @@ Optional:
 | `ELEVENLABS_API_KEY` (with `SUBTITLE_PROVIDER=elevenlabs`) | automatic captions via Scribe (source language only) |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | real storage alert emails (use a Gmail **App password**) |
 | `JOB_STALE_MINUTES` | how long an interrupted conversion waits before being retried (default 30) |
+| `MESSAGE_HOURLY_LIMIT` | private messages an account may send per hour (default 30; `0` turns the limit off) |
+| `YOUTUBE_COOKIES` (or `YOUTUBE_COOKIES_FILE`) | YouTube links, when YouTube asks the server to sign in: the length, the MP3 and the import. `YOUTUBE_COOKIES` is a base64-encoded `cookies.txt`; `YOUTUBE_COOKIES_FILE` is a path to one |
 
 The R2 values are deliberately **not** in the GitHub repository (`.env` is
 git-ignored). Copy them from your own `.env`.

@@ -18,6 +18,9 @@
     <a href="{% url 'dashboard:comments' %}" class="dash-tab{% if active_tab == 'comments' %} active{% endif %}">
         {% trans "Comments" %}
     </a>
+    <a href="{% url 'dashboard:messages' %}" class="dash-tab{% if active_tab == 'messages' %} active{% endif %}">
+        {% trans "Messages" %}{% if unread_messages %} <span class="nav-messages-count">{{ unread_messages }}</span>{% endif %}
+    </a>
     <a href="{% url 'dashboard:usage' %}" class="dash-tab{% if active_tab == 'usage' %} active{% endif %}">
         {% trans "Usage" %}
     </a>

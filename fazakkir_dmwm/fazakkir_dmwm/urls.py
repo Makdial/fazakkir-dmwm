@@ -31,6 +31,7 @@ urlpatterns = [
     path('sw.js', core_views.service_worker, name='service_worker'),
     path('accounts/', include('accounts.urls')),
     path('manage/', include('dashboard.urls')),
+    path('messages/', include('messaging.urls')),
     path('', include('videos.urls')),
     path('shorts/', include('shorts.urls')),
     path('library/', include('library.urls')),

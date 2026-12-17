@@ -359,6 +359,22 @@
     font-size: inherit;
 }
 
+.nav-messages-count {
+    display: inline-block;
+    min-width: 18px;
+    height: 18px;
+    margin-inline-start: 6px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    vertical-align: middle;
+}
+
 .nav-username {
     display: inline-flex;
     align-items: center;

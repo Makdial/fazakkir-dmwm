@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% trans "Messages" %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/social.css' %}">
+<link rel="stylesheet" href="{% static 'css/messaging.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>{% trans "Messages" %}</h1>
+    <p class="section-subtitle">
+        {% if can_find %}
+            {% trans "Message the administrators, or find a member and start a private conversation." %}
+        {% else %}
+            {% trans "Message the administrators. Their replies appear here." %}
+        {% endif %}
+    </p>
+</div>
+
+<div class="msg-page">
+    <form method="post" action="{% url 'messaging:administrators' %}" class="msg-toolbar">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary">{% trans "Message the administrators" %}</button>
+    </form>
+
+    {% if can_find %}
+        {% include "messaging/_find_member.html" %}
+    {% endif %}
+
+    {% if rows %}
+        <ul class="msg-list">
+            {% for row in rows %}
+            <li>
+                <a href="{% url 'messaging:thread' row.conversation.pk %}"
+                   class="msg-row{% if row.unread %} is-unread{% endif %}">
+                    <span class="msg-avatar" aria-hidden="true">{{ row.initial }}</span>
+                    <span class="msg-row-body">
+                        <span class="msg-row-top">
+                            <span class="msg-row-title">{{ row.title }}</span>
+                            <time class="msg-row-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_at|date:"SHORT_DATETIME_FORMAT" }}</time>
+                        </span>
+                        <span class="msg-row-preview">
+                            {% if row.from_me %}<span class="msg-you">{% trans "You" %}</span> {% endif %}{{ row.preview|truncatechars:90 }}
+                        </span>
+                    </span>
+                    {% if row.unread %}<span class="msg-dot"><span class="msg-sr">{% trans "Unread" %}</span></span>{% endif %}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="msg-empty">
+            <span class="msg-empty-icon" aria-hidden="true">✉️</span>
+            <h2>{% trans "No messages yet" %}</h2>
+            <p>{% trans "Conversations you start or receive will appear here." %}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

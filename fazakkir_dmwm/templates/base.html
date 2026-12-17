@@ -142,6 +142,9 @@
                 <li><a href="{% url 'shorts:list' %}" class="nav-link">{% trans "Shorts" %}</a></li>
                 <li><a href="{% url 'videos:orator_list' %}" class="nav-link">{% trans "Orators" %}</a></li>
                 <li><a href="{% url 'videos:ask' %}" class="nav-link">{% trans "Ask DMWM" %}</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% if can_read %}{% url 'dashboard:messages' %}{% else %}{% url 'messaging:inbox' %}{% endif %}" class="nav-link">{% trans "Messages" %}{% if unread_messages %}<span class="nav-messages-count">{{ unread_messages }}</span>{% endif %}</a></li>
+                {% endif %}
                 <li><details class="nav-more">
                     <summary class="nav-link nav-more-toggle">{% trans "More" %} ▾</summary>
                     <ul class="nav-more-menu">

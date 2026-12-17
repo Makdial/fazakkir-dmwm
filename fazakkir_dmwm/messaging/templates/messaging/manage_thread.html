@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{{ title }} - {% trans "Messages" %} - Fazakkir{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/social.css' %}">
+<link rel="stylesheet" href="{% static 'css/manage.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/messaging.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>{{ title }}</h1>
+    <p class="section-subtitle">{{ subtitle }}</p>
+</div>
+
+{% include 'dashboard/_tabs.html' %}
+
+<p class="msg-back">
+    <a href="{% url 'dashboard:messages' %}" class="btn-small btn-outline">{% trans "Back" %}</a>
+</p>
+
+<div class="msg-thread" id="msgThread">
+    {% include "messaging/_entries.html" with entries=entries %}
+</div>
+
+{% if can_reply %}
+<form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
+    {% csrf_token %}
+    <textarea name="body" class="form-input" rows="2" maxlength="2000" required
+              aria-label="{% trans 'Write a message…' %}"
+              placeholder="{% trans 'Write a message…' %}"></textarea>
+    <button type="submit" class="btn-primary">{% trans "Send" %}</button>
+</form>
+{% else %}
+<p class="msg-note">{% trans "You can read this conversation but cannot reply to it." %}</p>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/messages.js' %}"></script>
+{% endblock %}

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 
 from django.conf import settings
 from django.db import close_old_connections
@@ -27,11 +28,18 @@ logger = logging.getLogger(__name__)
 _QUEUE_LOCK = threading.Lock()
 _QUEUE: list[int] = []
 _QUEUED: set[int] = set()
-# Videos we already tried and could not measure (missing media, unreadable
-# file). Kept in memory so a broken video is not re-probed on every page view;
-# a process restart clears it and gives them another chance.
-_FAILED: set[int] = set()
+# Videos we tried and could not measure (missing media, unreadable file, YouTube
+# refusing the lookup). They are retried once FAILED_RETRY_SECONDS have passed:
+# a broken video is not re-probed on every page view, but a transient error does
+# not hide its length until the next restart.
+FAILED_RETRY_SECONDS = 3600
+_FAILED: dict[int, float] = {}
 _WORKER_RUNNING = False
+
+
+def _recently_failed(video_id: int) -> bool:
+    failed_at = _FAILED.get(video_id)
+    return failed_at is not None and time.monotonic() - failed_at < FAILED_RETRY_SECONDS
 
 
 def fill_duration(video_id: int) -> float:
@@ -49,13 +57,12 @@ def fill_duration(video_id: int) -> float:
     else:
         url = video.playback_url if video.has_video else video.audio_playback_url
         if not url:
-            _FAILED.add(video_id)
+            _FAILED[video_id] = time.monotonic()
             return 0.0
         duration = get_duration_from_url(url)
 
     if duration <= 0:
-        if not video.is_youtube:
-            _FAILED.add(video_id)
+        _FAILED[video_id] = time.monotonic()
         return 0.0
 
     # ``duration_seconds=0`` in the filter keeps another worker's result from
@@ -83,7 +90,7 @@ def _worker() -> None:
                 fill_duration(video_id)
             except Exception:  # noqa: BLE001 - a background thread must not die
                 logger.warning("Could not measure video %s", video_id, exc_info=True)
-                _FAILED.add(video_id)
+                _FAILED[video_id] = time.monotonic()
     finally:
         close_old_connections()
 
@@ -91,9 +98,9 @@ def _worker() -> None:
 def schedule_duration_fill(video_ids) -> int:
     """Queue the given video ids for a background length measurement.
 
-    Returns how many were newly queued. Ids already handled, in flight, or
-    known to be unmeasurable are ignored, so callers can pass every video on a
-    page without worrying about duplicates.
+    Returns how many were newly queued. Ids already waiting, and ids that failed
+    recently, are ignored, so callers can pass every video on a page without
+    worrying about duplicates.
     """
     global _WORKER_RUNNING
 
@@ -104,7 +111,7 @@ def schedule_duration_fill(video_ids) -> int:
     queued = 0
     with _QUEUE_LOCK:
         for video_id in video_ids:
-            if video_id in _QUEUED or video_id in _FAILED:
+            if video_id in _QUEUED or _recently_failed(video_id):
                 continue
             video = Video.objects.filter(id=video_id).first()
             # YouTube videos do not need object storage to be measured;

@@ -28,11 +28,14 @@ from core.permissions import login_required, user_can_write, write_required
 
 from .audio import (
     AudioExtractionError,
+    as_seconds,
     duration_for_upload,
     extract_mp3,
     get_duration,
     materialize,
     prepare_mp3,
+    youtube_info,
+    youtube_ydl_options,
 )
 from .audio_tasks import clear_stale_jobs, schedule_audio_generation
 from .duration_tasks import schedule_missing_durations
@@ -1185,42 +1188,12 @@ def youtube_import(request):
 
     # Link-only mode: no download, play through YouTube's embed.
     if mode == "link":
-        # Fill in anything the uploader left blank straight from YouTube's
-        # metadata, so a bare link still gets a title and a description.
-        duration = 0.0
-        if not title or not description:
-            try:
-                import yt_dlp
-
-                with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True}) as ydl:
-                    info = ydl.extract_info(youtube_url, download=False)
-                if not title:
-                    title = (info.get("title") or "YouTube video").strip()
-                if not description:
-                    description = (info.get("description") or "").strip()
-                try:
-                    duration = float(info.get("duration") or 0.0)
-                except (TypeError, ValueError):
-                    duration = 0.0
-            except Exception:  # noqa: BLE001
-                if not title:
-                    title = "YouTube video"
-        else:
-            # Title and description were provided, but the thumbnail still
-            # needs the length, so look it up without downloading.
-            try:
-                import yt_dlp
-
-                with yt_dlp.YoutubeDL(
-                    {"quiet": True, "no_warnings": True, "skip_download": True}
-                ) as ydl:
-                    info = ydl.extract_info(youtube_url, download=False)
-                try:
-                    duration = float(info.get("duration") or 0.0)
-                except (TypeError, ValueError):
-                    duration = 0.0
-            except Exception:  # noqa: BLE001
-                duration = 0.0
+        # The length comes from YouTube's own details, so the badge can show from
+        # the start. A blank description is filled in from the same details.
+        info = youtube_info(youtube_url)
+        if not description:
+            description = (info.get("description") or "").strip()
+        duration = as_seconds(info.get("duration"))
         video = Video.objects.create(
             user=request.user,
             title=title[:120],
@@ -1283,13 +1256,11 @@ def youtube_import(request):
 
     tmpdir = tempfile.mkdtemp()
     outtmpl = os.path.join(tmpdir, "video.%(ext)s")
-    ydl_opts = {
-        "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-        "outtmpl": outtmpl,
-        "merge_output_format": "mp4",
-        "quiet": True,
-        "no_warnings": True,
-    }
+    ydl_opts = youtube_ydl_options(
+        format="bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        outtmpl=outtmpl,
+        merge_output_format="mp4",
+    )
     # yt-dlp needs ffmpeg to merge the separate video/audio streams. On the
     # production image it is on PATH; locally (and on minimal hosts) it may only
     # exist through imageio-ffmpeg, whose binary is renamed, so expose a copy
@@ -1339,13 +1310,9 @@ def youtube_import(request):
             status=400,
         )
 
-    # Measure duration and extract the MP3, like a normal upload.
-    try:
-        from .audio import get_duration
-
-        duration = get_duration(downloaded)
-    except Exception:
-        duration = 0.0
+    # Measure the length and extract the MP3, like a normal upload. When the file
+    # does not state its length, YouTube's own figure is used instead.
+    duration = get_duration(downloaded) or as_seconds(info.get("duration"))
 
     # Upload the video to R2.
     try:

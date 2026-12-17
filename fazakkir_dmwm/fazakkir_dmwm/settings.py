@@ -111,6 +111,7 @@ INSTALLED_APPS = [
     'core',
     'library',
     'knowledge',
+    'messaging',
 ]
 
 MIDDLEWARE = [
@@ -145,6 +146,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.access',
+                'messaging.context_processors.inbox',
             ],
         },
     },
@@ -403,6 +405,9 @@ KNOWLEDGE_VECTOR_SCAN_LIMIT = int(os.environ.get("KNOWLEDGE_VECTOR_SCAN_LIMIT", 
 # Maximum Ask DMWM questions per account per hour (staff are exempt). Set to 0
 # to disable the guard.
 AI_ASK_HOURLY_LIMIT = int(os.environ.get("AI_ASK_HOURLY_LIMIT", "40"))
+# Maximum private messages per account per hour (staff are exempt). Set to 0 to
+# disable the guard.
+MESSAGE_HOURLY_LIMIT = int(os.environ.get("MESSAGE_HOURLY_LIMIT", "30"))
 # Domains allowed in external research. Administrators can add or block
 # individual domains from /manage/ai/ without a deployment.
 _default_web_domains = (

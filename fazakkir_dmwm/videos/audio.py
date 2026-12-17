@@ -6,6 +6,8 @@ development machine needs no system-wide ffmpeg installation.
 """
 from __future__ import annotations
 
+import atexit
+import base64
 import logging
 import os
 import re
@@ -48,6 +50,10 @@ def _ffmpeg_exe() -> str:
 # ffmpeg prints "Duration: 00:03:21.45, ..." in its header banner. Parsing that
 # avoids needing ffprobe, which imageio-ffmpeg does not ship.
 _DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)")
+# A copy pass reports how far it has read as "time=00:03:21.45".
+_PROGRESS_RE = re.compile(r"time=(\d+):(\d{2}):(\d{2}(?:\.\d+)?)")
+# A copy pass reads the whole file, so it needs far longer than a header read.
+_COUNT_TIMEOUT = 600
 
 
 def materialize(uploaded_file) -> tuple[str, str | None]:
@@ -185,54 +191,74 @@ def prepare_mp3(uploaded_file, base_name: str = "audio") -> tuple[str, list[str]
     return mp3_path, removals
 
 
+def _hms(hours: str, minutes: str, seconds: str) -> float:
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
 def _parse_duration(text: str) -> float:
     match = _DURATION_RE.search(text or "")
     if not match:
         return 0.0
-    hours, minutes, seconds = match.groups()
-    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    return _hms(*match.groups())
+
+
+def _last_progress(text: str) -> float:
+    matches = _PROGRESS_RE.findall(text or "")
+    if not matches:
+        return 0.0
+    return _hms(*matches[-1])
+
+
+def _report(command: list[str], timeout: int) -> str:
+    # The report can include metadata that is not valid UTF-8. Decode it
+    # leniently so that one odd title cannot hide the length.
+    proc = subprocess.run(command, capture_output=True, timeout=timeout)
+    return (proc.stderr or b"").decode("utf-8", errors="replace")
+
+
+def _measure(source: str, *, remote: bool) -> float:
+    command = [_ffmpeg_exe(), "-nostdin", "-hide_banner"]
+    if remote:
+        # Give up rather than hang forever if the connection stalls.
+        command += ["-rw_timeout", "60000000", "-user_agent", "Fazakkir/1.0"]
+    command += ["-i", str(source)]
+
+    # ffmpeg exits non-zero when handed no output file, but it still prints the
+    # input's header (with the duration) to stderr, so the exit code is ignored.
+    duration = _parse_duration(_report(command, timeout=120))
+    if duration > 0:
+        return duration
+
+    # WebM and MKV written while recording, and some fragmented MP4 files, carry
+    # no length in their header ("Duration: N/A"). Copying the packets without
+    # decoding them reads through to the end; the last timestamp is the length.
+    counting = command + ["-map", "0:v?", "-map", "0:a?", "-c", "copy", "-f", "null", "-"]
+    duration = _last_progress(_report(counting, timeout=_COUNT_TIMEOUT))
+    if duration <= 0:
+        logger.warning("No length could be read from %s", Path(source.split("?")[0]).name)
+    return duration
 
 
 def get_duration(source_path: str) -> float:
     """Return the duration of a media file in seconds, or 0.0 if unknown."""
-    command = [_ffmpeg_exe(), "-nostdin", "-hide_banner", "-i", str(source_path)]
     try:
-        # ffmpeg exits non-zero when handed no output file, but it still prints
-        # the input's header (with the duration) to stderr, so the code is not
-        # checked.
-        proc = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError):
+        return _measure(str(source_path), remote=False)
+    except Exception:  # noqa: BLE001 - an unreadable file simply has no known length
+        logger.warning("Could not read the length of %s", source_path, exc_info=True)
         return 0.0
-    return _parse_duration(proc.stderr)
 
 
 def get_duration_from_url(source_url: str) -> float:
     """Like :func:`get_duration`, but reads the media from an HTTP(S) URL."""
-    command = [
-        _ffmpeg_exe(),
-        "-nostdin",
-        "-hide_banner",
-        "-rw_timeout",
-        "60000000",
-        "-user_agent",
-        "Fazakkir/1.0",
-        "-i",
-        str(source_url),
-    ]
     try:
-        proc = subprocess.run(command, capture_output=True, text=True, timeout=120)
-    except (OSError, subprocess.SubprocessError):
-        return 0.0
-    duration = _parse_duration(proc.stderr)
-    if duration <= 0 and proc.returncode:
-        # A crashed or rejected read used to pass unnoticed; say so, because a
-        # silent zero means "no badge and never retried".
+        return _measure(source_url, remote=True)
+    except Exception:  # noqa: BLE001 - a rejected or stalled read has no known length
         logger.warning(
-            "Could not read the length from %s (ffmpeg rc=%s)",
+            "Could not read the length from %s",
             source_url.split("?")[0],
-            proc.returncode,
+            exc_info=True,
         )
-    return duration
+        return 0.0
 
 
 def duration_for_upload(uploaded_file) -> float:
@@ -259,28 +285,79 @@ def _remove(path: str) -> None:
         pass
 
 
-def get_youtube_duration(url: str) -> float:
-    """Return the duration of a YouTube video in seconds, or 0.0.
+_cookie_cache: dict[str, str] = {}
 
-    Uses yt-dlp (available in production) without downloading the file. Returns
-    0.0 when yt-dlp is missing or the lookup fails, so callers can treat a
-    missing value the same as "not measured yet".
+
+def youtube_cookies_file() -> str:
+    """The cookies.txt yt-dlp should use for YouTube, or '' when none is set.
+
+    YouTube asks automated clients to sign in. The operator supplies the cookies
+    either as a file (YOUTUBE_COOKIES_FILE) or base64-encoded (YOUTUBE_COOKIES).
     """
-    if not url:
-        return 0.0
+    path = os.environ.get("YOUTUBE_COOKIES_FILE", "").strip()
+    if path:
+        return path if os.path.isfile(path) else ""
+    encoded = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if not encoded:
+        return ""
+    if _cookie_cache.get("encoded") != encoded:
+        try:
+            data = base64.b64decode(encoded)
+        except ValueError:
+            logger.warning("YOUTUBE_COOKIES is not valid base64, so it is ignored")
+            return ""
+        fd, path = tempfile.mkstemp(prefix="fazakkir-youtube-", suffix=".txt")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        atexit.register(_remove, path)
+        _cookie_cache.update(encoded=encoded, path=path)
+    return _cookie_cache["path"]
+
+
+def youtube_ydl_options(**options) -> dict:
+    """yt-dlp options for YouTube, signed in with the server's cookies when set.
+
+    Lengths, MP3s and imports all ask YouTube the same way, so they share these
+    options. Otherwise a server that needs cookies could make MP3s while every
+    length stayed unknown.
+    """
+    ydl_opts = {"quiet": True, "no_warnings": True, **options}
+    cookies_file = youtube_cookies_file()
+    if cookies_file:
+        ydl_opts["cookiefile"] = cookies_file
+    return ydl_opts
+
+
+def youtube_info(url: str) -> dict:
+    """yt-dlp's details for a YouTube link, without downloading. {} if unavailable."""
     try:
         import yt_dlp
     except ImportError:
-        return 0.0
+        return {}
     try:
-        ydl = yt_dlp.YoutubeDL(
-            {"quiet": True, "no_warnings": True, "skip_download": True}
-        )
-        info = ydl.extract_info(url, download=False)
-        if isinstance(info, dict):
-            duration = info.get("duration")
-            if duration:
-                return float(duration)
-    except Exception:  # noqa: BLE001
-        logger.warning("Could not read the YouTube duration from %s", url, exc_info=True)
-    return 0.0
+        with yt_dlp.YoutubeDL(youtube_ydl_options(skip_download=True)) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except Exception:  # noqa: BLE001 - YouTube may refuse; callers fall back
+        logger.warning("Could not read the YouTube details for %s", url, exc_info=True)
+        return {}
+    return info if isinstance(info, dict) else {}
+
+
+def as_seconds(value) -> float:
+    """A length reported by yt-dlp, in seconds, or 0.0 when it is not usable."""
+    try:
+        return max(0.0, float(value or 0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def get_youtube_duration(url: str) -> float:
+    """Return the duration of a YouTube video in seconds, or 0.0.
+
+    Uses yt-dlp without downloading the file. Returns 0.0 when yt-dlp is missing
+    or the lookup fails, so callers can treat a missing value the same as "not
+    measured yet".
+    """
+    if not url:
+        return 0.0
+    return as_seconds(youtube_info(url).get("duration"))

@@ -4659,5 +4659,119 @@ msgstr "Esiste già una categoria con questo nome."
 msgid "Leave the parent on Top level for a main category, or choose a parent to create a subcategory."
 msgstr "Lascia la categoria padre su «Livello superiore» per una categoria principale, oppure scegli una categoria padre per creare una sottocategoria."
 
+msgid "Administrators"
+msgstr "Amministratori"
+
+msgid "Deleted account"
+msgstr "Account eliminato"
+
+msgid "Guests can write to the administrators only."
+msgstr "Gli ospiti possono scrivere solo agli amministratori."
+
+msgid "You cannot reply to this conversation."
+msgstr "Non puoi rispondere a questa conversazione."
+
+msgid "Messages can be at most %(limit)s characters long."
+msgstr "I messaggi possono contenere al massimo %(limit)s caratteri."
+
+msgid "You have sent many messages recently. Please try again later."
+msgstr "Hai inviato molti messaggi di recente. Riprova più tardi."
+
+msgid "Only administrators with write access can start conversations."
+msgstr "Solo gli amministratori con accesso in scrittura possono avviare conversazioni."
+
+msgid "No member matches that search."
+msgstr "Nessun membro corrisponde a questa ricerca."
+
+msgid "You cannot message yourself."
+msgstr "Non puoi scrivere a te stesso."
+
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s e %(second)s"
+
+msgid "With the administrators"
+msgstr "Con gli amministratori"
+
+msgid "Member to member"
+msgstr "Da membro a membro"
+
+msgid "Unread"
+msgstr "Non letto"
+
+msgid "Conversation with the administrators"
+msgstr "Conversazione con gli amministratori"
+
+msgid "Guest #%(number)s"
+msgstr "Ospite n. %(number)s"
+
+msgid "Messages"
+msgstr "Messaggi"
+
+msgid "Message the administrators"
+msgstr "Scrivi agli amministratori"
+
+msgid "Message the administrators, or find a member and start a private conversation."
+msgstr "Scrivi agli amministratori oppure trova un membro e avvia una conversazione privata."
+
+msgid "Message the administrators. Their replies appear here."
+msgstr "Scrivi agli amministratori. Le loro risposte compariranno qui."
+
+msgid "Write a message…"
+msgstr "Scrivi un messaggio…"
+
+msgid "You can read this conversation but cannot reply to it."
+msgstr "Puoi leggere questa conversazione ma non rispondere."
+
+msgid "Nothing has been written yet."
+msgstr "Non è ancora stato scritto nulla."
+
+msgid "No messages yet"
+msgstr "Nessun messaggio ancora"
+
+msgid "Conversations you start or receive will appear here."
+msgstr "Qui compariranno le conversazioni che avvii o ricevi."
+
+msgid "Find a member by name or username"
+msgstr "Cerca un membro per nome o nome utente"
+
+msgid "Type at least 2 characters to search."
+msgstr "Inserisci almeno 2 caratteri per cercare."
+
+msgid "Message"
+msgstr "Scrivi"
+
+msgid "Filter messages"
+msgstr "Filtra i messaggi"
+
+msgid "Search by name or message text"
+msgstr "Cerca per nome o testo del messaggio"
+
+msgid "Start a conversation with a member"
+msgstr "Avvia una conversazione con un membro"
+
+msgid "Opens a conversation with the administrators for that member."
+msgstr "Apre una conversazione con gli amministratori per questo membro."
+
+msgid "Conversation"
+msgstr "Conversazione"
+
+msgid "Latest message"
+msgstr "Ultimo messaggio"
+
+msgid "Last activity"
+msgstr "Ultima attività"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "No messages found"
+msgstr "Nessun messaggio trovato"
+
+msgid "Nothing matches these filters."
+msgstr "Nessun risultato corrisponde a questi filtri."
+
+msgid "%(admin)s with the administrators, %(direct)s member to member"
+msgstr "%(admin)s con gli amministratori, %(direct)s da membro a membro"
+
 msgid "Delete this category and its subcategories?"
 msgstr "Eliminare questa categoria e le sue sottocategorie?"
