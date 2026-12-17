@@ -99,9 +99,16 @@ function define(name, value) {
     });
 }
 
+let coarsePointer = false;
+let phoneWidth = false;
 define("window", {
     isSecureContext: true,
-    matchMedia: (q) => ({ matches: String(q).includes("hover: hover"), media: q }),
+    matchMedia: (q) => ({
+        matches: String(q).includes("hover: hover")
+            || (coarsePointer && String(q).includes("pointer: coarse"))
+            || (phoneWidth && String(q).includes("max-width: 768px")),
+        media: q,
+    }),
     requestAnimationFrame: (fn) => fn(),
     addEventListener() {},
     getComputedStyle: () => ({}),
@@ -111,6 +118,7 @@ const requested = new Set();
 // Always hand back a stub so a lookup for an id the harness does not know
 // about cannot mask a genuine error; ids that the page does not actually
 // contain are reported at the end and checked by the Django test.
+const docStub = { id: "document" };
 define("document", {
     getElementById: (id) => {
         requested.add(id);
@@ -120,7 +128,7 @@ define("document", {
     querySelector: (selector) => (payload && selector === "[data-player-slot]" ? elements.slot : null),
     querySelectorAll: () => [],
     createElement: (tag) => makeEl("created-" + tag),
-    addEventListener() {},
+    addEventListener(n, f) { listeners.push([docStub, n, f]); },
     dispatchEvent() { return true; },
     body: makeEl("body"),
     documentElement: makeEl("html"),
@@ -228,6 +236,89 @@ fullscreenClicks.forEach((fn) => fn({ preventDefault() {} }));
 console.log("  exit    -> document.exitFullscreen called     : " + (document.exitCalled === true));
 if (!document.exitCalled) failures += 1;
 document.fullscreenElement = null;
+
+// --- Leaving the app -------------------------------------------------------
+// On a phone, leaving the app swaps a playing video to its MP3, because browsers
+// pause a <video> in the background. A picture already floating in
+// picture-in-picture is the exception: it has to keep playing, or its window
+// stops with it.
+if (payload && !audioMode && payload.audio_url) {
+    coarsePointer = true;
+    const onVisibility = listeners
+        .filter(([el, n]) => el.id === "document" && n === "visibilitychange")
+        .map(([, , fn]) => fn);
+    const leave = () => onVisibility.forEach((fn) => fn({}));
+    const srcOf = (el) => el.attributes.src || "";
+
+    video.play();
+    document.hidden = true;
+    document.pictureInPictureElement = video;
+    leave();
+    const kept = video.paused === false && srcOf(audio) !== payload.audio_url;
+    console.log("  leaving with a floating picture keeps the video : " + (kept ? "ok" : "FAILED"));
+    if (!kept) failures += 1;
+
+    document.pictureInPictureElement = null;
+    leave();
+    const switched = video.paused === true && srcOf(audio) === payload.audio_url;
+    console.log("  leaving without one swaps in the MP3            : " + (switched ? "ok" : "FAILED"));
+    if (!switched) failures += 1;
+
+    document.hidden = false;
+    leave();
+}
+
+// --- Phone mini player -----------------------------------------------------
+// In the mini window a tap on the picture brings the video back on a phone, as
+// YouTube's mini player does. On a desktop the same tap still plays or pauses.
+if (payload) {
+    let navigatedTo = null;
+    window.FZ = { nav: { navigate: (url) => { navigatedTo = url; } } };
+    const host = elements["fzPlayerHost"];
+    const tapPicture = () => listeners
+        .filter(([el, n]) => el.id === "tapZone" && n === "click")
+        .forEach(([, , fn]) => fn({ preventDefault() {} }));
+
+    host.classList.add("is-mini");
+    host.classList.remove("is-docked");
+    phoneWidth = true;
+    tapPicture();
+    const phoneReturns = navigatedTo === payload.url;
+    console.log("  phone mini: tap returns to the video : " + (phoneReturns ? "ok" : "FAILED"));
+    if (!phoneReturns) failures += 1;
+
+    phoneWidth = false;
+    navigatedTo = null;
+    const active = audioMode ? audio : video;
+    const pausedBefore = active.paused;
+    tapPicture();
+    const desktopToggles = active.paused !== pausedBefore && navigatedTo === null;
+    console.log("  desktop mini: tap still plays or pauses : " + (desktopToggles ? "ok" : "FAILED"));
+    if (!desktopToggles) failures += 1;
+
+    host.classList.remove("is-mini");
+}
+
+// --- Picture-in-picture in the mini window ---------------------------------
+// The phone's mini window offers picture-in-picture only for video, since the
+// MP3 has no picture to float, and its button starts it when the browser can.
+if (payload) {
+    const pipButton = elements["miniPip"];
+    const offered = pipButton.hidden === false;
+    const matchesMode = offered === !audioMode;
+    console.log("  mini PiP button matches the mode : " + (matchesMode ? "ok" : "FAILED"));
+    if (!matchesMode) failures += 1;
+
+    if (offered) {
+        let requested = false;
+        video.requestPictureInPicture = () => { requested = true; return Promise.resolve(); };
+        listeners
+            .filter(([el, n]) => el.id === "miniPip" && n === "click")
+            .forEach(([, , fn]) => fn({ preventDefault() {} }));
+        console.log("  mini PiP button starts the video : " + (requested ? "ok" : "FAILED"));
+        if (!requested) failures += 1;
+    }
+}
 
 // Everything the script looks up by id, so the Django test can confirm each one
 // really exists in the rendered markup.

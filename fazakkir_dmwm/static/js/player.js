@@ -53,6 +53,7 @@
     const miniNext = document.getElementById("miniNext")
     const miniQueue = document.getElementById("miniQueue")
     const miniExpand = document.getElementById("miniExpand")
+    const miniPip = document.getElementById("miniPip")
     const miniClose = document.getElementById("miniClose")
     const labels = (document.getElementById("fzLabels") || { dataset: {} }).dataset
     const mediaSession = navigator.mediaSession || null
@@ -212,6 +213,39 @@
         refreshRepeatButtons()
     }
 
+    // A picture already floating in picture-in-picture plays on its own, so it is
+    // left alone rather than swapped for the MP3 (which would stop the video).
+    function isPictureInPicture() {
+        if (!videoPlayer) return false
+        return document.pictureInPictureElement === videoPlayer
+            || videoPlayer.webkitPresentationMode === "picture-in-picture"
+    }
+
+    // Picture-in-picture is video only, and not available everywhere: detect it on
+    // the document/element the APIs actually live on (plus Safari's prefixed
+    // presentation-mode route), or the button would never appear at all.
+    function pictureInPictureSupported() {
+        if (!videoPlayer) return false
+        return (typeof videoPlayer.requestPictureInPicture === "function"
+                && document.pictureInPictureEnabled !== false
+                && !videoPlayer.disablePictureInPicture)
+            || typeof videoPlayer.webkitSetPresentationMode === "function"
+    }
+
+    async function togglePictureInPicture() {
+        if (document.pictureInPictureElement) {
+            await document.exitPictureInPicture().catch(() => {})
+            return
+        }
+        try {
+            if (typeof videoPlayer.requestPictureInPicture === "function") {
+                await videoPlayer.requestPictureInPicture()
+            } else if (typeof videoPlayer.webkitSetPresentationMode === "function") {
+                videoPlayer.webkitSetPresentationMode("picture-in-picture")
+            }
+        } catch (e) {}
+    }
+
     // Keeps the screen awake while a video is actually being watched (the
     // phone would otherwise dim mid-recitation). Audio listening is exempt:
     // there the screen is meant to go dark and playback continues through
@@ -229,7 +263,7 @@
             )
             if (
                 coarse && mode === "video" && item && item.audio_url
-                && activePlayer && !activePlayer.paused
+                && activePlayer && !activePlayer.paused && !isPictureInPicture()
             ) {
                 autoSwitchedToAudio = true
                 setMode("audio")
@@ -431,8 +465,8 @@
                 // YouTube link videos have no local file to play in the shared
                 // player; open their watch page instead (which also keeps the
                 // mini player from showing a stale video).
-                if (!docked && (!data.video_url || data.is_audio_only) &&
-                        (data.thumbnail_url || "").indexOf("img.youtube.com") !== -1) {
+                if (!docked && (!data.video_url || data.is_audio_only)
+                        && (data.thumbnail_url || "").indexOf("img.youtube.com") !== -1) {
                     var targetUrl = options.autoplay ? withAutoplay(entry.url) : entry.url
                     if (window.FZ && window.FZ.nav) window.FZ.nav.navigate(targetUrl)
                     else window.location.href = targetUrl
@@ -1176,6 +1210,8 @@
             miniPlay.textContent = playing ? "❚❚" : "▶"
             miniPlay.setAttribute("aria-label", playing ? labels.pause : labels.play)
         }
+        // The MP3 has no picture to float, so the button only shows for video.
+        if (miniPip) miniPip.hidden = mode !== "video" || !pictureInPictureSupported()
     }
 
     function updateNextButtons() {
@@ -1358,31 +1394,12 @@
         })
         refreshFullscreenButton()
 
-        // Picture-in-picture is video only, and not available everywhere:
-        // detect it on the document/element the APIs actually live on
-        // (plus Safari's prefixed presentation-mode route), or the button
-        // would never appear at all.
-        const pipSupported = Boolean(videoPlayer) && (
-            (typeof videoPlayer.requestPictureInPicture === "function"
-                && document.pictureInPictureEnabled !== false
-                && !videoPlayer.disablePictureInPicture)
-            || typeof videoPlayer.webkitSetPresentationMode === "function"
-        )
-        if (pipBtn && pipSupported) {
-            pipBtn.hidden = false
-            pipBtn.addEventListener("click", async () => {
-                if (document.pictureInPictureElement) {
-                    await document.exitPictureInPicture().catch(() => {})
-                    return
-                }
-                try {
-                    if (typeof videoPlayer.requestPictureInPicture === "function") {
-                        await videoPlayer.requestPictureInPicture()
-                    } else if (typeof videoPlayer.webkitSetPresentationMode === "function") {
-                        videoPlayer.webkitSetPresentationMode("picture-in-picture")
-                    }
-                } catch (e) {}
-            })
+        if (pictureInPictureSupported()) {
+            if (pipBtn) {
+                pipBtn.hidden = false
+                pipBtn.addEventListener("click", togglePictureInPicture)
+            }
+            if (miniPip) miniPip.addEventListener("click", togglePictureInPicture)
         }
 
         // Space and the usual transport keys, so the page still behaves like a
@@ -1413,6 +1430,20 @@
         })
     }
 
+    // On a phone the mini player is a small window, and a tap on its picture
+    // brings the video back, as YouTube's mini player does. The breakpoint is the
+    // one queue.css uses for the phone layout.
+    function isPhoneMini() {
+        return Boolean(
+            host && host.classList.contains("is-mini")
+            && window.matchMedia && window.matchMedia("(max-width: 768px)").matches
+        )
+    }
+
+    function returnToVideo() {
+        if (item && window.FZ && window.FZ.nav) window.FZ.nav.navigate(item.url)
+    }
+
     function bindMini() {
         if (miniBack) miniBack.addEventListener("click", () => seekBy(-10))
         if (miniFwd) miniFwd.addEventListener("click", () => seekBy(10))
@@ -1424,11 +1455,7 @@
                 if (window.FZ && window.FZ.queue) window.FZ.queue.setDrawer(Boolean(panel && panel.hidden))
             })
         }
-        if (miniExpand) {
-            miniExpand.addEventListener("click", () => {
-                if (item && window.FZ.nav) window.FZ.nav.navigate(item.url)
-            })
-        }
+        if (miniExpand) miniExpand.addEventListener("click", returnToVideo)
         if (host) {
             host.addEventListener("dblclick", (event) => {
                 if (docked || !item || !item.url) return
@@ -1463,10 +1490,8 @@
                     host && host.style && typeof host.style.setProperty === "function"
                     && activePlayer && isFinite(activePlayer.duration) && activePlayer.duration > 0
                 ) {
-                    host.style.setProperty(
-                        "--mini-progress",
-                        ((activePlayer.currentTime / activePlayer.duration) * 100) + "%"
-                    )
+                    const progress = (activePlayer.currentTime / activePlayer.duration) * 100
+                    host.style.setProperty("--mini-progress", progress + "%")
                 }
                 refreshSeekBar()
                 if (activePlayer && currentTimeEl) {
@@ -1599,9 +1624,13 @@
 
         if (tapZone) {
             // Tapping the picture plays or pauses it, the way every other player
-            // behaves.
+            // behaves. On a phone's mini window it brings the video back instead.
             tapZone.addEventListener("click", event => {
                 event.preventDefault()
+                if (isPhoneMini()) {
+                    returnToVideo()
+                    return
+                }
                 togglePlayPause()
                 showControls()
             })

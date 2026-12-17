@@ -122,6 +122,11 @@
     display: none;
 }
 
+/* The phone's picture-in-picture button. Hidden here, and shown on phones below. */
+.fz-player-host.is-mini #miniPip {
+    display: none;
+}
+
 /* The docked player shares the watch page's sticky behaviour so it stays
    visible while the details, comments and related videos scroll past. */
 .fz-player-host.is-docked {
@@ -162,11 +167,96 @@
     color: var(--text-secondary);
 }
 
-@media (max-width: 480px) {
+/* On a phone the mini player is a small window in the bottom-left corner, the
+   way YouTube keeps a video playing while the page moves on. It shows only the
+   picture, with back-to-video, play/pause, picture-in-picture and close over its
+   top edge, so it covers a corner instead of the bottom third of the screen.
+   The page leaves room below its last item, and the floating up/down arrows
+   move to the right so the two do not overlap. Desktop keeps the wider card. */
+@media (max-width: 768px) {
     .fz-player-host.is-mini {
-        width: auto;
-        inset-inline: 8px;
-        inset-block-end: calc(8px + env(safe-area-inset-bottom, 0px));
+        inset-inline-start: 12px;
+        inset-inline-end: auto;
+        inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+        width: min(232px, calc(100vw - 24px));
+        border-radius: 12px;
+    }
+
+    .fz-player-host.is-mini .fz-mini-bar {
+        position: absolute;
+        z-index: 3;
+        inset-inline: 0;
+        inset-block-start: 0;
+        justify-content: space-between;
+        padding: 6px;
+        background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+        pointer-events: none;
+    }
+
+    .fz-player-host.is-mini .fz-mini-bar > * {
+        pointer-events: auto;
+    }
+
+    /* In audio mode the MP3 cover stands in for the picture. Taps pass through
+       it, so tapping the window still returns to the video. */
+    .fz-player-host.is-mini .audio-cover {
+        pointer-events: none;
+    }
+
+    .fz-player-host.is-mini .fz-mini-title,
+    .fz-player-host.is-mini .fz-mini-bar .player-btn {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+    }
+
+    .fz-player-host.is-mini .fz-mini-title {
+        display: grid;
+        place-items: center;
+        font-size: 1rem;
+    }
+
+    .fz-player-host.is-mini .fz-mini-title::before {
+        content: "⤢";
+    }
+
+    /* The title stays for screen readers but is not drawn. */
+    .fz-player-host.is-mini .fz-mini-title-text,
+    .fz-player-host.is-mini .fz-mini-channel {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .fz-player-host.is-mini #miniBackBtn,
+    .fz-player-host.is-mini #miniFwdBtn,
+    .fz-player-host.is-mini #miniNext,
+    .fz-player-host.is-mini #miniQueue {
+        display: none;
+    }
+
+    .fz-player-host.is-mini #miniPip:not([hidden]) {
+        display: inline-flex;
+    }
+
+    body:has(.fz-player-host.is-mini:not([hidden])),
+    body:has(.fz-yt-host.is-mini:not([hidden])) {
+        padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has(.fz-player-host.is-mini:not([hidden])) .scroll-arrows,
+    body:has(.fz-yt-host.is-mini:not([hidden])) .scroll-arrows {
+        inset-inline-start: auto;
+        inset-inline-end: 12px;
     }
 }
 

@@ -6251,12 +6251,35 @@ class PlayerScriptTests(TestCase):
         self.assertIn("video.play() called : true", output)
         self.assertIn("bar visible         : true", output)
 
+    def test_leaving_the_app_keeps_a_floating_picture_playing(self):
+        # Leaving the app swaps a playing video to its MP3 (browsers pause the
+        # <video> in the background). A picture already floating in
+        # picture-in-picture must keep playing instead, or its window stops.
+        output = self._run(self.video)
+        self.assertRegex(output, r"leaving with a floating picture keeps the video\s*: ok")
+        self.assertRegex(output, r"leaving without one swaps in the MP3\s*: ok")
+
+    def test_tapping_the_mini_picture_on_a_phone_returns_to_the_video(self):
+        output = self._run(self.video)
+        self.assertRegex(output, r"phone mini: tap returns to the video\s*: ok")
+        self.assertRegex(output, r"desktop mini: tap still plays or pauses\s*: ok")
+
+    def test_mini_picture_in_picture_button_follows_the_mode(self):
+        # The phone's mini window offers picture-in-picture only for video, since
+        # the MP3 has no picture to float, and its button starts it when it can.
+        output = self._run(self.video)
+        self.assertRegex(output, r"mini PiP button matches the mode\s*: ok")
+        self.assertRegex(output, r"mini PiP button starts the video\s*: ok")
+        audio_output = self._run(self.audio_only)
+        self.assertRegex(audio_output, r"mini PiP button matches the mode\s*: ok")
+
     def test_every_control_is_wired_to_a_handler(self):
         output = self._run(self.video)
         for element, event in (
             ("tapZone", "click"),
             ("bigPlay", "click"),
             ("playPauseBtn", "click"),
+            ("miniPip", "click"),
             ("video-player", "play"),
             ("video-player", "pause"),
         ):
@@ -6800,6 +6823,62 @@ class WatchLayoutResponsiveTests(TestCase):
         block = self.css[start:self.css.index("@media (max-width: 768px)", start)]
         self.assertIn("overflow-x: auto", block)
         self.assertIn("flex-wrap: nowrap", block)
+
+
+class MiniPlayerLayoutTests(TestCase):
+    """The mini player is the wide card on desktop and a small window in the
+    bottom-left corner on a phone, so it covers less of the page there."""
+
+    def setUp(self):
+        root = Path(__file__).resolve().parent.parent / "static" / "css"
+        self.queue_css = (root / "queue.css").read_text(encoding="utf-8")
+        self.player_css = (root / "videoplayer.css").read_text(encoding="utf-8")
+
+    def test_desktop_mini_player_keeps_its_bottom_right_card(self):
+        start = self.queue_css.index(".fz-player-host.is-mini {")
+        block = self.queue_css[start:self.queue_css.index("}", start)]
+        self.assertIn("inset-inline-end: 16px", block)
+        self.assertIn("width: min(360px, calc(100vw - 32px))", block)
+
+    def test_phone_mini_player_sits_in_the_bottom_left_corner(self):
+        start = self.queue_css.index("@media (max-width: 768px) {\n    .fz-player-host.is-mini {")
+        block = self.queue_css[start:self.queue_css.index("\n}\n", start)]
+        self.assertIn("inset-inline-start: 12px", block)
+        self.assertIn("width: min(232px, calc(100vw - 24px))", block)
+        self.assertNotIn("inset-inline: 8px", self.queue_css)
+
+    def test_phone_mini_player_keeps_expand_play_and_close_over_the_picture(self):
+        self.assertIn('content: "⤢"', self.queue_css)
+        hidden_start = self.queue_css.index(".fz-player-host.is-mini #miniBackBtn")
+        hidden = self.queue_css[hidden_start:self.queue_css.index("}", hidden_start)]
+        self.assertNotIn("miniPlay", hidden)
+        self.assertNotIn("miniClose", hidden)
+        self.assertIn("clip-path: inset(50%)", self.queue_css)
+
+    def test_phone_mini_controls_stay_above_the_audio_cover(self):
+        # In audio mode the MP3 cover replaces the picture. Without this the cover
+        # is painted over the buttons and swallows taps meant for them.
+        start = self.queue_css.index("@media (max-width: 768px) {\n    .fz-player-host.is-mini {")
+        block = self.queue_css[start:self.queue_css.index("\n}\n", start)]
+        bar = block[block.index(".fz-player-host.is-mini .fz-mini-bar {"):]
+        self.assertIn("z-index: 3", bar[:bar.index("}")])
+        cover = block[block.index(".fz-player-host.is-mini .audio-cover {"):]
+        self.assertIn("pointer-events: none", cover[:cover.index("}")])
+
+    def test_page_leaves_room_below_the_last_item_for_the_mini_player(self):
+        self.assertIn("body:has(.fz-player-host.is-mini:not([hidden]))", self.queue_css)
+        self.assertIn("padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))", self.queue_css)
+
+    def test_floating_arrows_move_off_the_mini_player(self):
+        start = self.queue_css.index("body:has(.fz-yt-host.is-mini:not([hidden])) .scroll-arrows {")
+        block = self.queue_css[start:self.queue_css.index("}", start)]
+        self.assertIn("inset-inline-end: 12px", block)
+
+    def test_youtube_mini_player_is_a_corner_window_on_phones(self):
+        start = self.player_css.index("@media (max-width: 768px) {\n    .fz-yt-host.is-mini {")
+        block = self.player_css[start:self.player_css.index("\n}\n", start)]
+        self.assertIn("inset-inline-start: 12px", block)
+        self.assertIn("width: min(232px, calc(100vw - 24px))", block)
 
 
 class OratorReflectionTests(TestCase):

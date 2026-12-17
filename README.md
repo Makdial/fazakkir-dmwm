@@ -328,8 +328,10 @@ The queue is kept in the browser, so it survives a reload. The player belongs to
 whole site: while a video plays you can go to the home page, search or a channel and
 it keeps playing in a small window in the bottom-right corner, where the buttons
 pause it, skip to the next queued video, open the queue, return to the video or
-close it. Moving between those pages happens without a page reload, which is what
-keeps the video going. The other pages (Playlists, Offline, Shorts, Upload, …) load
+close it. On a phone the window sits in the bottom-left corner and shows only the
+picture. A tap on the picture returns to the video, and buttons pause it or close
+it, so the window covers less of the page. Moving between those pages happens
+without a page reload, which is what keeps the video going. The other pages (Playlists, Offline, Shorts, Upload, …) load
 as usual, so the video stops there; the window comes back paused on the next page,
 and its play button carries on from the same place.
 
