@@ -408,6 +408,9 @@ AI_ASK_HOURLY_LIMIT = int(os.environ.get("AI_ASK_HOURLY_LIMIT", "40"))
 # Maximum private messages per account per hour (staff are exempt). Set to 0 to
 # disable the guard.
 MESSAGE_HOURLY_LIMIT = int(os.environ.get("MESSAGE_HOURLY_LIMIT", "30"))
+# Private messages older than this many days are deleted from the database
+# (with their stored voice notes). Set to 0 to keep messages forever.
+MESSAGE_RETENTION_DAYS = int(os.environ.get("MESSAGE_RETENTION_DAYS", "7"))
 # Domains allowed in external research. Administrators can add or block
 # individual domains from /manage/ai/ without a deployment.
 _default_web_domains = (

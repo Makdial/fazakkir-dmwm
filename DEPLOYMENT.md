@@ -83,6 +83,7 @@ Optional:
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | real storage alert emails (use a Gmail **App password**) |
 | `JOB_STALE_MINUTES` | how long an interrupted conversion waits before being retried (default 30) |
 | `MESSAGE_HOURLY_LIMIT` | private messages an account may send per hour (default 30; `0` turns the limit off) |
+| `MESSAGE_RETENTION_DAYS` | how many days private messages are kept before automatic deletion (default 7; `0` keeps them forever) |
 | `YOUTUBE_COOKIES` (or `YOUTUBE_COOKIES_FILE`) | YouTube links, when YouTube asks the server to sign in: the length, the MP3 and the import. `YOUTUBE_COOKIES` is a base64-encoded `cookies.txt`; `YOUTUBE_COOKIES_FILE` is a path to one |
 
 The R2 values are deliberately **not** in the GitHub repository (`.env` is
@@ -381,5 +382,6 @@ secure context, so this is required, not optional.
 | Create an admin | `python manage.py createsuperuser` |
 | Convert missing MP3s | `python manage.py generateaudio` |
 | Generate subtitles | `python manage.py generatesubtitles` |
+| Delete expired private messages | automatic hourly; or `python manage.py purgemessages` |
 | Check storage | `python manage.py checkstorage` |
 | Health probe | `/healthz/` |

@@ -70,6 +70,23 @@ def store_audio(data: bytes, mime: str, extension: str) -> str:
     return LOCAL_PREFIX + saved
 
 
+def delete_audio(path: str) -> None:
+    """Remove a stored recording. Missing objects are ignored."""
+    if not path:
+        return
+    if is_local(path):
+        name = path[len(LOCAL_PREFIX) :]
+        try:
+            default_storage.delete(name)
+        except OSError as exc:
+            raise AudioError(str(exc)) from exc
+        return
+    try:
+        r2_storage.delete_object(path)
+    except r2_storage.StorageError as exc:
+        raise AudioError(str(exc)) from exc
+
+
 def is_local(path: str) -> bool:
     return path.startswith(LOCAL_PREFIX)
 

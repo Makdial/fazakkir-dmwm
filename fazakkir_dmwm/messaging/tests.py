@@ -1,10 +1,13 @@
 import tempfile
 from datetime import timedelta
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth.models import User
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -13,7 +16,7 @@ from accounts.guests import create_guest_user
 from accounts.models import Profile
 from videos.models import Orator, Video
 
-from . import audio, links, services
+from . import audio, links, retention, services
 from .models import MAX_MESSAGE_LENGTH, Conversation, ConversationRead, Message
 from .views import _avatar_for
 
@@ -1438,6 +1441,104 @@ class AudioMessageTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("Could not save", response.json()["error"])
         self.assertFalse(self.conversation.messages.exists())
+
+
+class RetentionTests(TestCase):
+    def setUp(self):
+        self._media = tempfile.TemporaryDirectory()
+        self.addCleanup(self._media.cleanup)
+        self._override = override_settings(MEDIA_ROOT=self._media.name)
+        self._override.enable()
+        self.addCleanup(self._override.disable)
+        self._r2 = mock.patch("videos.r2_storage.is_configured", return_value=False)
+        self._r2.start()
+        self.addCleanup(self._r2.stop)
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+
+    def _message(self, body="hello", days_ago=0):
+        message = services.send(self.conversation, self.ali, body)
+        Message.objects.filter(pk=message.pk).update(
+            created_at=timezone.now() - timedelta(days=days_ago)
+        )
+        return message
+
+    def _age(self, message, days=8):
+        Message.objects.filter(pk=message.pk).update(
+            created_at=timezone.now() - timedelta(days=days)
+        )
+        return message
+
+    def test_messages_older_than_a_week_are_deleted_and_newer_ones_kept(self):
+        old = self._message("old", days_ago=8)
+        recent = self._message("recent", days_ago=6)
+        self.assertEqual(retention.purge_old_messages(), 1)
+        self.assertFalse(Message.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Message.objects.filter(pk=recent.pk).exists())
+
+    def test_voice_note_files_are_removed_with_their_messages(self):
+        stored = audio.store_audio(WEBM_BYTES, "audio/webm", ".webm")
+        name = stored[len(audio.LOCAL_PREFIX) :]
+        local_message = services.send_audio(
+            self.conversation, self.ali, stored, "audio/webm", duration=3
+        )
+        self._age(local_message)
+        self.assertTrue(default_storage.exists(name))
+
+        r2_message = services.send_audio(
+            self.conversation, self.ali, "audio/messages/old.webm", "audio/webm"
+        )
+        self._age(r2_message)
+
+        with mock.patch("videos.r2_storage.delete_object") as delete:
+            self.assertEqual(retention.purge_old_messages(), 2)
+        delete.assert_called_once_with("audio/messages/old.webm")
+        self.assertFalse(default_storage.exists(name))
+        self.assertFalse(Message.objects.filter(pk__in=[local_message.pk, r2_message.pk]).exists())
+
+    def test_a_storage_failure_still_deletes_the_expired_row(self):
+        message = services.send_audio(
+            self.conversation, self.ali, "audio/messages/old.webm", "audio/webm"
+        )
+        self._age(message)
+        with mock.patch(
+            "videos.r2_storage.delete_object",
+            side_effect=audio.r2_storage.StorageError("down"),
+        ):
+            with self.assertLogs("messaging.retention", level="WARNING"):
+                self.assertEqual(retention.purge_old_messages(), 1)
+        self.assertFalse(Message.objects.filter(pk=message.pk).exists())
+
+    def test_retention_days_can_be_changed_or_turned_off(self):
+        message = self._message("four days", days_ago=4)
+        with override_settings(MESSAGE_RETENTION_DAYS=3):
+            self.assertEqual(retention.purge_old_messages(), 1)
+        self.assertFalse(Message.objects.filter(pk=message.pk).exists())
+
+        kept = self._message("four days again", days_ago=4)
+        with override_settings(MESSAGE_RETENTION_DAYS=0):
+            self.assertEqual(retention.purge_old_messages(), 0)
+        self.assertTrue(Message.objects.filter(pk=kept.pk).exists())
+
+    def test_purgemessages_command_supports_dry_run_and_days(self):
+        old = self._message("old", days_ago=8)
+        recent = self._message("recent", days_ago=1)
+
+        out = StringIO()
+        call_command("purgemessages", "--dry-run", stdout=out)
+        self.assertIn("1 message(s)", out.getvalue())
+        self.assertTrue(Message.objects.filter(pk=old.pk).exists())
+
+        out = StringIO()
+        call_command("purgemessages", stdout=out)
+        self.assertIn("Deleted 1 message(s)", out.getvalue())
+        self.assertFalse(Message.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Message.objects.filter(pk=recent.pk).exists())
+
+        out = StringIO()
+        call_command("purgemessages", "--days", "0", stdout=out)
+        self.assertIn("disabled", out.getvalue().lower())
 
 
 class VoiceFrontendSourceTests(TestCase):
