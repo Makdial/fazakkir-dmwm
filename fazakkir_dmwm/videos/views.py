@@ -161,13 +161,22 @@ def _attach_card_orators(videos, orator=None):
             video.card_orator = None
         return videos
 
-    # Each orator's category subtree, fetched in a single query.
+    # Each orator's category subtree, fetched in a single query. Subcategories
+    # are followed to any depth, matching Orator.related_videos().
     subtrees = {o.category_id: {o.category_id} for o in orators if o.category_id}
     if subtrees:
-        for parent_id, child_id in Category.objects.filter(
-            parent_id__in=list(subtrees)
-        ).values_list("parent_id", "id"):
-            subtrees[parent_id].add(child_id)
+        children = {}
+        for category_id, parent_id in Category.objects.values_list(
+            "id", "parent_id"
+        ):
+            children.setdefault(parent_id, []).append(category_id)
+        for root_id, ids in subtrees.items():
+            stack = list(children.get(root_id, []))
+            while stack:
+                child_id = stack.pop()
+                if child_id not in ids:
+                    ids.add(child_id)
+                    stack.extend(children.get(child_id, []))
 
     # The categories each video sits in, also in a single query.
     video_categories = {}
@@ -512,17 +521,25 @@ def video_playback(request, video_id):
 
 
 def video_list(request):
-    from .models import Category
-
-    categories = Category.objects.all()
+    # Categories are shown in tree order, with subcategories marked so a
+    # visitor can tell them apart from main categories.
+    categories = []
+    for category, depth in Category.tree():
+        category.depth = depth
+        categories.append(category)
+    by_slug = {category.slug: category for category in categories}
     selected = (request.GET.get("category") or "").strip()
+    selected_category = by_slug.get(selected)
+    if selected and selected_category is None:
+        selected = ""
+
     videos = Video.objects.select_related("user", "orator").prefetch_related("categories")
-    if selected:
-        try:
-            category = categories.get(slug=selected)
-            videos = videos.filter(categories=category)
-        except Category.DoesNotExist:
-            selected = ""
+    if selected_category is not None:
+        # Choosing a parent category includes the videos filed under any of
+        # its subcategories, at any depth.
+        videos = videos.filter(
+            categories__id__in=selected_category.subtree_ids()
+        )
 
     # Old uploads have no length yet; measure the ones on this page in the
     # background so the badge fills in without the administrator doing anything.
@@ -532,15 +549,12 @@ def video_list(request):
         videos | Video.objects.filter(youtube_url__gt="").filter(duration_seconds=0)
     )
 
-    if selected:
-        try:
-            category = categories.get(slug=selected)
-            order = category.video_order or []
-            if order:
-                rank = {int(v): i for i, v in enumerate(order)}
-                videos = sorted(videos, key=lambda v: rank.get(v.id, len(order)))
-        except Category.DoesNotExist:
-            pass
+    if selected_category is not None:
+        videos = videos.distinct()
+        order = selected_category.video_order or []
+        if order:
+            rank = {int(v): i for i, v in enumerate(order)}
+            videos = sorted(videos, key=lambda v: rank.get(v.id, len(order)))
 
     videos = _attach_card_orators(videos)
 

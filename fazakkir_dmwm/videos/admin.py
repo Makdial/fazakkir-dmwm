@@ -5,9 +5,10 @@ from .models import Category, Comment, Orator, Playlist, PlaylistItem, SubtitleT
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "order", "video_count")
+    list_display = ("name", "slug", "parent", "order", "video_count")
     list_editable = ("order",)
-    search_fields = ("name",)
+    list_filter = ("parent",)
+    search_fields = ("name", "parent__name")
     filter_horizontal = ("videos",)
 
     @admin.display(description="Videos")

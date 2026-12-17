@@ -2684,9 +2684,7 @@ msgstr "خطيب"
 msgid "Detect automatically"
 msgstr "اكتشاف تلقائي"
 
-msgid ""
-"Shown on this video's cards. Leave empty to detect the orator "
-"automatically from the title and category."
+msgid "Shown on this video's cards. Leave empty to detect the orator automatically from the title and category."
 msgstr ""
 "يظهر على بطاقات هذا الفيديو. اتركه فارغًا لاكتشاف الخطيب تلقائيًا من "
 "العنوان والفئة."
@@ -2984,3 +2982,21 @@ msgstr "القراءة"
 
 msgid "Select text in the page to translate it, or translate the whole page."
 msgstr "حدد نصًا في الصفحة لترجمته، أو ترجم الصفحة بأكملها."
+
+msgid "Add subcategory"
+msgstr "إضافة فئة فرعية"
+
+msgid "Create a subcategory"
+msgstr "إنشاء فئة فرعية"
+
+msgid "Choose a valid parent category."
+msgstr "اختر فئة أصل صالحة."
+
+msgid "A category with this name already exists."
+msgstr "توجد فئة بهذا الاسم بالفعل."
+
+msgid "Leave the parent on Top level for a main category, or choose a parent to create a subcategory."
+msgstr "اترك الفئة الأصل على «المستوى الأعلى» لفئة رئيسية، أو اختر فئة أصل لإنشاء فئة فرعية."
+
+msgid "Delete this category and its subcategories?"
+msgstr "هل تريد حذف هذه الفئة وفئاتها الفرعية؟"

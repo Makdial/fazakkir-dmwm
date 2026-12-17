@@ -253,6 +253,58 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+    @classmethod
+    def tree(cls):
+        """Return ``(category, depth)`` pairs in parent-before-child order.
+
+        Siblings keep the model ordering (display order then name). Categories
+        left outside the tree by stray data are still yielded at depth 0 so the
+        administrator can always manage them.
+        """
+        categories = list(cls.objects.all())
+        children = {}
+        for category in categories:
+            children.setdefault(category.parent_id, []).append(category)
+        ordered = []
+        seen = set()
+
+        def visit(parent_id, depth):
+            for child in children.get(parent_id, []):
+                if child.pk in seen:
+                    continue
+                seen.add(child.pk)
+                ordered.append((child, depth))
+                visit(child.pk, depth + 1)
+
+        visit(None, 0)
+        for category in categories:
+            if category.pk not in seen:
+                ordered.append((category, 0))
+        return ordered
+
+    def descendant_ids(self) -> set[int]:
+        """Ids of every subcategory below this category, at any depth."""
+        if not self.pk:
+            return set()
+        children = {}
+        for category_id, parent_id in type(self).objects.values_list(
+            "id", "parent_id"
+        ):
+            children.setdefault(parent_id, []).append(category_id)
+        found = set()
+        stack = list(children.get(self.pk, []))
+        while stack:
+            category_id = stack.pop()
+            if category_id in found:
+                continue
+            found.add(category_id)
+            stack.extend(children.get(category_id, []))
+        return found
+
+    def subtree_ids(self) -> set[int]:
+        """This category's id together with all its subcategories' ids."""
+        return {self.pk} | self.descendant_ids()
+
     def save(self, *args, **kwargs):
         if not self.slug:
             from django.utils.text import slugify
@@ -307,8 +359,7 @@ class Orator(models.Model):
             Video.objects.filter(orator_id=self.pk).values_list("id", flat=True)
         )
         if self.category_id:
-            category_ids = {self.category_id}
-            category_ids.update(self.category.children.values_list("id", flat=True))
+            category_ids = self.category.subtree_ids()
             ids.update(
                 Video.objects.filter(categories__id__in=category_ids).values_list("id", flat=True)
             )

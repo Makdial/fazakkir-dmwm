@@ -2659,9 +2659,7 @@ msgstr "Orateur"
 msgid "Detect automatically"
 msgstr "Détecter automatiquement"
 
-msgid ""
-"Shown on this video's cards. Leave empty to detect the orator "
-"automatically from the title and category."
+msgid "Shown on this video's cards. Leave empty to detect the orator automatically from the title and category."
 msgstr ""
 "Affiché sur les cartes de cette vidéo. Laissez vide pour détecter "
 "l'orateur automatiquement à partir du titre et de la catégorie."
@@ -2943,3 +2941,21 @@ msgstr "Lecture"
 
 msgid "Select text in the page to translate it, or translate the whole page."
 msgstr "Sélectionnez du texte dans la page pour le traduire, ou traduisez la page entière."
+
+msgid "Add subcategory"
+msgstr "Ajouter une sous-catégorie"
+
+msgid "Create a subcategory"
+msgstr "Créer une sous-catégorie"
+
+msgid "Choose a valid parent category."
+msgstr "Choisissez une catégorie parente valide."
+
+msgid "A category with this name already exists."
+msgstr "Une catégorie portant ce nom existe déjà."
+
+msgid "Leave the parent on Top level for a main category, or choose a parent to create a subcategory."
+msgstr "Laissez la catégorie parente sur « Niveau supérieur » pour une catégorie principale, ou choisissez une catégorie parente pour créer une sous-catégorie."
+
+msgid "Delete this category and its subcategories?"
+msgstr "Supprimer cette catégorie et ses sous-catégories ?"

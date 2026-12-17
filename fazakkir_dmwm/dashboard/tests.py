@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Profile
-from videos.models import Orator, OratorAlbum, OratorPhoto, Playlist, Video
+from videos.models import Category, Orator, OratorAlbum, OratorPhoto, Playlist, Video
 
 from . import storage
 from .models import StorageMonitor
@@ -721,3 +721,189 @@ class OratorPicturesDashboardTests(DashboardBaseTests):
         )
         self.assertFalse(OratorAlbum.objects.filter(id=album.id).exists())
         self.assertFalse(OratorPhoto.objects.filter(id=first.id).exists())
+
+
+class CategoryHierarchyDashboardTests(DashboardBaseTests):
+    """Administrators can create and re-parent subcategories from the dashboard."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.login(username="root", password="pw12345678")
+        self.other = Category.objects.create(name="Mawlid", order=0)
+        self.parent = Category.objects.create(name="Conferences", order=1)
+        self.child = Category.objects.create(name="UR", parent=self.parent, order=2)
+        self.grandchild = Category.objects.create(
+            name="UR Youth", parent=self.child, order=3
+        )
+        self.category_url = reverse("dashboard:categories")
+
+    def test_page_offers_explicit_subcategory_controls_and_tree_order(self):
+        response = self.client.get(self.category_url)
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn('id="category-parent"', body)
+        self.assertIn("Parent category", body)
+        self.assertIn("Add subcategory", body)
+        self.assertIn(f'data-add-subcategory="{self.parent.id}"', body)
+
+        rows = response.context["category_rows"]
+        self.assertEqual(
+            [row["category"] for row in rows],
+            [self.other, self.parent, self.child, self.grandchild],
+        )
+        self.assertEqual([row["depth"] for row in rows], [0, 0, 1, 2])
+        by_id = {row["category"].id: row for row in rows}
+        self.assertEqual(by_id[self.child.id]["path"], "Conferences › UR")
+        self.assertTrue(by_id[self.parent.id]["has_children"])
+        self.assertFalse(by_id[self.grandchild.id]["has_children"])
+
+        child_options = {
+            option["id"] for option in by_id[self.child.id]["parent_options"]
+        }
+        self.assertIn(self.parent.id, child_options)
+        self.assertNotIn(self.child.id, child_options)
+        self.assertNotIn(self.grandchild.id, child_options)
+
+    def test_create_subcategory_with_parent(self):
+        response = self.client.post(
+            reverse("dashboard:category_create"),
+            {"name": "UR Women", "parent": self.parent.id, "order": 7},
+        )
+        self.assertRedirects(response, self.category_url, fetch_redirect_response=False)
+        created = Category.objects.get(name="UR Women")
+        self.assertEqual(created.parent_id, self.parent.id)
+        self.assertEqual(created.order, 7)
+
+    def test_create_main_category_without_parent(self):
+        response = self.client.post(
+            reverse("dashboard:category_create"),
+            {"name": "Eveil", "parent": "", "order": 4},
+        )
+        self.assertRedirects(response, self.category_url, fetch_redirect_response=False)
+        created = Category.objects.get(name="Eveil")
+        self.assertIsNone(created.parent_id)
+
+    def test_create_rejects_unknown_or_malformed_parent(self):
+        for parent in ("999999", "abc", "-1"):
+            with self.subTest(parent=parent):
+                response = self.client.post(
+                    reverse("dashboard:category_create"),
+                    {"name": f"Bad parent {parent}", "parent": parent},
+                    follow=True,
+                )
+                self.assertIn("Choose a valid parent category.", response.content.decode())
+                self.assertFalse(
+                    Category.objects.filter(name=f"Bad parent {parent}").exists()
+                )
+
+    def test_create_rejects_duplicate_name(self):
+        response = self.client.post(
+            reverse("dashboard:category_create"),
+            {"name": "Mawlid", "parent": "", "order": 0},
+            follow=True,
+        )
+        self.assertIn("A category with this name already exists.", response.content.decode())
+        self.assertEqual(Category.objects.filter(name="Mawlid").count(), 1)
+
+    def test_update_allows_valid_reparenting_and_demotion(self):
+        response = self.client.post(
+            reverse("dashboard:category_update", args=[self.grandchild.id]),
+            {
+                "name": self.grandchild.name,
+                "order": self.grandchild.order,
+                "parent": self.other.id,
+                "ordered_videos": "",
+            },
+        )
+        self.assertRedirects(response, self.category_url, fetch_redirect_response=False)
+        self.grandchild.refresh_from_db()
+        self.assertEqual(self.grandchild.parent_id, self.other.id)
+
+        self.client.post(
+            reverse("dashboard:category_update", args=[self.child.id]),
+            {
+                "name": self.child.name,
+                "order": self.child.order,
+                "parent": "",
+                "ordered_videos": "",
+            },
+        )
+        self.child.refresh_from_db()
+        self.assertIsNone(self.child.parent_id)
+
+    def test_update_rejects_self_and_descendant_as_parent(self):
+        for parent in (self.child, self.grandchild):
+            with self.subTest(parent=parent.name):
+                response = self.client.post(
+                    reverse("dashboard:category_update", args=[self.child.id]),
+                    {
+                        "name": self.child.name,
+                        "order": self.child.order,
+                        "parent": parent.id,
+                        "ordered_videos": "",
+                    },
+                    follow=True,
+                )
+                self.child.refresh_from_db()
+                self.assertEqual(self.child.parent_id, self.parent.id)
+                self.assertIn(
+                    "Choose a valid parent category.",
+                    response.content.decode(),
+                )
+
+    def test_update_rejects_malformed_parent(self):
+        response = self.client.post(
+            reverse("dashboard:category_update", args=[self.child.id]),
+            {
+                "name": self.child.name,
+                "order": self.child.order,
+                "parent": "abc",
+                "ordered_videos": "",
+            },
+            follow=True,
+        )
+        self.child.refresh_from_db()
+        self.assertEqual(self.child.parent_id, self.parent.id)
+        self.assertIn("Choose a valid parent category.", response.content.decode())
+
+    def test_creating_same_name_as_another_category_is_rejected_on_update(self):
+        response = self.client.post(
+            reverse("dashboard:category_update", args=[self.child.id]),
+            {
+                "name": "Mawlid",
+                "order": self.child.order,
+                "parent": self.parent.id,
+                "ordered_videos": "",
+            },
+            follow=True,
+        )
+        self.child.refresh_from_db()
+        self.assertEqual(self.child.name, "UR")
+        self.assertIn("A category with this name already exists.", response.content.decode())
+
+    def test_delete_warning_mentions_subcategories_for_parents(self):
+        body = self.client.get(self.category_url).content.decode()
+        self.assertIn("Delete this category and its subcategories?", body)
+        self.assertIn("Delete this category?", body)
+
+    def test_reader_cannot_create_or_edit_categories(self):
+        self.client.login(username="reader", password="pw12345678")
+        self.assertEqual(
+            self.client.post(
+                reverse("dashboard:category_create"),
+                {"name": "Blocked", "parent": self.parent.id},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse("dashboard:category_update", args=[self.child.id]),
+                {
+                    "name": "Blocked",
+                    "parent": self.parent.id,
+                    "ordered_videos": "",
+                },
+            ).status_code,
+            403,
+        )
+        self.assertFalse(Category.objects.filter(name="Blocked").exists())

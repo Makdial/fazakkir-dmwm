@@ -29,6 +29,7 @@ from .audio import AudioExtractionError
 from .audio_tasks import generate_audio, schedule_audio_generation
 from .models import (
     Activity,
+    Category,
     Comment,
     Orator,
     OratorAlbum,
@@ -7264,3 +7265,132 @@ class QueueScriptTests(TestCase):
         output = (proc.stdout or "") + (proc.stderr or "")
         self.assertEqual(proc.returncode, 0, output)
         self.assertIn("\nOK", output)
+
+
+class CategoryHierarchyPublicTests(TestCase):
+    """Subcategories behave like a tree on the public video list."""
+
+    def setUp(self):
+        self.user = make_user("uploader")
+        self.other = Category.objects.create(name="Mawlid", order=0)
+        self.root = Category.objects.create(name="Conferences", order=1)
+        self.child = Category.objects.create(name="UR", parent=self.root, order=2)
+        self.grandchild = Category.objects.create(
+            name="UR Youth", parent=self.child, order=3
+        )
+
+        self.other_video = make_video(
+            self.user, title="Other video", duration_seconds=10
+        )
+        self.other_video.categories.add(self.other)
+        self.root_video = make_video(
+            self.user, title="Root video", duration_seconds=10
+        )
+        self.root_video.categories.add(self.root)
+        self.child_video = make_video(
+            self.user, title="Child video", duration_seconds=10
+        )
+        self.child_video.categories.add(self.child)
+        self.grandchild_video = make_video(
+            self.user, title="Grandchild video", duration_seconds=10
+        )
+        self.grandchild_video.categories.add(self.grandchild)
+        self.shared_video = make_video(
+            self.user, title="Shared video", duration_seconds=10
+        )
+        self.shared_video.categories.add(self.root, self.child)
+
+    def listed_ids(self, url):
+        response = self.client.get(url)
+        ids = [video.id for video in response.context["videos"]]
+        return response, ids
+
+    def test_tree_and_descendants_cover_multiple_levels(self):
+        self.assertEqual(
+            [(category.name, depth) for category, depth in Category.tree()],
+            [
+                ("Mawlid", 0),
+                ("Conferences", 0),
+                ("UR", 1),
+                ("UR Youth", 2),
+            ],
+        )
+        self.assertEqual(
+            self.root.descendant_ids(), {self.child.id, self.grandchild.id}
+        )
+        self.assertEqual(
+            self.root.subtree_ids(),
+            {self.root.id, self.child.id, self.grandchild.id},
+        )
+        self.assertEqual(self.grandchild.descendant_ids(), set())
+        self.assertEqual(
+            self.child.subtree_ids(), {self.child.id, self.grandchild.id}
+        )
+
+    def test_parent_category_lists_videos_from_all_subcategories_once(self):
+        response, ids = self.listed_ids(
+            reverse("videos:list") + "?category=conferences"
+        )
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(
+            set(ids),
+            {
+                self.root_video.id,
+                self.child_video.id,
+                self.grandchild_video.id,
+                self.shared_video.id,
+            },
+        )
+        self.assertNotIn(self.other_video.id, ids)
+        self.assertEqual(response.context["selected_category"], "conferences")
+
+    def test_child_category_lists_its_own_and_descendant_videos(self):
+        _response, ids = self.listed_ids(reverse("videos:list") + "?category=ur")
+        self.assertEqual(
+            set(ids),
+            {self.child_video.id, self.grandchild_video.id, self.shared_video.id},
+        )
+
+    def test_public_category_bar_marks_subcategories(self):
+        response = self.client.get(reverse("videos:list"))
+        body = response.content.decode()
+        self.assertIn("category-chip-subcategory", body)
+        self.assertIn("↳", body)
+        self.assertIn("UR Youth", body)
+        self.assertEqual(
+            [category.name for category in response.context["categories"]],
+            ["Mawlid", "Conferences", "UR", "UR Youth"],
+        )
+        self.assertEqual(
+            [category.depth for category in response.context["categories"]],
+            [0, 0, 1, 2],
+        )
+
+    def test_invalid_category_falls_back_to_the_full_list(self):
+        response, ids = self.listed_ids(reverse("videos:list") + "?category=nope")
+        self.assertEqual(response.context["selected_category"], "")
+        self.assertIn(self.other_video.id, ids)
+
+    def test_orator_related_videos_and_card_match_include_deep_subcategories(self):
+        Orator.objects.all().delete()
+        orator = Orator.objects.create(
+            name="Deep Orator",
+            slug="deep-orator",
+            category=self.root,
+            search_terms=[],
+        )
+        related_ids = set(orator.related_videos().values_list("id", flat=True))
+        self.assertEqual(
+            related_ids,
+            {
+                self.root_video.id,
+                self.child_video.id,
+                self.grandchild_video.id,
+                self.shared_video.id,
+            },
+        )
+        response = self.client.get(reverse("videos:list"))
+        by_id = {video.id: video for video in response.context["videos"]}
+        self.assertEqual(by_id[self.grandchild_video.id].card_orator, orator)
+        self.assertEqual(by_id[self.root_video.id].card_orator, orator)
+        self.assertIsNone(by_id[self.other_video.id].card_orator)

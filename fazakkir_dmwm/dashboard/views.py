@@ -305,16 +305,86 @@ def cleanup(request):
     )
 
 
+def _category_rows():
+    """Categories in tree order, with indented labels and valid parents."""
+    tree = Category.tree()
+    categories = [category for category, _depth in tree]
+    by_id = {category.id: category for category in categories}
+
+    def ancestor_names(category):
+        names = []
+        seen = set()
+        parent_id = category.parent_id
+        while parent_id and parent_id not in seen:
+            seen.add(parent_id)
+            parent = by_id.get(parent_id)
+            if parent is None:
+                break
+            names.append(parent.name)
+            parent_id = parent.parent_id
+        return list(reversed(names))
+
+    labels = {}
+    paths = {}
+    for category, depth in tree:
+        ancestors = ancestor_names(category)
+        prefix = "\u00a0\u00a0" * depth + ("↳ " if depth else "")
+        labels[category.id] = prefix + category.name
+        paths[category.id] = " › ".join(ancestors + [category.name])
+    all_options = [
+        {"id": category.id, "label": labels[category.id]}
+        for category in categories
+    ]
+
+    children = {}
+    for category in categories:
+        children.setdefault(category.parent_id, []).append(category.id)
+
+    def subtree_ids(category_id):
+        found = {category_id}
+        stack = [category_id]
+        while stack:
+            current = stack.pop()
+            for child_id in children.get(current, []):
+                if child_id not in found:
+                    found.add(child_id)
+                    stack.append(child_id)
+        return found
+
+    rows = []
+    for category, depth in tree:
+        blocked = subtree_ids(category.id)
+        rows.append(
+            {
+                "category": category,
+                "depth": depth,
+                "label": labels[category.id],
+                "path": paths[category.id],
+                "has_children": bool(children.get(category.id)),
+                "indent_style": (
+                    f"margin-inline-start:{depth * 28}px" if depth else ""
+                ),
+                "parent_options": [
+                    option
+                    for option in all_options
+                    if option["id"] not in blocked
+                ],
+            }
+        )
+    return rows
+
+
 @read_required
 def category_manage(request):
-    categories = Category.objects.all().prefetch_related("videos")
+    rows = _category_rows()
     videos = Video.objects.all().order_by("title")
     return render(
         request,
         "dashboard/categories.html",
         {
             "active_tab": "categories",
-            "categories": categories,
+            "categories": [row["category"] for row in rows],
+            "category_rows": rows,
             "videos": videos,
         },
     )
@@ -326,11 +396,20 @@ def category_create(request):
     name = (request.POST.get("name") or "").strip()
     if not name:
         return redirect("dashboard:categories")
+    if Category.objects.filter(name=name).exists():
+        messages.error(request, _("A category with this name already exists."))
+        return redirect("dashboard:categories")
     order = _to_int(request.POST.get("order"), 0)
-    parent_id = request.POST.get("parent")
+    parent_id = (request.POST.get("parent") or "").strip()
     parent = None
-    if parent_id and str(parent_id).isdigit():
+    if parent_id:
+        if not parent_id.isdigit():
+            messages.error(request, _("Choose a valid parent category."))
+            return redirect("dashboard:categories")
         parent = Category.objects.filter(pk=int(parent_id)).first()
+        if parent is None:
+            messages.error(request, _("Choose a valid parent category."))
+            return redirect("dashboard:categories")
     Category.objects.create(name=name, order=order, parent=parent)
     return redirect("dashboard:categories")
 
@@ -340,15 +419,28 @@ def category_create(request):
 def category_update(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
     name = (request.POST.get("name") or "").strip()
-    if name:
+    if name and name != category.name:
+        if Category.objects.filter(name=name).exclude(pk=category.pk).exists():
+            messages.error(request, _("A category with this name already exists."))
+            return redirect("dashboard:categories")
         category.name = name
     category.order = _to_int(request.POST.get("order"), category.order)
-    parent_id = request.POST.get("parent")
-    if parent_id == "":
-        category.parent = None
-    elif parent_id and str(parent_id).isdigit():
-        parent = Category.objects.filter(pk=int(parent_id)).exclude(pk=category.pk).first()
-        if parent is not None:
+    if "parent" in request.POST:
+        parent_id = (request.POST.get("parent") or "").strip()
+        if parent_id == "":
+            category.parent = None
+        else:
+            if not parent_id.isdigit():
+                messages.error(request, _("Choose a valid parent category."))
+                return redirect("dashboard:categories")
+            parent = Category.objects.filter(pk=int(parent_id)).first()
+            if (
+                parent is None
+                or parent.pk == category.pk
+                or parent.pk in category.descendant_ids()
+            ):
+                messages.error(request, _("Choose a valid parent category."))
+                return redirect("dashboard:categories")
             category.parent = parent
     category.save()
     ordered = request.POST.getlist("ordered_videos")
