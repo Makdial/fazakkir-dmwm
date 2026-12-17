@@ -110,7 +110,7 @@
             </div>
             <div class="msg-guests-counts">
                 <span class="msg-pill is-online"><strong>{{ guests_online }}</strong> {% trans "Online" %}</span>
-                <span class="msg-pill"><strong>{{ guests|length }}</strong> {% trans "Guests" %}</span>
+                <span class="msg-pill"><strong>{{ guests_total }}</strong> {% trans "Guests" %}</span>
             </div>
         </div>
 
@@ -151,7 +151,7 @@
                 </dl>
 
                 <div class="msg-guest-activity">
-                    <h3>{% trans "Video or audio played" %}</h3>
+                    <h3>{% trans "Video or audio played" %}{% if guest.activity_total %} <span class="msg-guest-count">({{ guest.activity_total }})</span>{% endif %}</h3>
                     {% if guest.activities %}
                     <ul class="msg-guest-activity-list">
                         {% for item in guest.activities %}
@@ -162,6 +162,9 @@
                         </li>
                         {% endfor %}
                     </ul>
+                    {% if guest.activities_truncated %}
+                    <p class="msg-guest-meta">{% blocktrans with limit=guest.activity_limit %}Only the latest {{ limit }} are shown.{% endblocktrans %}</p>
+                    {% endif %}
                     {% else %}
                     <p class="msg-guest-meta">{% trans "No activity yet." %}</p>
                     {% endif %}
@@ -169,6 +172,21 @@
             </li>
             {% endfor %}
         </ul>
+        {% if guests_page.has_other_pages %}
+        <nav class="msg-pager" aria-label="{% trans 'Pages' %}">
+            {% if guests_page.has_previous %}
+            <a class="btn-small btn-outline" href="?{% if guest_query %}{{ guest_query }}&{% endif %}page={{ guests_page.previous_page_number }}">‹ {% trans "Previous" %}</a>
+            {% else %}
+            <span class="btn-small btn-outline is-disabled" aria-hidden="true">‹ {% trans "Previous" %}</span>
+            {% endif %}
+            <span class="msg-pager-count">{{ guests_page.number }} / {{ guests_page.paginator.num_pages }}</span>
+            {% if guests_page.has_next %}
+            <a class="btn-small btn-outline" href="?{% if guest_query %}{{ guest_query }}&{% endif %}page={{ guests_page.next_page_number }}">{% trans "Next" %} ›</a>
+            {% else %}
+            <span class="btn-small btn-outline is-disabled" aria-hidden="true">{% trans "Next" %} ›</span>
+            {% endif %}
+        </nav>
+        {% endif %}
         {% else %}
         <p class="msg-note">{% trans "No guests have visited yet." %}</p>
         {% endif %}

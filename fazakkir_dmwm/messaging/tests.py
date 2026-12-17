@@ -19,7 +19,7 @@ from videos.models import Orator, Video
 
 from . import audio, links, retention, services
 from .models import MAX_MESSAGE_LENGTH, Conversation, ConversationRead, Message
-from .views import _avatar_for
+from .views import GUEST_ACTIVITY_LIMIT, GUESTS_PER_PAGE, _avatar_for
 
 ROOT = Path(__file__).resolve().parent.parent
 WEBM_BYTES = b"\x1a\x45\xdf\xa3" + b"\x00" * 60
@@ -1289,6 +1289,56 @@ class GuestRosterTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response["Location"])
         self.assertNotIn("Guinea", response.content.decode())
+
+    def test_the_guest_list_is_paginated_with_online_guest_first(self):
+        extras = [create_guest_user() for _ in range(GUESTS_PER_PAGE + 2)]
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["guests_total"], GUESTS_PER_PAGE + 4)
+        self.assertEqual(len(response.context["guests"]), GUESTS_PER_PAGE)
+        self.assertEqual(response.context["guests"][0]["id"], self.guest.pk)
+        self.assertEqual(response.context["guests"][1]["id"], self.quiet.pk)
+        self.assertContains(response, 'href="?page=2"')
+        second = self.client.get(reverse("dashboard:messages"), {"page": 2})
+        self.assertEqual(len(second.context["guests"]), 4)
+        self.assertIn(extras[-1].pk, {row["id"] for row in second.context["guests"]})
+
+    def test_only_the_latest_plays_are_loaded_for_each_guest(self):
+        for _ in range(GUEST_ACTIVITY_LIMIT + 5):
+            ActivityLog.objects.create(
+                user=self.quiet,
+                video=self.video,
+                kind=ActivityLog.KIND_AUDIO,
+                country="France",
+                continent="Europe",
+            )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        row = self.guests(response)[self.quiet.pk]
+        self.assertEqual(len(row["activities"]), GUEST_ACTIVITY_LIMIT)
+        self.assertEqual(row["activity_total"], GUEST_ACTIVITY_LIMIT + 5)
+        self.assertTrue(row["activities_truncated"])
+        self.assertContains(
+            response, f"Only the latest {GUEST_ACTIVITY_LIMIT} are shown."
+        )
+
+    def test_old_guests_without_last_active_use_their_latest_play(self):
+        old = create_guest_user()
+        ActivityLog.objects.create(
+            user=old,
+            video=self.video,
+            kind=ActivityLog.KIND_VIEW,
+            country="Mali",
+            continent="Africa",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dashboard:messages"))
+        row = self.guests(response)[old.pk]
+        self.assertTrue(row["online"])
+        self.assertIsNotNone(row["last_active"])
+        self.assertEqual(row["country"], "Mali")
+        self.assertEqual(row["continent"], "Africa")
 
     def test_visiting_any_page_marks_a_guest_active_and_remembers_location(self):
         visitor = create_guest_user()

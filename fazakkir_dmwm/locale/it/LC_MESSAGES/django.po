@@ -4969,3 +4969,6 @@ msgstr "%(minutes)s min"
 
 msgid "%(hours)s h %(minutes)s min"
 msgstr "%(hours)s h %(minutes)s min"
+
+msgid "Only the latest %(limit)s are shown."
+msgstr "Vengono mostrati solo gli ultimi %(limit)s."

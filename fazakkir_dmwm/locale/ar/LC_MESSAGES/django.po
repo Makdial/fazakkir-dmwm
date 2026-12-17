@@ -3312,3 +3312,6 @@ msgstr "%(minutes)s د"
 
 msgid "%(hours)s h %(minutes)s min"
 msgstr "%(hours)s س %(minutes)s د"
+
+msgid "Only the latest %(limit)s are shown."
+msgstr "يتم عرض أحدث %(limit)s فقط."

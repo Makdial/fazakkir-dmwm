@@ -7,7 +7,7 @@ conversations written to the administrators.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -398,67 +398,156 @@ def _online_time_label(seconds: int, online: bool) -> str:
     return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
 
 
-def _guest_rows(now) -> list[dict]:
-    """Every guest account with presence, location and the recordings they played.
+GUESTS_PER_PAGE = 25
+GUEST_ACTIVITY_LIMIT = 50
+_EPOCH = datetime(1970, 1, 1, tzinfo=dt_timezone.utc)
 
-    Location comes from the guest's latest recorded view/audio play, falling
-    back to the location saved on their profile when they first visited.
+
+def _guest_roster(request, now) -> dict:
+    """One page of guests with presence, location and the recordings they played.
+
+    The roster is paginated and only the newest plays of each guest are loaded,
+    so a busy production database cannot make the dashboard fetch and render
+    every guest and every play at once. Online guests come first, then the most
+    recently active ones. Locations come from the guest's latest located play,
+    falling back to the location saved on their profile when they first visited.
     """
+    from django.core.paginator import Paginator
+    from django.db.models import (
+        BooleanField,
+        Case,
+        Count,
+        DateTimeField,
+        F,
+        OuterRef,
+        Subquery,
+        Value,
+        When,
+        Window,
+    )
+    from django.db.models.functions import Coalesce, Greatest, RowNumber
+
     from accounts.models import Profile
     from accounts.presence import ONLINE_WINDOW
     from dashboard.models import ActivityLog
 
-    profiles = list(
-        Profile.objects.filter(is_guest=True)
-        .select_related("user")
-        .order_by("-last_active", "-created_at", "-pk")
+    cutoff = now - ONLINE_WINDOW
+    epoch_value = Value(_EPOCH, output_field=DateTimeField())
+    # Only guests from before presence tracking have no last_active/last_seen.
+    # For those, fall back to their latest recorded play without paying for the
+    # subquery on every guest who already has a presence timestamp.
+    legacy_log_at = Coalesce(
+        Subquery(
+            ActivityLog.objects.filter(user_id=OuterRef("user_id"))
+            .order_by("-created_at", "-pk")
+            .values("created_at")[:1]
+        ),
+        epoch_value,
+        output_field=DateTimeField(),
     )
+    effective_active = Case(
+        When(
+            Q(last_active__isnull=True) & Q(last_seen__isnull=True),
+            then=legacy_log_at,
+        ),
+        default=Greatest(
+            Coalesce("last_active", epoch_value),
+            Coalesce("last_seen", epoch_value),
+            output_field=DateTimeField(),
+        ),
+        output_field=DateTimeField(),
+    )
+    profiles = Profile.objects.filter(is_guest=True).annotate(
+        effective_active=effective_active
+    )
+    online_total = profiles.filter(effective_active__gte=cutoff).count()
+    ordered = (
+        profiles.annotate(
+            is_online=Case(
+                When(effective_active__gte=cutoff, then=Value(True)),
+                default=Value(False),
+                output_field=BooleanField(),
+            )
+        )
+        .order_by("-is_online", "-effective_active", "id")
+        .select_related("user")
+    )
+    paginator = Paginator(ordered, GUESTS_PER_PAGE)
+    page = paginator.get_page(request.GET.get("page"))
+    page_profiles = list(page.object_list)
+    guest_ids = [profile.user_id for profile in page_profiles]
+
     logs_by_user = defaultdict(list)
-    latest_log_at = {}
-    latest_location = {}
-    if profiles:
+    if guest_ids:
         logs = (
-            ActivityLog.objects.filter(user_id__in=[p.user_id for p in profiles])
+            ActivityLog.objects.filter(user_id__in=guest_ids)
+            .annotate(
+                row_number=Window(
+                    expression=RowNumber(),
+                    partition_by=[F("user_id")],
+                    order_by=[F("created_at").desc(), F("pk").desc()],
+                )
+            )
+            .filter(row_number__lte=GUEST_ACTIVITY_LIMIT)
             .select_related("video")
             .order_by("-created_at", "-pk")
         )
         for log in logs:
             logs_by_user[log.user_id].append(log)
-            latest_log_at.setdefault(log.user_id, log.created_at)
-            country = (log.country or "").strip()
-            continent = (log.continent or "").strip()
-            if log.user_id not in latest_location and (country or continent):
-                latest_location[log.user_id] = (country, continent)
+
+    latest_location = {}
+    if guest_ids:
+        locations = (
+            ActivityLog.objects.filter(user_id__in=guest_ids)
+            .exclude(country="", continent="")
+            .annotate(
+                row_number=Window(
+                    expression=RowNumber(),
+                    partition_by=[F("user_id")],
+                    order_by=[F("created_at").desc(), F("pk").desc()],
+                )
+            )
+            .filter(row_number=1)
+            .values_list("user_id", "country", "continent")
+        )
+        for user_id, country, continent in locations:
+            country = (country or "").strip()
+            continent = (continent or "").strip()
+            if country or continent:
+                latest_location[user_id] = (country, continent)
+
+    activity_totals = {}
+    if guest_ids:
+        activity_totals = dict(
+            ActivityLog.objects.filter(user_id__in=guest_ids)
+            .values_list("user_id")
+            .annotate(total=Count("pk"))
+        )
 
     rows = []
-    for profile in profiles:
+    for profile in page_profiles:
         user = profile.user
-        moments = [
-            moment
-            for moment in (
-                profile.last_active,
-                latest_log_at.get(user.pk),
-                profile.last_seen,
-            )
-            if moment is not None
-        ]
-        last_active = max(moments) if moments else None
-        online = bool(last_active and last_active >= now - ONLINE_WINDOW)
+        effective = profile.effective_active
+        if effective is not None and effective <= _EPOCH:
+            effective = None
+        online = bool(effective and effective >= cutoff)
         seconds = profile.online_seconds or 0
-        if online and profile.last_active:
-            seconds += max(0, int((now - profile.last_active).total_seconds()))
+        if online and effective:
+            seconds += max(0, int((now - effective).total_seconds()))
         country, continent = latest_location.get(user.pk, ("", ""))
         if not country and not continent:
             country = (profile.country or "").strip()
             continent = (profile.continent or "").strip()
         name = _("Guest #%(number)s") % {"number": user.pk}
+        activities = logs_by_user.get(user.pk, [])
+        total_activity = activity_totals.get(user.pk, len(activities))
         rows.append(
             {
                 "id": user.pk,
                 "name": name,
                 "avatar": _avatar_for(name),
                 "created_at": profile.created_at,
-                "last_active": last_active,
+                "last_active": effective,
                 "online": online,
                 "online_label": _online_time_label(seconds, online),
                 "country": country,
@@ -467,21 +556,28 @@ def _guest_rows(now) -> list[dict]:
                     {
                         "kind": log.kind,
                         "video_id": log.video_id,
-                        "title": log.video.title if log.video_id else "",
+                        "title": log.video.title
+                        if log.video_id and log.video
+                        else "",
                         "at": log.created_at,
                     }
-                    for log in logs_by_user.get(user.pk, [])
+                    for log in activities
                 ],
+                "activity_total": total_activity,
+                "activity_limit": GUEST_ACTIVITY_LIMIT,
+                "activities_truncated": total_activity > len(activities),
             }
         )
-    rows.sort(
-        key=lambda row: (
-            not row["online"],
-            -(row["last_active"].timestamp() if row["last_active"] else 0),
-            row["id"],
-        )
-    )
-    return rows
+
+    params = request.GET.copy()
+    params.pop("page", None)
+    return {
+        "guests": rows,
+        "guests_total": paginator.count,
+        "guests_online": online_total,
+        "guests_page": page,
+        "guest_query": params.urlencode(),
+    }
 
 
 @login_required
@@ -766,7 +862,7 @@ def start(request):
 def manage_list(request):
     user = request.user
     can_write = user_can_write(user)
-    guests = _guest_rows(timezone.now())
+    guest_context = _guest_roster(request, timezone.now())
     kind = request.GET.get("kind") or "all"
     if kind not in MANAGE_FILTERS:
         kind = "all"
@@ -809,8 +905,7 @@ def manage_list(request):
                 "unread": services.unread_count(user),
                 "administrators": administrators.count(),
             },
-            "guests": guests,
-            "guests_online": sum(1 for guest in guests if guest["online"]),
+            **guest_context,
         },
     )
 

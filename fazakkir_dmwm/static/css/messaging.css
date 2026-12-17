@@ -1893,6 +1893,31 @@
     text-transform: uppercase;
 }
 
+.msg-guest-count {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.msg-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.msg-pager .is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.msg-pager-count {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+
+
 .msg-guest-activity-list {
     display: flex;
     flex-direction: column;
