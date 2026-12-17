@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="wo">
+<head>
+<meta charset="UTF-8">
+<title>Fazakkir — Wuute bu administratëër</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #161616; font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  header.cover { background: #0f0f0f; color: #f5f5f5; border-radius: 10px; padding: 26px 28px 22px; margin-bottom: 22px; }
+  header.cover img.logo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #fff; }
+  header.cover h1 { margin: 10px 0 4px; font-size: 24pt; line-height: 1.2; }
+  header.cover h1 .red { color: #ff3b30; }
+  header.cover p.sub { margin: 0; color: #c9c9c9; font-size: 11.5pt; }
+  header.cover p.site { margin: 12px 0 0; font-size: 10.5pt; color: #fff; }
+  header.cover p.site a { color: #ffb3ab; text-decoration: none; }
+  h2 { font-size: 14.5pt; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #e5e5e5; color: #111; }
+  h2 .n { color: #e00; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ol.steps { margin: 6px 0 10px 20px; padding: 0; }
+  ol.steps li { margin: 4px 0; }
+  ul.tips { margin: 6px 0 10px 18px; padding: 0; }
+  ul.tips li { margin: 3px 0; }
+  .task { break-inside: avoid; }
+  .note { background: #f4f6fb; border-left: 4px solid #2b6cb0; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .warn { background: #fdf3e7; border-left: 4px solid #dd8a00; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .kbd { background: #ececec; border: 1px solid #cfcfcf; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 9.5pt; font-family: Consolas, monospace; }
+  table.roles { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+  table.roles th, table.roles td { border: 1px solid #dcdcdc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.roles th { background: #f4f4f4; }
+  code.cmd { background: #141414; color: #e8e8e8; border-radius: 6px; padding: 2px 7px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  .toc { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px; padding: 14px 20px; margin-bottom: 8px; }
+  .toc h2 { border: 0; margin-top: 0; }
+  .toc ol { margin: 0 0 0 18px; padding: 0; columns: 2; }
+  .toc li { margin: 3px 0; break-inside: avoid; }
+  footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e5e5; color: #777; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <img class="logo" src="../fazakkir_dmwm/static/img/dmwm-logo-usa.jpg" alt="Logo DMWM">
+  <h1>Fazakkir <span class="red">Wuute bu administratëër</span></h1>
+  <p class="sub">Naka lañuy jàpp Fazakkir ca tàlle bu nekk — yékkati, xàppe, séddo, messages ak xool.</p>
+  <p class="site">Site bi: <a href="https://fazakkirdmwm.com">https://fazakkirdmwm.com</a> · Dashboard: <a href="https://fazakkirdmwm.com/manage/">/manage/</a></p>
+</header>
+
+<div class="toc">
+  <h2>Li ñu dajale</h2>
+  <ol>
+    <li>Dugg ak xaaj yu am</li>
+    <li>Suuf bu njëkk bu dashboard ak xalaat bu denc</li>
+    <li>Soppi xaaj bu denc</li>
+    <li>Yékkati wideo ak audio</li>
+    <li>Import ca YouTube</li>
+    <li>Soppi te far wideo; MP3 ak suutit</li>
+    <li>Suutit ak cëru</li>
+    <li>Terru xët bu njëkk ak kategori yi</li>
+    <li>Natalu waaxkat yi</li>
+    <li>Sàmmale tontu yi</li>
+    <li>Xàppe messages ak limu xeetu yi</li>
+    <li>Notification yu messages</li>
+    <li>Xeet yu jàpp</li>
+    <li>Xam-xamu IA (Ask DMWM)</li>
+    <li>Nit ñi ak administratëër yi</li>
+    <li>Sàmm bibliotheek</li>
+    <li>Shorts</li>
+    <li>List bu bees ak aar</li>
+  </ol>
+</div>
+
+<h2><span class="n">1.</span> Dugg ak xaaj yu am</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi site bi te finñ <b>Dugg bu Administratëër</b> (baar bu kaw, bu dagg te nga jàll nooni xeet). Dugg te bind turu jàpp bu administratëër bi ak xóotam.</li>
+  <li>Gannaaw dugg, liggeey yi <b>Yékkati</b>, <b>Dashboard</b>, <b>Admin Bibliotheek</b>, <b>Xàppe téere yi</b> ak <b>Nit ñi</b> dina dagg ca baar bu kaw ci sa xaaj:</li>
+</ol>
+<table class="roles">
+  <tr><th>Xaaj bu am</th><th>Man na def</th></tr>
+  <tr><td><b>Xeet</b> (yu njëkk)</td><td>Xool, tontu, like, playlist, messages. Man ul ubbi dashboard.</td></tr>
+  <tr><td><b>Liggeeykat bu jàpp rekk</b></td><td>Ubbi dashboard, gis xàppe messages ak limu xeetu yi, gis nit ñi ak jàpp. Man ul yékkati, far walla tontu.</td></tr>
+  <tr><td><b>Liggeeykat bu jàpp-yëngu</b></td><td>Lépp lu kaw, te yékkati/soppi/far wideo ak téere, séddo tontu yi, xàppe nit ñi te tontu messages yi. Am nañu itam duggu Django.</td></tr>
+  <tr><td><b>Superuser</b></td><td>Dugg bu mag; superuser rekk man na xàppe superuser bu ëpp.</td></tr>
+</table>
+<div class="note">Man nga bloqe, soppi xaaj walla far sa konta sa bopp. Django bu mag bi ñu ngi <b>/admin/</b> (liggeeykat jàpp-yëngu ak superuser yi).</div>
+</div>
+
+<h2><span class="n">2.</span> Suuf bu njëkk bu dashboard ak xalaat bu denc</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Dashboard</b> ca baar bu kaw, walla dem <b>/manage/</b>. Aara yi ñu ngi: Suuf bu njëkk, Wideo yi, Terru xët bu njëkk, Kategori yi, Natalu waaxkat yi, Tontu yi, Messages, Jàpp, Xam-xamu IA, Nit ñi.</li>
+  <li><b>Suuf bu njëkk</b> dina xool limu (wideo yi, nit ñi, tontu yi, fice yu denc, natal yi), suuf yu <b>Denc bu media (Cloudflare R2)</b> ak <b>Base donnee</b> ak xaaj bu jàpp bu réccu bu amul ak melo (Jàppoon / Deeg na / Jeex na), te <b>Bees</b> ngir naat.</li>
+  <li><b>Xalaat yi</b> (jàpp-yëngu): tegge <b>Quota bu media (GB)</b>, <b>Quota bu base donnee (GB)</b>, <b>Sàmm bu xalaat (%)</b> ak <b>Imel bu notification</b>, gannaaw finñ <b>Denc parametre yi</b>. Benn imel dina yónee bu jàpp bi dugg sàmm bi (te naat bu 100% walla gannaaw sopp xaaj te jeex naat).</li>
+  <li>Finñ <b>Yónee imel bu tes</b> ngir xool yón. Ba serveur bu imel bi (EMAIL_HOST, ëpp) amul tegge ca serveur bi, xalaat yi dina bind taal ca console rekk.</li>
+</ol>
+</div>
+
+<h2><span class="n">3.</span> Soppi xaaj bu denc</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ca <b>Suuf bu njëkk</b>, <b>Wideo yu mag ëpp</b> dina limm lijaso yu mag ëpp njëkk. Finñ <b>Supprimer</b> (ak <b>Xàppe lépp</b> ngir limm bu mag) ngir far wideo ak ay ficeam.</li>
+  <li><b>Xaaj bu man soppi</b> dina xool fice yu réccu yékkati yu yaàgu. Finñ <b>Soppi xaaj jii</b> ngir far fice yu jàppul rekk — lépp wideo du laalu.</li>
+  <li>Nangu saa-sàtt far. Far wideo dina far suufam bu base donnee, tontuam yi, suufam yu suutit, duggu playlistam ak fice wideo/miniatur/MP3 yi ca denc bi — man nañu dellu.</li>
+</ol>
+</div>
+
+<h2><span class="n">4.</span> Yékkati wideo ak audio</h2>
+<div class="task">
+<p>Liggeeykat jàpp-yëngu rekk. Finñ <b>Yékkati</b> ca baar bu kaw.</p>
+<ol class="steps">
+  <li>Tànn <b>Melo bu yékkati</b>: <b>Wideo</b> (fice bu film) walla <b>Audio rekk (MP3)</b> (fice bu audio; ñaar yépp am nañu pàcc MP3).</li>
+  <li>Fàlle <b>Tur</b> ak <b>Denc</b>; tànn <b>Kategori</b> (te su category yi) ak <b>Waaxkat</b> — walla jàpp « Xool boppam ».</li>
+  <li>Tànn fice bu wideo/audio (ba <b>3 GB</b>; yékkati yi dina dem jubanti ca denc bi) te, bu la neexe, <b>miniatur</b>. Bu nga yeek nul, benn dina jàpp ca wideo bi ca sa navigateur.</li>
+  <li>Finñ <b>Yékkati</b>/yónee te <b>bul teej xët bi</b> te nga xaar. Badge bu taarix ak suuf bu MP3 sos lépp boppam.</li>
+  <li>Bu xët bi xalaat ne dencu wideo amul tegge, niąkk bi moy clé R2 yu serveur bi (<span class="kbd">R2_*</span> ca <span class="kbd">.env</span>) topp — yékkati yi man nañu denc ba ñu tegge leen.</li>
+</ol>
+</div>
+
+<h2><span class="n">5.</span> Import ca YouTube</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ca xët bu yékkati, ubbi suuf bu <b>Import ca YouTube</b> te tegge liggeey bu YouTube bi.</li>
+  <li>Tànn <b>Melo</b>:
+    <ul class="tips">
+      <li><b>Import</b> (yu njëkk): wideo bi dina telecharge ca denc bi, loolu am na lépp jëf yu site bi — MP3, suutit, offline ak telecharge.</li>
+      <li><b>Tekk nooni liggeey bu YouTube (embeds rekk)</b>: liggeey bi rekk lañuy denc te dina jàpp ca lektuur bu YouTube bu biir.</li>
+    </ul>
+  </li>
+  <li>Yékkati tur/denc/kategori bu la sóoote te finñ <b>Import</b>.</li>
+</ol>
+</div>
+
+<h2><span class="n">6.</span> Soppi te far wideo; MP3 ak suutit</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Soppi:</b> ubbi xët bu wideo te finñ <b>Soppi</b>; soppi tur, denc, miniatur walla kategori, gannaaw finñ <b>Denc soppi yi</b> (walla <b>Teej</b>).</li>
+  <li><b>Far:</b> jàpp jëf bu far ca xët bu wideo bi walla ca <b>Dashboard → Wideo yi</b> te nangu. Fice yi ñu ngi far ca denc bi itam.</li>
+  <li><b>MP3:</b> ca <b>Dashboard → Wideo yi</b>, koloon bu <b>MP3</b> dina xool melu audio bu saa-sàtt wideo. « Saa-sàtt wideo am na MP3 » significa lépp xaarna; bu amul, finñ <b>Sos MP3 yu amul</b> te toop jaàll bu jàpp (benn jàpp rekk seen, ca suuf). <b>Jéemaat</b> dina naat benn wideo bu amul rekk. MP3 yu amul ñu ngi sos boppam itam bu ñu jàpp wideo bu njëkk.</li>
+  <li><b>Suutit:</b> koloon bu <b>Suutit</b> dina tuuti couverture bi. Finñ <b>Sos suutit ngir lépp</b> ngir sos suutit ngir saa-sàtt wideo ak liggéeyu transkription/firal bu serveur bi, walla sos ngir benn wideo ca xëtam (suuf bu topp).</li>
+  <li>Wut ca limm bi ca <b>tur walla ku yékkati</b> ak suuf bu wut; <b>Far</b> dina naat ko.</li>
+</ol>
+</div>
+
+<h2><span class="n">7.</span> Suutit ak cëru</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Yékkati bu loxo</b> (jàpp-yëngu): ca xët bu wideo bi, ca suuf bu suutit, tànn <b>làkk</b> (walla suuf bu <b>cëru</b> bu amaad) ak fice <span class="kbd">.vtt</span>, <span class="kbd">.srt</span> walla <span class="kbd">.txt</span>, gannaaw yékkati. SRT dina soppi boppam WebVTT; fice bu bind bu jàmm dina am benn suuf bu yàgg bu jeex (jara ngir cëru).</li>
+  <li><b>Suutit yu bopp:</b> ca xët bu wideo bi finñ <b>Sos suutit</b> (« Suutit yu bopp »). Serveur bi dina jàpp MP3 bi ca làkk bu wax te firal ko ca làkk yu tànn yu tegge; gisat yi dina tànn làkk ca suuf bu <b>Suutit (CC)</b> bu kaw lektuur bi.</li>
+  <li>Gisat yi man nañu ubbi/teej saa-sàtt suuf; navigateur yi dina xool benn suuf rekk seen. Tànn bu muddu dina réccu ngir navigateur bu nekk.</li>
+</ol>
+<div class="note">Suutit yu bopp sóoote nañu clé API ca serveur bi (<span class="kbd">OPENAI_API_KEY</span>, <span class="kbd">GOOGLE_API_KEY</span> walla <span class="kbd">ELEVENLABS_API_KEY</span>, tànn ak <span class="kbd">SUBTITLE_PROVIDER</span>). Bu sos bi amul, yékkati bu loxo dina jàpp itam.</div>
+</div>
+
+<h2><span class="n">8.</span> Terru xët bu njëkk ak kategori yi</h2>
+<div class="task">
+<h3>Terru xët bu njëkk</h3>
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Terru xët bu njëkk</b>. Suuf yi ñu ngi limm ca terru jooyu sa xeetu yi gis.</li>
+  <li>Jalal suuf, walla jàpp <b>Yónee kaw / Dellu suuf</b>, gannaaw finñ <b>Denc terru</b>. Suuf yu audio ak wideo ñu ngi sàmmale.</li>
+</ol>
+<h3>Kategori yi (kategori yu wideo)</h3>
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Kategori yi</b>. Suuf « Sos kategori », dugg <b>Tur u kategori</b> ak <b>Terru xool</b>.</li>
+  <li>Jàpp <b>Kategori bu baay</b> ca <b>Kaw bu mag</b> ngir kategori bu mag, walla tànn baay ngir sos <b>su kategori</b> (xool nañu naate ca kaar bu baayam, te dajale nañu suufam ca xët bu njëkk bu bees).</li>
+  <li>Finñ <b>Sos</b>. Jalal wideo yi ca kaar yu kategori ngir tegge leen; jàpp <b>Yónee kaw / Dellu suuf</b> ngir xàppe kategori yi (terru am solo ca xët bu mag bi) ak <b>Far</b> ngir far kategori.</li>
+</ol>
+</div>
+
+<h2><span class="n">9.</span> Natalu waaxkat yi</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Natalu waaxkat yi</b> te <b>Tànn waaxkat</b> (liggeeykat jàpp-yëngu dina yékkati; liggeeykat bu jàpp rekk man na gis, te amul ku yékkati natal ñu melo jàpp-yëngu rekk).</li>
+  <li>Finñ <b>Album bu bees</b>, jox ko <b>Tur u album</b> ak <b>Denc</b> bu man am, gannaaw finñ <b>Sos album</b>.</li>
+  <li>Wàcc natal yi walla finñ ngir tànn leen (JPEG, PNG, WebP walla GIF, ba 12 MB saa-sàtt, ñu ëpp seen). Natalu njëkk ca album bu neex dina am nooni kawam. Yékkati junjuñ bu man am ngir benn xaj te xalaat yékkati bi.</li>
+  <li>Saa-sàtt natal: <b>Tegge nooni kaw</b>, soppi <b>Junjuñ</b> (<b>Denc junjuñ</b>), walla <b>Far ko</b> (fice bi ñu far ca denc bi). <b>Far album</b> dina far album bi ak saa-sàtt natalam. <b>Gis album / Gis profil</b> dina xool resilta bu bees bi.</li>
+  <li>Fice yu waaxkat yi bopp (tur, terru, natal) ñu ngi xàppe ca <b>Django → Waaxkat yi</b> (/admin/).</li>
+</ol>
+</div>
+
+<h2><span class="n">10.</span> Sàmmale tontu yi</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Tontu yi</b>.</li>
+  <li>Wut ca <b>bindkat walla bind</b>, walla <b>Far</b> wut bi. Saa-sàtt suuf dina xool bindkat bi, tontu bi, wideo bu am ak jamono ñu taxawal ko.</li>
+  <li>Finñ <b>Supprimer</b> te nangu ngir far tontu gannaaw. Bindkat yi man nañu far seen tontu yu bopp ca xët bu wideo itam.</li>
+</ol>
+</div>
+
+<h2><span class="n">11.</span> Xàppe messages ak limu xeetu yi</h2>
+<div class="task">
+<p>Ubbi <b>Dashboard → Messages</b> (walla <b>Messages</b> ca baar bu kaw). Xàppe jii dina limm waxtu yi <b>ak administratëër yi</b>. Waxtu diggante xeet yi ñu ngi xóot te <b>xooluñu</b> fi.</p>
+<ol class="steps">
+  <li>Jàpp limu yi: <b>Xaar tontu</b> (xeet bind na muddu), <b>Jàppul</b>, ak <b>Ak administratëër yi</b>.</li>
+  <li>Filt ak <b>Lépp / Jàppul</b>, wut ca <b>tur walla bindu bataaxal</b>, walla tegge <b>Tambali / Jeex</b> (bes ak waxtu), gannaaw finñ <b>Filt</b> (Far dina naat saa-sàtt).</li>
+  <li>Saa-sàtt suuf dina xool kenn ku bind muddu, tuuti xool, waxtu ak melo — <b>Xaar tontu</b> (xeet muddu) walla <b>Tontu nañu</b> (liggeeykat muddu). Ubbi suuf ngir jàpp suuf bi wàll; ubbi ko dina far sa melu jàppul.</li>
+  <li><b>Tontu:</b> liggeeykat jàpp-yëngu man nañu bind te yónee ca suuf bu tontu (bind, bataaxalu baat ak liggeeyu wideo yu seddo dina jàpp nooni xeet yi). Liggeeykat bu jàpp rekk man nañu jàpp waaye tontuñu — ñu gis « Mën nga jàpp waxtu jii waaye man nga tontu ca biir ».</li>
+  <li><b>Tambali waxtu:</b> ubbi « Tambali waxtu ak xeet », wut xeet bi, te ubbi suuf ak administratëër yi ngir moom (liggeeykat bind rekk).</li>
+  <li><b>Xeetu yi ca plateforme bi</b> (suuf xàppe bi, administratëër yi rekk): saa-sàtt xeet, online walla offline, ak melu online/offline, <b>Waxtu online</b>, <b>Jëf bu muddu</b>, <b>Baara</b> (réew · kontinaan, xalaat ca IP — xeetu réew rekk, du run) ak jëf bu <b>Wideo, audio ak téere yi</b> (badge Wideo/Audio/Téere/Jàng ak liggeey, walla « Wideo/Téere bu far »). Filt bu Tambali/Jeex jooju itam dina jàpp. Jàpp pager bi ngir jàll xeetu yi.</li>
+  <li>Messages yu ëpp <b>7 fan</b> ñu ngi far lépp boppam (te bataaxalu baat yi ni). Soppi ak <span class="kbd">MESSAGE_RETENTION_DAYS</span> (0 = denc lépp) walla jàpp <code class="cmd">python manage.py purgemessages</code> (<span class="kbd">--days N</span>, <span class="kbd">--dry-run</span>). Xeetu yi ñu ngi limm <span class="kbd">MESSAGE_HOURLY_LIMIT</span> bataaxal/saa (30 nooni) te liggeeykat yi am nañu.</li>
+</ol>
+</div>
+
+<h2><span class="n">12.</span> Notification yu messages</h2>
+<div class="task">
+<ol class="steps">
+  <li>Lim yu jàppul dina dagg léegi ca liggeeyu <b>Messages</b> (baar bu kaw ak aara yu dashboard) ak turu tab bu navigateur bi — amul sóoote ubbi naat.</li>
+  <li>Bu xeet bind administratëër yi, benn junjun (toast) dina dagg ca wetu xët bu nga aar, te — bu nga ubbee — notification bu navigateur. Finñ benn ca ñaar ngir ubbi waxtu bi.</li>
+  <li>Ngir ubbi notification yu navigateur, ubbi xàppe messages (walla saa-sàtt xët bu Messages) te finñ <b>Ubbi notification yi</b>, gannaaw <b>Nangu</b> ca laaj bu navigateur bi. Butoon bu dina xool « Notification yu navigateur am nañu » leegi, walla « tëj nañu » bu sa navigateur jàppul leen (nangu leen ca parametre yu site yu sa navigateur).</li>
+  <li>Sa tontu yu bopp, tontu yu jigéen, ak waxtu diggante xeet yi du duggale xalaat bu bataaxalu bees ngir yow; waxtu bu nga ubbi leegi du dagg lépp nooni junjun.</li>
+</ol>
+</div>
+
+<h2><span class="n">13.</span> Xeet yu jàpp</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Jàpp</b> te tànn bes ak <b>Xool</b> (walla <b>Tëday</b>); tabel bu 14 fan dina tuuti nit ñu bees su fan.</li>
+  <li>Gis <b>Nit ñu jàpp</b> séddoo diggante Xeetu yi ak Yu am konta, te <b>Seetaan wideo</b> ak <b>Jàpp audio</b> yi.</li>
+  <li><b>Wideo yu ñu seetaan ëpp</b> ak <b>Audio yu ñu jàpp ëpp</b> dina xàppe lijaso yu fan jooju (lu far ñu ngi sàmmale nooni).</li>
+  <li><b>Fan la nit ñi jàpp app bi</b>: kart bu àddina ak séddoo bu réew/kontinaan ngir wideo, audio ak xeetu yi. Xeetu baara yi ñu ngi <b>ngir administratëër yi rekk</b> — xalaat nañu ca IP (xeetu réew) te yónee nañu xeetu yi walla xeetu yi lépp.</li>
+</ol>
+</div>
+
+<h2><span class="n">14.</span> Xam-xamu IA (Ask DMWM)</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Dashboard → Xam-xamu IA</b>. Kaar yu couverture yi dina xool <b>Ngangu ngón yu index</b>, <b>Téere yu index</b> ak <b>Wideo yu index</b>; <b>Xeetu fournisseur</b> dina wax bu am nañu fournisseur bu waxtu (yékkati <span class="kbd">GROQ_API_KEY</span> walla <span class="kbd">OPENAI_API_KEY</span> ca serveur bi).</li>
+  <li><b>Index:</b> finñ <b>Index xaj bu topp</b> (ba 5 téere, 10 wideo, 10 short) te naat ba couverture bi jeex limu yi. Sos naat embedding yi gannaaw soppi fournisseur.</li>
+  <li><b>Sàmm bu tontu:</b> soppi <b>Prompt bu sistem</b> (neex = bu biir bi), <b>Temperatura</b> ak <b>Letar yu bopp yu bopp</b>; ëmbante <b>Nangu wut bu biti</b> ak <b>Dimbali am na</b>; gannaaw <b>Denc sàmm</b>.</li>
+  <li><b>Xool xeet yi:</b> xeet yu ñu jàppul ñu ngi far njàpp ca wut bi. Tegge ngir saa-sàtt xeet <b>Authority</b> am, <b>Xalaat/notu</b> bu man am, ak melu <b>Nangul</b>, gannaaw <b>Denc xool</b> walla <b>Naat index</b>.</li>
+  <li><b>Xeet bu web bu biti:</b> domaine yu amul walla ñu nangul rekk man nañu jàpp. Yékkati <b>Domaine</b> ak not bu taxu lan mooy tànn nañu am, te <b>Denc domaine</b> (Nangu/Tëj).</li>
+  <li><b>Xalaat yi:</b> xool xalaat yu bees yu xeetu yi (Jàppoon / Jàppul), yékkati junjuñ bu la neexe te finñ <b>Sàmmale loolu</b>. Xool <b>Laaj yu amul tontu ak njàññ</b> ngir xoot yu war sos ak index walla nangul xeet yi.</li>
+</ol>
+</div>
+
+<h2><span class="n">15.</span> Nit ñi ak administratëër yi</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Nit ñi</b> ca baar bu kaw (walla <b>Dashboard → Nit ñi</b>). Saa-sàtt suuf dina xool nit ki, limu ay wideo, xaaj bu <b>Dugg</b> ak <b>Melo</b> (Jàppoon/Tëj); « Superuser » ak « Yow » ñu ngi sàmmale.</li>
+  <li>Soppi dugg ak kontrool bu <b>Dugg</b>: Xeet, Liggeeykat bu jàpp rekk, walla Liggeeykat bu jàpp-yëngu (xool suuf 1).</li>
+  <li><b>Bloqe/Débloqe</b> konta, walla <b>Far ko</b> — far nit dina far ay wideo ak tontuam yi itam. Superuser rekk man na xàppe superuser bu ëpp, te man nga xàppe sa konta sa bopp.</li>
+  <li><b>Yékkati administratëër:</b> fàlle <b>Tur u jàpp</b>, <b>Imel</b>, <b>Xóot</b> ak <b>Xalaat xóot</b>, gannaaw finñ <b>Yékkati admin</b>. Suuf moom mooy am ca Suuf bu njëkk bu dashboard.</li>
+</ol>
+</div>
+
+<h2><span class="n">16.</span> Sàmm bibliotheek</h2>
+<div class="task">
+<h3>Dashboard bu Admin Bibliotheek</h3>
+<ol class="steps">
+  <li>Ubbi <b>Admin Bibliotheek</b> ca baar bu kaw: limu téere yi lépp, yu bees, nit ñu am konta, xalaat yu jàng ak firal yi, te téere yu bëgg ëpp, téere yu bees yékkati ak jàŋkakat yu jàpp ëpp.</li>
+</ol>
+<h3>Xàppe téere yi</h3>
+<ol class="steps">
+  <li>Ubbi <b>Xàppe téere yi</b>. Wut ca tur/bindkat, filt ca melo (<b>Xoote / Bees / Denc</b>) te finñ <b>Filt</b>; Far dina xool lépp. Tabel bi dina xool seetaan ak telecharge ngir saa-sàtt téere.</li>
+  <li><b>Yékkati téere:</b> yékkati tur, bindkat, denc, làkk ak kategori; tegge fice bu téere bi (PDF walla melo bu ëpp bu nangul) ak natal u kaw bu man am; tànn Xoote walla Bees; gannaaw denc.</li>
+  <li><b>Soppi / Far:</b> jàpp jëf yu suuf bi. Far dina far téere bi ak ficeem bu denc; jëf bu jàkk bu jàŋkakat yi dina dagg « Téere bu far » ca limu xeetu xàppe messages.</li>
+</ol>
+<h3>Kategori yu téere</h3>
+<ol class="steps">
+  <li>Ubbi <b>Xàppe téere yi → Kategori yi</b> (walla liggeeyu Kategori bu dashboard bi): <b>Yékkati</b> kategori ca tur, walla <b>Far</b> benn. <b>Dellu ca téere yi</b> dina dellu ca limm bi.</li>
+</ol>
+<div class="note">Xeetu yi dina jàpp <b>Bibliotheek</b> ngir jàng, telecharge, denc yu bëgg, tegge xalaat, nàtt suuf, firal ak jox taar téere yi; sen jàll dina dagg ca sen xët yi (<b>Lu ëpp → Dashboard / Sa Bibliotheek</b>). Finñ ak jàng yu téere ñu ngi dagg itam ca limu xeetu xàppe messages ak badge Téere/Jàng.</div>
+</div>
+
+<h2><span class="n">17.</span> Shorts</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ubbi <b>Shorts</b> ca baar bu kaw. Liggeeykat jàpp-yëngu dina gis butoon bu <b>Yékkati short</b> (⬆) ca xool bi ak melu neex bi.</li>
+  <li>Finñ <b>Yékkati short</b>, tànn fice bu wideo bu julanti, yékkati turam/dencam bu la laaje, te yónee.</li>
+  <li>Ca sa short yu bopp, jëf bu <b>Supprimer</b> (liggeeykat bind) dina far short bi. Xeetu yi man nañu tontu, seddo, telecharge wideo bi walla MP3am, te dëgglu ca melu audio.</li>
+</ol>
+</div>
+
+<h2><span class="n">18.</span> List bu bees ak aar</h2>
+<div class="task">
+<ul class="tips">
+  <li>Xool badge bu <b>Messages</b> ak limu <b>Xaar tontu</b>; ubbi notification yu navigateur (suuf 12) ngir lépp du xaar te xooluñu.</li>
+  <li>Xool <b>Denc</b> ca Suuf bu njëkk bu dashboard; jàpp tuutaale « Deeg na » — far wideo yu mag ëpp walla soppi xaaj bu man soppi (suuf 3).</li>
+  <li>Jàpp <b>Sos MP3 yu amul</b> / <b>Sos suutit ngir lépp</b> gannaaw yékkati yu xaj (Dashboard → Wideo yi).</li>
+  <li>Sàmmale tontu yu bees (Dashboard → Tontu yi) te xool <b>xalaat</b> yu Ask DMWM ak laaj yu amul tontu (Dashboard → Xam-xamu IA).</li>
+  <li>Aar xóot yu serveur yi: bul gannaaw ñu jàpp <span class="kbd">.env</span> (clé R2, <span class="kbd">SECRET_KEY</span>, clé API) lépp. Jàpp base donnee bi siex (sux suuf): <code class="cmd">python manage.py dumpdata --natural-foreign --natural-primary &gt; backup.json</code>.</li>
+  <li>Yónu jàpp bu bees moom: yónee ca branch bu <b>master</b> dina jéema sos site bi ca Northflank. Sonda bu jàpp bu <b>/healthz/</b> war na dellu <code class="cmd">{"status": "ok", "database": true}</code>.</li>
+  <li>Messages yi ñu ngi far lépp boppam gannaaw 7 fan — bu waxtu am solo, bind lépp lu am solo ca sa defar yu bopp tuutaale.</li>
+</ul>
+</div>
+
+<footer>Fazakkir — https://fazakkirdmwm.com · Wuutukaay bu administratëër · Xeetu baara/jëf bu xeetu yi ñu ngi ngir administratëër yi rekk.</footer>
+
+</body>
+</html>

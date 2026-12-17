@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Fazakkir — Guida per l'amministratore</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #161616; font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  header.cover { background: #0f0f0f; color: #f5f5f5; border-radius: 10px; padding: 26px 28px 22px; margin-bottom: 22px; }
+  header.cover img.logo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #fff; }
+  header.cover h1 { margin: 10px 0 4px; font-size: 24pt; line-height: 1.2; }
+  header.cover h1 .red { color: #ff3b30; }
+  header.cover p.sub { margin: 0; color: #c9c9c9; font-size: 11.5pt; }
+  header.cover p.site { margin: 12px 0 0; font-size: 10.5pt; color: #fff; }
+  header.cover p.site a { color: #ffb3ab; text-decoration: none; }
+  h2 { font-size: 14.5pt; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #e5e5e5; color: #111; }
+  h2 .n { color: #e00; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ol.steps { margin: 6px 0 10px 20px; padding: 0; }
+  ol.steps li { margin: 4px 0; }
+  ul.tips { margin: 6px 0 10px 18px; padding: 0; }
+  ul.tips li { margin: 3px 0; }
+  .task { break-inside: avoid; }
+  .note { background: #f4f6fb; border-left: 4px solid #2b6cb0; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .warn { background: #fdf3e7; border-left: 4px solid #dd8a00; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .kbd { background: #ececec; border: 1px solid #cfcfcf; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 9.5pt; font-family: Consolas, monospace; }
+  table.roles { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+  table.roles th, table.roles td { border: 1px solid #dcdcdc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.roles th { background: #f4f4f4; }
+  code.cmd { background: #141414; color: #e8e8e8; border-radius: 6px; padding: 2px 7px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  .toc { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px; padding: 14px 20px; margin-bottom: 8px; }
+  .toc h2 { border: 0; margin-top: 0; }
+  .toc ol { margin: 0 0 0 18px; padding: 0; columns: 2; }
+  .toc li { margin: 3px 0; break-inside: avoid; }
+  footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e5e5; color: #777; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <img class="logo" src="../fazakkir_dmwm/static/img/dmwm-logo-usa.jpg" alt="Logo DMWM">
+  <h1>Fazakkir <span class="red">Guida per l'amministratore</span></h1>
+  <p class="sub">Come amministrare Fazakkir passo dopo passo: caricamenti, organizzazione, moderazione, messaggi e monitoraggio.</p>
+  <p class="site">Sito web: <a href="https://fazakkirdmwm.com">https://fazakkirdmwm.com</a> · Dashboard: <a href="https://fazakkirdmwm.com/manage/">/manage/</a></p>
+</header>
+
+<div class="toc">
+  <h2>Contenuto</h2>
+  <ol>
+    <li>Accesso e livelli di permesso</li>
+    <li>Panoramica dashboard e avvisi di archiviazione</li>
+    <li>Liberare spazio</li>
+    <li>Caricare video e audio</li>
+    <li>Importare da YouTube</li>
+    <li>Modificare ed eliminare video; MP3 e sottotitoli</li>
+    <li>Sottotitoli e testi</li>
+    <li>Ordine della pagina iniziale e categorie</li>
+    <li>Foto degli oratori</li>
+    <li>Moderazione dei commenti</li>
+    <li>Scrivania messaggi ed elenco ospiti</li>
+    <li>Notifiche dei messaggi</li>
+    <li>Statistiche di utilizzo</li>
+    <li>Conoscenza IA (Ask DMWM)</li>
+    <li>Utenti e amministratori</li>
+    <li>Amministrazione della biblioteca</li>
+    <li>Shorts</li>
+    <li>Lista giornaliera e sicurezza</li>
+  </ol>
+</div>
+
+<h2><span class="n">1.</span> Accesso e livelli di permesso</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri il sito e tocca <b>Accesso amministratore</b> (barra superiore, visibile quando navighi come ospite). Inserisci nome utente e password da amministratore.</li>
+  <li>Dopo l'accesso, i collegamenti <b>Carica</b>, <b>Dashboard</b>, <b>Admin biblioteca</b>, <b>Gestisci libri</b> e <b>Utenti</b> compaiono nella barra superiore in base al tuo livello di permesso:</li>
+</ol>
+<table class="roles">
+  <tr><th>Livello di permesso</th><th>Può fare</th></tr>
+  <tr><td><b>Membro</b> (predefinito)</td><td>Sfogliare, commentare, mettere "Mi piace", playlist, messaggi. Non può aprire la dashboard.</td></tr>
+  <tr><td><b>Staff in sola lettura</b></td><td>Aprire la dashboard, vedere la scrivania messaggi e l'elenco ospiti, vedere utenti e utilizzo. Non può caricare, eliminare né rispondere.</td></tr>
+  <tr><td><b>Staff lettura e scrittura</b></td><td>Tutto quanto sopra, più caricare/modificare/eliminare video e libri, moderare i commenti, gestire gli utenti e rispondere ai messaggi. Ha inoltre accesso all'amministrazione Django.</td></tr>
+  <tr><td><b>Superutente</b></td><td>Accesso completo; solo un superutente può gestire un altro superutente.</td></tr>
+</table>
+<div class="note">Non puoi bloccare, cambiare il permesso né eliminare il tuo stesso account. L'amministrazione Django completa è in <b>/admin/</b> (staff lettura e scrittura e superutenti).</div>
+</div>
+
+<h2><span class="n">2.</span> Panoramica dashboard e avvisi di archiviazione</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Dashboard</b> nella barra superiore, oppure vai a <b>/manage/</b>. Le schede sono: Panoramica, Video, Ordine pagina iniziale, Categorie, Foto oratori, Commenti, Messaggi, Utilizzo, Conoscenza IA, Utenti.</li>
+  <li><b>Panoramica</b> mostra i conteggi (video, utenti, commenti, file archiviati, foto), le barre <b>Archiviazione multimediale (Cloudflare R2)</b> e <b>Database</b> con spazio usato/libero/restante e uno stato (OK / Quasi pieno / Pieno), più <b>Aggiorna</b> per rimisurare.</li>
+  <li><b>Avvisi</b> (lettura e scrittura): imposta <b>Quota multimediale (GB)</b>, <b>Quota database (GB)</b>, <b>Soglia di avviso (%)</b> ed <b>Email di notifica</b>, poi <b>Salva impostazioni</b>. Viene inviata un'email una volta quando l'uso supera la soglia (e di nuovo al 100% o dopo aver liberato spazio e essersi riempito di nuovo).</li>
+  <li>Tocca <b>Invia email di prova</b> per confermare la consegna. Finché il server di posta (<span class="kbd">EMAIL_HOST</span> ecc.) non è configurato sul server, gli avvisi vengono solo stampati nella console.</li>
+</ol>
+</div>
+
+<h2><span class="n">3.</span> Liberare spazio</h2>
+<div class="task">
+<ol class="steps">
+  <li>In <b>Panoramica</b>, <b>Video più grandi</b> elenca prima le registrazioni più pesanti. Tocca <b>Elimina</b> (con <b>Gestisci tutti</b> per l'elenco completo) per rimuovere un video e i suoi file.</li>
+  <li><b>Spazio recuperabile</b> mostra i file lasciati da caricamenti interrotti. Tocca <b>Libera questo spazio</b> per eliminare solo quei file inutilizzati — nessun video viene toccato.</li>
+  <li>Conferma ogni eliminazione. Eliminare un video rimuove per sempre la sua riga dal database, i suoi commenti, le sue tracce di sottotitoli, le sue voci di playlist e i file video/miniatura/MP3 dall'archiviazione — è irreversibile.</li>
+</ol>
+</div>
+
+<h2><span class="n">4.</span> Caricare video e audio</h2>
+<div class="task">
+<p>Solo staff lettura e scrittura. Tocca <b>Carica</b> nella barra superiore.</p>
+<ol class="steps">
+  <li>Scegli il <b>Tipo di caricamento</b>: <b>Video</b> (file film) o <b>Solo audio (MP3)</b> (file audio; in entrambi i casi è inclusa una versione MP3).</li>
+  <li>Compila <b>Titolo</b> e <b>Descrizione</b>; scegli una <b>Categoria</b> (incluse le sottocategorie) e un <b>Oratore</b> — oppure lascia "Rileva automaticamente".</li>
+  <li>Seleziona il file video/audio (fino a <b>3 GB</b>; i caricamenti vanno direttamente all'archiviazione) e, se vuoi, una <b>miniatura</b>. Se non ne aggiungi una, viene catturata dal video nel browser.</li>
+  <li>Tocca <b>Invia</b>/carica e <b>non chiudere la pagina</b> durante il caricamento. Il badge di durata e la traccia MP3 vengono creati automaticamente.</li>
+  <li>Se la pagina avverte che l'archiviazione video non è configurata, mancano le credenziali Cloudflare R2 del server (<span class="kbd">R2_*</span> in <span class="kbd">.env</span>) — i caricamenti non possono essere archiviati finché non sono impostate.</li>
+</ol>
+</div>
+
+<h2><span class="n">5.</span> Importare da YouTube</h2>
+<div class="task">
+<ol class="steps">
+  <li>Nella pagina di caricamento, apri la sezione <b>Importa da YouTube</b> e incolla il collegamento YouTube.</li>
+  <li>Scegli la <b>Modalità</b>:
+    <ul class="tips">
+      <li><b>Importa</b> (predefinito): il video viene scaricato nell'archiviazione, con tutte le funzioni — MP3, sottotitoli, offline e download.</li>
+      <li><b>Aggiungi come collegamento YouTube (solo incorporato)</b>: viene salvato solo l'URL e il video si riproduce tramite il lettore incorporato di YouTube.</li>
+    </ul>
+  </li>
+  <li>Aggiungi titolo/descrizione/categoria se serve e tocca <b>Importa</b>.</li>
+</ol>
+</div>
+
+<h2><span class="n">6.</span> Modificare ed eliminare video; MP3 e sottotitoli</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Modifica:</b> apri una pagina video e tocca <b>Modifica</b>; cambia titolo, descrizione, miniatura o categoria, poi <b>Salva modifiche</b> (o <b>Annulla</b>).</li>
+  <li><b>Elimina:</b> usa l'azione Elimina nella pagina del video o in <b>Dashboard → Video</b> e conferma. Anche i file vengono eliminati dall'archiviazione.</li>
+  <li><b>MP3:</b> in <b>Dashboard → Video</b>, la colonna <b>MP3</b> mostra lo stato audio di ogni video. "Ogni video ha un MP3" significa che è tutto pronto; altrimenti tocca <b>Genera gli MP3 mancanti</b> e segui la barra di avanzamento (una sola esecuzione alla volta, in background). <b>Riprova</b> rilancia un singolo video fallito. Gli MP3 mancanti vengono generati automaticamente anche alla prima riproduzione di un video.</li>
+  <li><b>Sottotitoli:</b> la colonna <b>Sottotitoli</b> riassume la copertura. Tocca <b>Genera sottotitoli per tutti</b> per creare i sottotitoli di ogni video con il servizio di trascrizione/traduzione del server, oppure generaili per un video dalla sua pagina (sezione successiva).</li>
+  <li>Cerca nell'elenco per <b>titolo o caricatore</b> con la casella di ricerca; <b>Cancella</b> lo azzera.</li>
+</ol>
+</div>
+
+<h2><span class="n">7.</span> Sottotitoli e testi</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Caricamento manuale</b> (lettura e scrittura): nella pagina del video, nell'area sottotitoli, scegli una <b>lingua</b> (o la traccia speciale <b>testo</b>) e un file <span class="kbd">.vtt</span>, <span class="kbd">.srt</span> o <span class="kbd">.txt</span>, poi carica. L'SRT viene convertito automaticamente in WebVTT; un file di testo semplice diventa una sola traccia a piena durata (utile per i testi delle canzoni).</li>
+  <li><b>Sottotitoli automatici:</b> nella pagina del video tocca <b>Genera sottotitoli</b> ("Sottotitoli automatici"). Il server trascrive l'MP3 nella lingua parlata e lo traduce nelle lingue di destinazione configurate; gli spettatori scelgono poi una lingua dalla riga <b>Sottotitoli (CC)</b> sopra il lettore.</li>
+  <li>Gli spettatori possono attivare/disattivare ogni traccia; i browser mostrano una traccia alla volta. L'ultima scelta viene ricordata per browser.</li>
+</ol>
+<div class="note">I sottotitoli automatici richiedono una chiave API sul server (<span class="kbd">OPENAI_API_KEY</span>, <span class="kbd">GOOGLE_API_KEY</span> o <span class="kbd">ELEVENLABS_API_KEY</span>, selezionata da <span class="kbd">SUBTITLE_PROVIDER</span>). Se la generazione non è disponibile, il caricamento manuale funziona comunque.</div>
+</div>
+
+<h2><span class="n">8.</span> Ordine della pagina iniziale e categorie</h2>
+<div class="task">
+<h3>Ordine della pagina iniziale</h3>
+<ol class="steps">
+  <li>Apri <b>Dashboard → Ordine pagina iniziale</b>. Le righe sono elencate esattamente nell'ordine visto dai visitatori.</li>
+  <li>Trascina una riga, oppure usa <b>Sposta su / Sposta giù</b>, poi tocca <b>Salva ordine</b>. Le righe audio e video sono etichettate.</li>
+</ol>
+<h3>Categorie (categorie video)</h3>
+<ol class="steps">
+  <li>Apri <b>Dashboard → Categorie</b>. Sotto "Crea una categoria", inserisci il <b>Nome della categoria</b> e un <b>Ordine di visualizzazione</b>.</li>
+  <li>Lascia la <b>Categoria madre</b> su <b>Livello superiore</b> per una categoria principale, oppure scegli una madre per creare una <b>sottocategoria</b> (mostrata annidata nella scheda della madre e raggruppata sotto di essa nella pagina iniziale pubblica).</li>
+  <li>Tocca <b>Crea</b>. Trascina i video nelle schede di categoria per assegnarli; usa <b>Sposta su / Sposta giù</b> per ordinare le categorie (l'ordine conta nella pagina principale) e <b>Rimuovi</b> per eliminare una categoria.</li>
+</ol>
+</div>
+
+<h2><span class="n">9.</span> Foto degli oratori</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Dashboard → Foto oratori</b> e <b>Scegli un oratore</b> (lo staff lettura e scrittura carica; lo staff in sola lettura può vedere, e solo lettura e scrittura può caricare foto).</li>
+  <li>Tocca <b>Nuovo album</b>, dai un <b>Titolo album</b> e una <b>Descrizione</b> facoltativa, poi <b>Crea album</b>.</li>
+  <li>Trascina le foto oppure fai clic per sceglierle (JPEG, PNG, WebP o GIF, fino a 12 MB ciascuna, più file insieme). La prima foto di un album vuoto ne diventa la copertina. Aggiungi una didascalia facoltativa per il lotto e conferma il caricamento.</li>
+  <li>Per foto: <b>Imposta come copertina</b>, modifica la <b>Didascalia</b> (<b>Salva didascalia</b>) o <b>Eliminala</b> (il file viene rimosso dall'archiviazione). <b>Elimina album</b> rimuove l'album e ogni foto in esso. <b>Vedi album / Vedi profilo</b> mostra il risultato pubblico.</li>
+  <li>Le schede degli oratori stessi (nome, ordine, foto) si gestiscono in <b>Amministrazione Django → Oratori</b> (/admin/).</li>
+</ol>
+</div>
+
+<h2><span class="n">10.</span> Moderazione dei commenti</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Dashboard → Commenti</b>.</li>
+  <li>Cerca per <b>autore o testo</b>, oppure <b>Cancella</b> la ricerca. Ogni riga mostra autore, commento, il suo video e quando è stato pubblicato.</li>
+  <li>Tocca <b>Elimina</b> e conferma per rimuovere definitivamente un commento. Gli autori possono anche eliminare i propri commenti nella pagina del video.</li>
+</ol>
+</div>
+
+<h2><span class="n">11.</span> Scrivania messaggi ed elenco ospiti</h2>
+<div class="task">
+<p>Apri <b>Dashboard → Messaggi</b> (o <b>Messaggi</b> nella barra superiore). Questa scrivania elenca le conversazioni <b>con gli amministratori</b>. Le chat tra membri sono private e <b>non</b> sono mostrate qui.</p>
+<ol class="steps">
+  <li>Leggi i conteggi: <b>In attesa di risposta</b> (il visitatore ha scritto per ultimo), <b>Non letti</b> e <b>Con gli amministratori</b>.</li>
+  <li>Filtra con <b>Tutti / Non letti</b>, cerca per <b>nome o testo del messaggio</b> e/o imposta un intervallo <b>Da / A</b> (data e ora), poi <b>Filtra</b> (Cancella azzera ogni parte).</li>
+  <li>Ogni riga mostra chi ha scritto per ultimo, un'anteprima, l'ora e uno stato: <b>In attesa di risposta</b> (visitatore per ultimo) o <b>Risposto</b> (staff per ultimo). Apri una riga per leggere il thread; aprirlo cancella il tuo stato di non letto.</li>
+  <li><b>Rispondi:</b> lo staff lettura e scrittura può scrivere e inviare nella casella di risposta (testo, note vocali e collegamenti video condivisi funzionano come lato visitatore). Lo staff in sola lettura può leggere ma non rispondere — vede "Puoi leggere questa conversazione ma non puoi rispondere". Il pannello Dettagli mostra partecipanti, data di inizio, ultima attività e numero di messaggi.</li>
+  <li><b>Avvia una conversazione:</b> espandi "Avvia una conversazione con un membro", trova il membro e apri un thread con gli amministratori per lui (solo staff scrittura).</li>
+  <li><b>Ospiti sulla piattaforma</b> (sotto la scrivania, solo amministratori): ogni visitatore ospite, online o offline, con stato online/offline, <b>Tempo online</b>, <b>Ultima attività</b>, <b>Posizione</b> (paese · continente, stimata dall'IP — livello paese, non una via) e attività <b>Video, audio e libri</b> (badge Video/Audio/Libro/Letto con collegamenti, o "Video/Libro eliminato"). Si applica lo stesso filtro Da/A. Usa il paginatore per scorrere gli ospiti.</li>
+  <li>I messaggi più vecchi di <b>7 giorni</b> vengono eliminati automaticamente (incluse le note vocali). Modifica con <span class="kbd">MESSAGE_RETENTION_DAYS</span> (0 = conserva per sempre) oppure esegui <code class="cmd">python manage.py purgemessages</code> (<span class="kbd">--days N</span>, <span class="kbd">--dry-run</span>). I visitatori sono limitati a <span class="kbd">MESSAGE_HOURLY_LIMIT</span> messaggi/ora (30 per impostazione predefinita); lo staff è esente.</li>
+</ol>
+</div>
+
+<h2><span class="n">12.</span> Notifiche dei messaggi</h2>
+<div class="task">
+<ol class="steps">
+  <li>I conteggi dei non letti compaiono in tempo reale sui collegamenti <b>Messaggi</b> (barra superiore e schede dashboard) e nel titolo della scheda del browser — senza bisogno di ricaricare.</li>
+  <li>Quando un visitatore scrive agli amministratori, una finestra (toast) compare nell'angolo della pagina in cui ti trovi, e — se le hai attivate — una notifica del browser. Fai clic su una delle due per aprire la conversazione.</li>
+  <li>Per attivare le notifiche del browser, apri la scrivania messaggi (o qualsiasi pagina Messaggi) e tocca <b>Attiva le notifiche del browser</b>, poi <b>Consenti</b> nella richiesta del browser. Il pulsante mostra quindi "Le notifiche del browser sono attive", oppure "bloccate" se il browser le ha rifiutate (consentile di nuovo nelle impostazioni del sito del browser).</li>
+  <li>Le tue risposte, le risposte di un collega e le chat tra membri non generano avvisi di nuovo messaggio per te; la conversazione già aperta non compare mai come finestra.</li>
+</ol>
+</div>
+
+<h2><span class="n">13.</span> Statistiche di utilizzo</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Dashboard → Utilizzo</b> e scegli un giorno con <b>Mostra</b> (o <b>Oggi</b>); la tabella di 14 giorni riassume gli utenti giornalieri.</li>
+  <li>Vedi gli <b>Utenti attivi</b> divisi tra Ospiti e Registrati, più <b>Visualizzazioni video</b> e <b>Riproduzioni audio</b>.</li>
+  <li><b>Video più visti</b> e <b>Audio più ascoltati</b> classificano le registrazioni del giorno (gli elementi eliminati sono contrassegnati come tali).</li>
+  <li><b>Dove le persone usano l'app</b>: una mappa del mondo più ripartizioni per paese/continente per video, audio e visitatori. Questi dati di posizione sono riservati agli <b>amministratori</b> — stimati dagli IP (livello paese) e mai inviati a ospiti o membri.</li>
+</ol>
+</div>
+
+<h2><span class="n">14.</span> Conoscenza IA (Ask DMWM)</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Dashboard → Conoscenza IA</b>. Le schede di copertura mostrano <b>Passaggi indicizzati</b>, <b>Libri indicizzati</b> e <b>Video indicizzati</b>; lo <b>Stato del provider</b> indica se è configurato un provider di chat (aggiungi <span class="kbd">GROQ_API_KEY</span> o <span class="kbd">OPENAI_API_KEY</span> sul server).</li>
+  <li><b>Indicizzazione:</b> tocca <b>Indicizza il prossimo lotto</b> (fino a 5 libri, 10 video, 10 shorts) e ripeti finché la copertura raggiunge i totali. Ricostruisci gli embedding dopo aver cambiato provider.</li>
+  <li><b>Politica di risposta:</b> modifica il <b>Prompt di sistema</b> (vuoto = integrato), la <b>Temperatura</b> e i <b>Caratteri massimi di evidenza</b>; attiva/disattiva <b>Consenti ricerca esterna</b> e <b>Assistente attivo</b>; poi <b>Salva politica</b>.</li>
+  <li><b>Revisione delle fonti:</b> le fonti non approvate sono escluse dal recupero. Imposta per ogni fonte <b>Autorità</b>, <b>Prospettiva/note</b> facoltative e stato <b>Approvato</b>, poi <b>Salva revisione</b> o <b>Reindicizza</b>.</li>
+  <li><b>Fonti web esterne:</b> solo i domini in allowlist o approvati possono essere usati. Aggiungi un <b>Dominio</b> con una nota che spieghi perché è affidabile e <b>Salva dominio</b> (Consentito/Bloccato).</li>
+  <li><b>Feedback:</b> rivedi i feedback recenti dei visitatori (Utile / Non utile), aggiungi un commento se serve e tocca <b>Segna come revisionato</b>. Controlla <b>Domande senza risposta ed errori</b> per lacune da colmare indicizzando o approvando fonti.</li>
+</ol>
+</div>
+
+<h2><span class="n">15.</span> Utenti e amministratori</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Utenti</b> nella barra superiore (o <b>Dashboard → Utenti</b>). Ogni riga mostra l'utente, il numero dei suoi video, il livello di <b>Accesso</b> e lo <b>Stato</b> (Attivo/Bloccato); "Superutente" e "Tu" sono contrassegnati.</li>
+  <li>Cambia l'accesso con il controllo <b>Accesso</b>: Membro, Staff in sola lettura o Staff lettura e scrittura (vedi sezione 1).</li>
+  <li><b>Blocca/Sblocca</b> un account, oppure <b>Eliminalo</b> — eliminare un utente elimina anche i suoi video e commenti. Solo un superutente può gestire un altro superutente, e non puoi gestire il tuo stesso account.</li>
+  <li><b>Aggiungi amministratore:</b> compila <b>Nome utente</b>, <b>Email</b>, <b>Password</b> e <b>Conferma password</b>, poi <b>Aggiungi admin</b>. Lo stesso modulo è nella Panoramica della dashboard.</li>
+</ol>
+</div>
+
+<h2><span class="n">16.</span> Amministrazione della biblioteca</h2>
+<div class="task">
+<h3>Dashboard Admin biblioteca</h3>
+<ol class="steps">
+  <li>Apri <b>Admin biblioteca</b> nella barra superiore: libri totali, pubblicati, utenti registrati, sessioni di lettura e traduzioni, più libri più popolari, libri caricati di recente e lettori più attivi.</li>
+</ol>
+<h3>Gestisci libri</h3>
+<ol class="steps">
+  <li>Apri <b>Gestisci libri</b>. Cerca per titolo/autore, filtra per stato (<b>Bozza / Pubblicato / Archiviato</b>) e tocca <b>Filtra</b>; Cancella mostra tutto. La tabella mostra visualizzazioni e download per libro.</li>
+  <li><b>Carica libro:</b> aggiungi titolo, autore, descrizione, lingua e categoria; allega il file del libro (PDF o altro formato supportato) e una copertina facoltativa; scegli Bozza o Pubblicato; poi salva.</li>
+  <li><b>Modifica / Elimina:</b> usa le azioni della riga. Eliminare rimuove il libro e il suo file archiviato; l'attività passata dei lettori appare poi come "Libro eliminato" nell'elenco ospiti della scrivania messaggi.</li>
+</ol>
+<h3>Categorie di libri</h3>
+<ol class="steps">
+  <li>Apri <b>Gestisci libri → Categorie</b> (o il collegamento Categorie della dashboard): <b>Aggiungi</b> una categoria per nome, oppure <b>Eliminane</b> una. <b>Torna ai libri</b> ritorna all'elenco.</li>
+</ol>
+<div class="note">I visitatori usano <b>Biblioteca</b> per leggere, scaricare, mettere tra i preferiti, segnalibrare, evidenziare, tradurre e recensire libri; il loro progresso appare nelle loro pagine (<b>Altro → Dashboard / La mia biblioteca</b>). Anche i clic e le letture dei libri compaiono nell'elenco ospiti della scrivania messaggi con badge Libro/Letto.</div>
+</div>
+
+<h2><span class="n">17.</span> Shorts</h2>
+<div class="task">
+<ol class="steps">
+  <li>Apri <b>Shorts</b> nella barra superiore. Lo staff lettura e scrittura vede il pulsante <b>Carica uno short</b> (⬆) nel feed e nello stato vuoto.</li>
+  <li>Tocca <b>Carica uno short</b>, scegli il file video verticale, aggiungi titolo/descrizione se richiesto e invia.</li>
+  <li>Sui tuoi short, l'azione <b>Elimina</b> (staff scrittura) rimuove lo short. I visitatori possono commentare, condividere, scaricare il video o il suo MP3 e ascoltare in modalità audio.</li>
+</ol>
+</div>
+
+<h2><span class="n">18.</span> Lista giornaliera e sicurezza</h2>
+<div class="task">
+<ul class="tips">
+  <li>Controlla il badge <b>Messaggi</b> e il conteggio <b>In attesa di risposta</b>; attiva le notifiche del browser (sezione 12) affinché nulla resti in attesa senza essere visto.</li>
+  <li>Da' un'occhiata all'<b>Archiviazione</b> nella Panoramica della dashboard; agisci prima di "Quasi pieno" — elimina i video più grandi o libera lo spazio recuperabile (sezione 3).</li>
+  <li>Esegui <b>Genera gli MP3 mancanti</b> / <b>Genera sottotitoli per tutti</b> dopo caricamenti in blocco (Dashboard → Video).</li>
+  <li>Modera i nuovi commenti (Dashboard → Commenti) e rivedi i <b>feedback</b> di Ask DMWM e le domande senza risposta (Dashboard → Conoscenza IA).</li>
+  <li>Mantieni privati i segreti del server: non committare mai <span class="kbd">.env</span> (chiavi R2, <span class="kbd">SECRET_KEY</span>, chiavi API). Esegui backup regolari del database (<code class="cmd">python manage.py dumpdata --natural-foreign --natural-primary &gt; backup.json</code>).</li>
+  <li>La distribuzione è automatica: inviare al branch <b>master</b> ridistribuisce il sito su Northflank. La sonda di salute in <b>/healthz/</b> deve restituire <code class="cmd">{"status": "ok", "database": true}</code>.</li>
+  <li>I messaggi vengono eliminati automaticamente dopo 7 giorni — se una conversazione conta, annota l'essenziale nei tuoi registri prima.</li>
+</ul>
+</div>
+
+<footer>Fazakkir — https://fazakkirdmwm.com · Guida per l'amministratore · I dati di posizione/attività degli ospiti sono visibili solo agli amministratori.</footer>
+
+</body>
+</html>

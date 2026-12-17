@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Fazakkir — Guide de l'administrateur</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #161616; font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  header.cover { background: #0f0f0f; color: #f5f5f5; border-radius: 10px; padding: 26px 28px 22px; margin-bottom: 22px; }
+  header.cover img.logo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #fff; }
+  header.cover h1 { margin: 10px 0 4px; font-size: 24pt; line-height: 1.2; }
+  header.cover h1 .red { color: #ff3b30; }
+  header.cover p.sub { margin: 0; color: #c9c9c9; font-size: 11.5pt; }
+  header.cover p.site { margin: 12px 0 0; font-size: 10.5pt; color: #fff; }
+  header.cover p.site a { color: #ffb3ab; text-decoration: none; }
+  h2 { font-size: 14.5pt; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #e5e5e5; color: #111; }
+  h2 .n { color: #e00; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ol.steps { margin: 6px 0 10px 20px; padding: 0; }
+  ol.steps li { margin: 4px 0; }
+  ul.tips { margin: 6px 0 10px 18px; padding: 0; }
+  ul.tips li { margin: 3px 0; }
+  .task { break-inside: avoid; }
+  .note { background: #f4f6fb; border-left: 4px solid #2b6cb0; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .warn { background: #fdf3e7; border-left: 4px solid #dd8a00; border-radius: 0 8px 8px 0; padding: 9px 12px; margin: 10px 0; }
+  .kbd { background: #ececec; border: 1px solid #cfcfcf; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 9.5pt; font-family: Consolas, monospace; }
+  table.roles { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+  table.roles th, table.roles td { border: 1px solid #dcdcdc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.roles th { background: #f4f4f4; }
+  code.cmd { background: #141414; color: #e8e8e8; border-radius: 6px; padding: 2px 7px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  .toc { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px; padding: 14px 20px; margin-bottom: 8px; }
+  .toc h2 { border: 0; margin-top: 0; }
+  .toc ol { margin: 0 0 0 18px; padding: 0; columns: 2; }
+  .toc li { margin: 3px 0; break-inside: avoid; }
+  footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e5e5; color: #777; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <img class="logo" src="../fazakkir_dmwm/static/img/dmwm-logo-usa.jpg" alt="Logo DMWM">
+  <h1>Fazakkir <span class="red">Guide de l'administrateur</span></h1>
+  <p class="sub">Comment administrer Fazakkir pas à pas — téléverser, organiser, modérer, échanger des messages et surveiller.</p>
+  <p class="site">Site web&nbsp;: <a href="https://fazakkirdmwm.com">https://fazakkirdmwm.com</a> · Tableau de bord&nbsp;: <a href="https://fazakkirdmwm.com/manage/">/manage/</a></p>
+</header>
+
+<div class="toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li>Connexion et niveaux d'accès</li>
+    <li>Vue d'ensemble du tableau de bord et alertes de stockage</li>
+    <li>Libérer de l'espace</li>
+    <li>Téléverser vidéos et audios</li>
+    <li>Importer depuis YouTube</li>
+    <li>Modifier et supprimer des vidéos&nbsp;; MP3 et sous-titres</li>
+    <li>Sous-titres et paroles</li>
+    <li>Ordre de la page d'accueil et catégories</li>
+    <li>Photos des orateurs</li>
+    <li>Modération des commentaires</li>
+    <li>Bureau des messages et liste des invités</li>
+    <li>Notifications de messages</li>
+    <li>Statistiques d'utilisation</li>
+    <li>Connaissances IA (Ask DMWM)</li>
+    <li>Utilisateurs et administrateurs</li>
+    <li>Administration de la bibliothèque</li>
+    <li>Shorts</li>
+    <li>Checklist quotidienne et sécurité</li>
+  </ol>
+</div>
+
+<h2><span class="n">1.</span> Connexion et niveaux d'accès</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez le site et appuyez sur <b>Connexion administrateur</b> (barre supérieure, affichée lorsque vous naviguez comme invité). Saisissez le nom d'utilisateur et le mot de passe de votre administrateur.</li>
+  <li>Après la connexion, les liens <b>Téléverser</b>, <b>Tableau de bord</b>, <b>Administration bibliothèque</b>, <b>Gérer les livres</b> et <b>Utilisateurs</b> apparaissent dans la barre supérieure selon votre niveau d'accès&nbsp;:</li>
+</ol>
+<table class="roles">
+  <tr><th>Niveau d'accès</th><th>Peut faire</th></tr>
+  <tr><td><b>Membre</b> (par défaut)</td><td>Parcourir, commenter, aimer, playlists, messages. Ne peut pas ouvrir le tableau de bord.</td></tr>
+  <tr><td><b>Personnel en lecture seule</b></td><td>Ouvrir le tableau de bord, voir le bureau des messages et la liste des invités, voir les utilisateurs et l'utilisation. Ne peut pas téléverser, supprimer ni répondre.</td></tr>
+  <tr><td><b>Personnel lecture et écriture</b></td><td>Tout ce qui précède, plus téléverser/modifier/supprimer vidéos et livres, modérer les commentaires, gérer les utilisateurs et répondre aux messages. Dispose aussi de l'administration Django.</td></tr>
+  <tr><td><b>Superutilisateur</b></td><td>Accès complet&nbsp;; seul un superutilisateur peut gérer un autre superutilisateur.</td></tr>
+</table>
+<div class="note">Vous ne pouvez pas bloquer, changer le niveau d'accès ni supprimer votre propre compte. L'administration Django complète est à <b>/admin/</b> (personnel lecture et écriture et superutilisateurs).</div>
+</div>
+
+<h2><span class="n">2.</span> Vue d'ensemble du tableau de bord et alertes de stockage</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord</b> dans la barre supérieure, ou allez à <b>/manage/</b>. Les onglets sont&nbsp;: Vue d'ensemble, Vidéos, Ordre de la page d'accueil, Catégories, Photos des orateurs, Commentaires, Messages, Utilisation, Connaissances IA, Utilisateurs.</li>
+  <li><b>Vue d'ensemble</b> affiche les compteurs (vidéos, utilisateurs, commentaires, fichiers stockés, photos), les barres <b>Stockage média (Cloudflare R2)</b> et <b>Base de données</b> avec l'espace utilisé/libre/restant et un statut (OK / Presque plein / Plein), plus <b>Actualiser</b> pour remesurer.</li>
+  <li><b>Alertes</b> (lecture et écriture)&nbsp;: définissez le <b>Quota média (Go)</b>, le <b>Quota de la base de données (Go)</b>, le <b>Seuil d'alerte (%)</b> et l'<b>E-mail de notification</b>, puis <b>Enregistrer les paramètres</b>. Un e-mail est envoyé une fois lorsque l'utilisation franchit le seuil (et de nouveau à 100&nbsp;% ou après libération d'espace puis nouveau remplissage).</li>
+  <li>Appuyez sur <b>Envoyer un e-mail de test</b> pour confirmer la livraison. Tant que le serveur de messagerie (<span class="kbd">EMAIL_HOST</span> etc.) n'est pas configuré sur le serveur, les alertes sont seulement imprimées dans la console.</li>
+</ol>
+</div>
+
+<h2><span class="n">3.</span> Libérer de l'espace</h2>
+<div class="task">
+<ol class="steps">
+  <li>Dans <b>Vue d'ensemble</b>, <b>Plus grandes vidéos</b> liste d'abord les enregistrements les plus volumineux. Appuyez sur <b>Supprimer</b> (avec <b>Tout gérer</b> pour la liste complète) pour retirer une vidéo et ses fichiers.</li>
+  <li><b>Espace récupérable</b> affiche les fichiers laissés par des téléversements interrompus. Appuyez sur <b>Libérer cet espace</b> pour supprimer uniquement ces fichiers inutilisés — aucune vidéo n'est touchée.</li>
+  <li>Confirmez chaque suppression. Supprimer une vidéo retire définitivement sa ligne de base de données, ses commentaires, ses pistes de sous-titres, ses entrées de playlists et les fichiers vidéo/miniature/MP3 du stockage — c'est irréversible.</li>
+</ol>
+</div>
+
+<h2><span class="n">4.</span> Téléverser vidéos et audios</h2>
+<div class="task">
+<p>Personnel lecture et écriture uniquement. Appuyez sur <b>Téléverser</b> dans la barre supérieure.</p>
+<ol class="steps">
+  <li>Choisissez le <b>Type de téléversement</b>&nbsp;: <b>Vidéo</b> (fichier film) ou <b>Audio uniquement (MP3)</b> (fichier audio&nbsp;; une version MP3 fait partie du téléversement dans les deux cas).</li>
+  <li>Renseignez le <b>Titre</b> et la <b>Description</b>&nbsp;; choisissez une <b>Catégorie</b> (y compris les sous-catégories) et un <b>Orateur</b> — ou laissez «&nbsp;Détecter automatiquement&nbsp;».</li>
+  <li>Sélectionnez le fichier vidéo/audio (3 Go maximum&nbsp;; les téléversements partent directement vers le stockage) et, facultativement, une <b>miniature</b>. Sans miniature, une image est capturée depuis la vidéo dans votre navigateur.</li>
+  <li>Appuyez sur <b>Envoyer</b>/téléverser et <b>ne fermez pas la page</b> pendant le téléversement. Le badge de durée et la piste MP3 sont créés automatiquement.</li>
+  <li>Si la page avertit que le stockage vidéo n'est pas configuré, il manque les identifiants Cloudflare R2 du serveur (<span class="kbd">R2_*</span> dans <span class="kbd">.env</span>) — les téléversements ne peuvent pas être stockés tant qu'ils ne sont pas définis.</li>
+</ol>
+</div>
+
+<h2><span class="n">5.</span> Importer depuis YouTube</h2>
+<div class="task">
+<ol class="steps">
+  <li>Sur la page de téléversement, ouvrez la section <b>Importer depuis YouTube</b> et collez le lien YouTube.</li>
+  <li>Choisissez le <b>Mode</b>&nbsp;:
+    <ul class="tips">
+      <li><b>Importer</b> (par défaut)&nbsp;: la vidéo est téléchargée dans le stockage, elle reçoit donc toutes les fonctionnalités — MP3, sous-titres, hors ligne et téléchargements.</li>
+      <li><b>Ajouter comme lien YouTube (intégration uniquement)</b>&nbsp;: seul le lien est enregistré et la vidéo se lit via le lecteur intégré de YouTube.</li>
+    </ul>
+  </li>
+  <li>Ajoutez titre/description/catégorie si besoin et appuyez sur <b>Importer</b>.</li>
+</ol>
+</div>
+
+<h2><span class="n">6.</span> Modifier et supprimer des vidéos&nbsp;; MP3 et sous-titres</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Modifier&nbsp;:</b> ouvrez une page vidéo et appuyez sur <b>Modifier</b>&nbsp;; modifiez le titre, la description, la miniature ou la catégorie, puis <b>Enregistrer les modifications</b> (ou <b>Annuler</b>).</li>
+  <li><b>Supprimer&nbsp;:</b> utilisez l'action Supprimer sur la page vidéo ou dans <b>Tableau de bord → Vidéos</b> et confirmez. Les fichiers sont aussi supprimés du stockage.</li>
+  <li><b>MP3&nbsp;:</b> dans <b>Tableau de bord → Vidéos</b>, la colonne <b>MP3</b> indique l'état audio de chaque vidéo. «&nbsp;Chaque vidéo a un MP3&nbsp;» signifie que tout est prêt&nbsp;; sinon appuyez sur <b>Générer les MP3 manquants</b> et suivez la barre de progression (une exécution à la fois, en arrière-plan). <b>Réessayer</b> relance une seule vidéo en échec. Les MP3 manquants sont aussi générés automatiquement à la première lecture d'une vidéo.</li>
+  <li><b>Sous-titres&nbsp;:</b> la colonne <b>Sous-titres</b> résume la couverture. Appuyez sur <b>Générer les sous-titres pour toutes</b> pour créer les sous-titres de chaque vidéo avec le service de transcription/traduction du serveur, ou générez-les pour une vidéo depuis sa page (section suivante).</li>
+  <li>Recherchez dans la liste par <b>titre ou téléverseur</b> avec le champ de recherche&nbsp;; <b>Effacer</b> réinitialise.</li>
+</ol>
+</div>
+
+<h2><span class="n">7.</span> Sous-titres et paroles</h2>
+<div class="task">
+<ol class="steps">
+  <li><b>Téléversement manuel</b> (lecture et écriture)&nbsp;: sur la page vidéo, dans la zone des sous-titres, choisissez une <b>langue</b> (ou la piste spéciale <b>paroles</b>) et un fichier <span class="kbd">.vtt</span>, <span class="kbd">.srt</span> ou <span class="kbd">.txt</span>, puis téléversez. Le SRT est converti automatiquement en WebVTT&nbsp;; un fichier texte simple devient une seule piste pleine durée (pratique pour les paroles).</li>
+  <li><b>Sous-titres automatiques&nbsp;:</b> sur la page vidéo, appuyez sur <b>Générer les sous-titres</b> («&nbsp;Sous-titres automatiques&nbsp;»). Le serveur transcrit le MP3 dans la langue parlée et le traduit dans les langues cibles configurées&nbsp;; les spectateurs choisissent alors une langue dans la ligne <b>Sous-titres (CC)</b> au-dessus du lecteur.</li>
+  <li>Les spectateurs peuvent activer/désactiver chaque piste&nbsp;; les navigateurs n'affichent qu'une piste à la fois. Le dernier choix est mémorisé par navigateur.</li>
+</ol>
+<div class="note">Les sous-titres automatiques exigent une clé API sur le serveur (<span class="kbd">OPENAI_API_KEY</span>, <span class="kbd">GOOGLE_API_KEY</span> ou <span class="kbd">ELEVENLABS_API_KEY</span>, sélectionnée par <span class="kbd">SUBTITLE_PROVIDER</span>). Si la génération est indisponible, le téléversement manuel fonctionne toujours.</div>
+</div>
+
+<h2><span class="n">8.</span> Ordre de la page d'accueil et catégories</h2>
+<div class="task">
+<h3>Ordre de la page d'accueil</h3>
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Ordre de la page d'accueil</b>. Les lignes sont listées exactement dans l'ordre vu par les visiteurs.</li>
+  <li>Glissez une ligne, ou utilisez <b>Monter / Descendre</b>, puis appuyez sur <b>Enregistrer l'ordre</b>. Les lignes audio et vidéo sont étiquetées.</li>
+</ol>
+<h3>Catégories (catégories vidéo)</h3>
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Catégories</b>. Sous «&nbsp;Créer une catégorie&nbsp;», saisissez le <b>Nom de la catégorie</b> et un <b>Ordre d'affichage</b>.</li>
+  <li>Laissez la <b>Catégorie parente</b> sur <b>Niveau supérieur</b> pour une catégorie principale, ou choisissez un parent pour créer une <b>sous-catégorie</b> (affichée imbriquée dans la carte de son parent, et regroupée sous le parent sur la page d'accueil publique).</li>
+  <li>Appuyez sur <b>Créer</b>. Glissez des vidéos dans les cartes de catégories pour les y affecter&nbsp;; utilisez <b>Monter / Descendre</b> pour ordonner les catégories (l'ordre compte sur la page principale) et <b>Retirer</b> pour supprimer une catégorie.</li>
+</ol>
+</div>
+
+<h2><span class="n">9.</span> Photos des orateurs</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Photos des orateurs</b> et <b>Choisissez un orateur</b> (le personnel lecture et écriture téléverse&nbsp;; le personnel en lecture seule peut voir, et seuls lecture et écriture peuvent téléverser des photos).</li>
+  <li>Appuyez sur <b>Nouvel album</b>, donnez un <b>Titre d'album</b> et une <b>Description</b> facultative, puis <b>Créer l'album</b>.</li>
+  <li>Déposez des photos ou cliquez pour les choisir (JPEG, PNG, WebP ou GIF, 12 Mo maximum chacune, plusieurs à la fois). La première photo d'un album vide devient sa couverture. Ajoutez une légende facultative pour le lot et confirmez le téléversement.</li>
+  <li>Par photo&nbsp;: <b>Définir comme couverture</b>, modifier la <b>Légende</b> (<b>Enregistrer la légende</b>), ou <b>Supprimer</b> la photo (le fichier est retiré du stockage). <b>Supprimer l'album</b> retire l'album et toutes ses photos. <b>Voir l'album / Voir le profil</b> montre le résultat public.</li>
+  <li>Les fiches des orateurs elles-mêmes (nom, ordre, photo) se gèrent dans <b>l'administration Django → Orateurs</b> (/admin/).</li>
+</ol>
+</div>
+
+<h2><span class="n">10.</span> Modération des commentaires</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Commentaires</b>.</li>
+  <li>Recherchez par <b>auteur ou texte</b>, ou <b>Effacez</b> la recherche. Chaque ligne montre l'auteur, le commentaire, sa vidéo et sa date de publication.</li>
+  <li>Appuyez sur <b>Supprimer</b> et confirmez pour retirer définitivement un commentaire. Les auteurs peuvent aussi supprimer leurs propres commentaires sur la page vidéo.</li>
+</ol>
+</div>
+
+<h2><span class="n">11.</span> Bureau des messages et liste des invités</h2>
+<div class="task">
+<p>Ouvrez <b>Tableau de bord → Messages</b> (ou <b>Messages</b> dans la barre supérieure). Ce bureau liste les conversations <b>avec les administrateurs</b>. Les conversations entre membres sont privées et ne sont <b>pas</b> affichées ici.</p>
+<ol class="steps">
+  <li>Lisez les compteurs&nbsp;: <b>En attente de réponse</b> (le visiteur a écrit en dernier), <b>Non lus</b> et <b>Avec les administrateurs</b>.</li>
+  <li>Filtrez avec <b>Tous / Non lus</b>, recherchez par <b>nom ou texte du message</b>, et/ou définissez une plage <b>De / À</b> (date et heure), puis <b>Filtrer</b> (Effacer réinitialise chaque partie).</li>
+  <li>Chaque ligne montre qui a écrit en dernier, un aperçu, l'heure et un statut — <b>En attente de réponse</b> (visiteur en dernier) ou <b>Répondu</b> (personnel en dernier). Ouvrez une ligne pour lire le fil&nbsp;; l'ouvrir efface votre état non lu.</li>
+  <li><b>Répondre&nbsp;:</b> le personnel lecture et écriture peut taper et envoyer dans la zone de réponse (texte, notes vocales et liens vidéo partagés fonctionnent comme côté visiteur). Le personnel en lecture seule peut lire mais pas répondre — il voit «&nbsp;Vous pouvez lire cette conversation mais ne pouvez pas y répondre.&nbsp;» Le panneau Détails montre les participants, la date de début, la dernière activité et le nombre de messages.</li>
+  <li><b>Démarrer une conversation&nbsp;:</b> dépliez «&nbsp;Démarrer une conversation avec un membre&nbsp;», trouvez le membre et ouvrez un fil avec les administrateurs pour lui (personnel écriture uniquement).</li>
+  <li><b>Invités sur la plateforme</b> (sous le bureau, administrateurs uniquement)&nbsp;: chaque visiteur invité, en ligne ou hors ligne, avec son statut en ligne/hors ligne, <b>Temps en ligne</b>, <b>Dernière activité</b>, <b>Localisation</b> (pays · continent, estimée depuis l'IP — niveau pays, pas une rue) et l'activité <b>Vidéos, audios et livres</b> (badges Vidéo/Audio/Livre/Lu avec liens, ou «&nbsp;Vidéo/Livre supprimé&nbsp;»). Le même filtre De/À s'applique. Le paginateur permet de parcourir les invités.</li>
+  <li>Les messages de plus de <b>7 jours</b> sont supprimés automatiquement (y compris les notes vocales). Modifiez avec <span class="kbd">MESSAGE_RETENTION_DAYS</span> (0 = conserver indéfiniment) ou lancez <code class="cmd">python manage.py purgemessages</code> (<span class="kbd">--days N</span>, <span class="kbd">--dry-run</span>). Les visiteurs sont limités à <span class="kbd">MESSAGE_HOURLY_LIMIT</span> messages par heure (30 par défaut)&nbsp;; le personnel est exempté.</li>
+</ol>
+</div>
+
+<h2><span class="n">12.</span> Notifications de messages</h2>
+<div class="task">
+<ol class="steps">
+  <li>Les nombres de non-lus apparaissent en direct sur les liens <b>Messages</b> (barre supérieure et onglets du tableau de bord) et dans le titre de l'onglet du navigateur — sans actualisation nécessaire.</li>
+  <li>Quand un visiteur écrit aux administrateurs, une fenêtre (toast) apparaît dans le coin de la page où vous êtes, et — si vous les avez activées — une notification du navigateur. Cliquez sur l'une ou l'autre pour ouvrir la conversation.</li>
+  <li>Pour activer les notifications du navigateur, ouvrez le bureau des messages (ou n'importe quelle page Messages) et appuyez sur <b>Activer les notifications du navigateur</b>, puis <b>Autoriser</b> dans l'invite du navigateur. Le bouton affiche ensuite «&nbsp;Les notifications du navigateur sont activées&nbsp;», ou «&nbsp;bloquées&nbsp;» si votre navigateur les a refusées (réautorisez-les dans les paramètres du site du navigateur).</li>
+  <li>Vos propres réponses, les réponses d'un collègue et les conversations entre membres ne déclenchent pas d'alerte de nouveau message pour vous&nbsp;; la conversation déjà ouverte ne s'affiche jamais en popup.</li>
+</ol>
+</div>
+
+<h2><span class="n">13.</span> Statistiques d'utilisation</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Utilisation</b> et choisissez un jour avec <b>Afficher</b> (ou <b>Aujourd'hui</b>)&nbsp;; le tableau sur 14 jours résume les utilisateurs quotidiens.</li>
+  <li>Voyez les <b>Utilisateurs actifs</b> répartis entre Invités et Inscrits, plus les <b>Vues vidéo</b> et <b>Lectures audio</b>.</li>
+  <li><b>Vidéos les plus vues</b> et <b>Audios les plus écoutés</b> classent les enregistrements du jour (les éléments supprimés sont signalés comme tels).</li>
+  <li><b>Où les gens utilisent l'application</b>&nbsp;: une carte du monde plus des répartitions par pays/continent pour les vidéos, les audios et les visiteurs. Ces données de localisation sont réservées aux <b>administrateurs</b> — estimées depuis les adresses IP (niveau pays) et jamais envoyées aux invités ni aux membres.</li>
+</ol>
+</div>
+
+<h2><span class="n">14.</span> Connaissances IA (Ask DMWM)</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Tableau de bord → Connaissances IA</b>. Les cartes de couverture montrent les <b>Passages indexés</b>, <b>Livres indexés</b> et <b>Vidéos indexées</b>&nbsp;; l'<b>État du fournisseur</b> indique si un fournisseur de chat est configuré (ajoutez <span class="kbd">GROQ_API_KEY</span> ou <span class="kbd">OPENAI_API_KEY</span> sur le serveur).</li>
+  <li><b>Indexation&nbsp;:</b> appuyez sur <b>Indexer le lot suivant</b> (jusqu'à 5 livres, 10 vidéos, 10 shorts) et répétez jusqu'à ce que la couverture atteigne les totaux. Reconstruisez les embeddings après un changement de fournisseur.</li>
+  <li><b>Politique de réponse&nbsp;:</b> modifiez le <b>Prompt système</b> (vide = intégré), la <b>Température</b> et les <b>Caractères de preuve maximum</b>&nbsp;; activez/désactivez <b>Autoriser la recherche externe</b> et <b>Assistant activé</b>&nbsp;; puis <b>Enregistrer la politique</b>.</li>
+  <li><b>Revue des sources&nbsp;:</b> les sources non approuvées sont exclues de la recherche. Définissez pour chaque source l'<b>Autorité</b>, le <b>Point de vue / les notes</b> facultatifs et l'état <b>Approuvé</b>, puis <b>Enregistrer la revue</b> ou <b>Réindexer</b>.</li>
+  <li><b>Sources web externes&nbsp;:</b> seuls les domaines autorisés ou approuvés peuvent être utilisés. Ajoutez un <b>Domaine</b> avec une note expliquant pourquoi il est fiable et <b>Enregistrez le domaine</b> (Autorisé/Bloqué).</li>
+  <li><b>Retours&nbsp;:</b> examinez les retours récents des visiteurs (Utile / Pas utile), ajoutez un commentaire si besoin et appuyez sur <b>Marquer comme examiné</b>. Consultez <b>Questions sans réponse et erreurs</b> pour repérer les lacunes à combler par indexation ou approbation de sources.</li>
+</ol>
+</div>
+
+<h2><span class="n">15.</span> Utilisateurs et administrateurs</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Utilisateurs</b> dans la barre supérieure (ou <b>Tableau de bord → Utilisateurs</b>). Chaque ligne montre l'utilisateur, son nombre de vidéos, son niveau d'<b>Accès</b> et son <b>Statut</b> (Actif/Bloqué)&nbsp;; «&nbsp;Superutilisateur&nbsp;» et «&nbsp;Vous&nbsp;» sont signalés.</li>
+  <li>Changez l'accès avec le contrôle <b>Accès</b>&nbsp;: Membre, Personnel en lecture seule ou Personnel lecture et écriture (voir section 1).</li>
+  <li><b>Bloquez/Débloquez</b> un compte, ou <b>Supprimez</b>-le — supprimer un utilisateur supprime aussi ses vidéos et commentaires. Seul un superutilisateur peut gérer un autre superutilisateur, et vous ne pouvez pas gérer votre propre compte.</li>
+  <li><b>Ajouter un administrateur&nbsp;:</b> renseignez <b>Nom d'utilisateur</b>, <b>E-mail</b>, <b>Mot de passe</b> et <b>Confirmer le mot de passe</b>, puis <b>Ajouter l'admin</b>. Le même formulaire est sur la Vue d'ensemble du tableau de bord.</li>
+</ol>
+</div>
+
+<h2><span class="n">16.</span> Administration de la bibliothèque</h2>
+<div class="task">
+<h3>Tableau de bord Administration bibliothèque</h3>
+<ol class="steps">
+  <li>Ouvrez <b>Administration bibliothèque</b> dans la barre supérieure&nbsp;: total des livres, nombre publiés, utilisateurs inscrits, sessions de lecture et traductions, plus les livres les plus populaires, les livres récemment téléversés et les lecteurs les plus actifs.</li>
+</ol>
+<h3>Gérer les livres</h3>
+<ol class="steps">
+  <li>Ouvrez <b>Gérer les livres</b>. Recherchez par titre/auteur, filtrez par statut (<b>Brouillon / Publié / Archivé</b>) et appuyez sur <b>Filtrer</b>&nbsp;; Effacer montre tout. Le tableau affiche les vues et téléchargements par livre.</li>
+  <li><b>Téléverser un livre&nbsp;:</b> ajoutez le titre, l'auteur, la description, la langue et la catégorie&nbsp;; joignez le fichier du livre (PDF ou autre format pris en charge) et une image de couverture facultative&nbsp;; choisissez Brouillon ou Publié&nbsp;; puis enregistrez.</li>
+  <li><b>Modifier / Supprimer&nbsp;:</b> utilisez les actions de la ligne. Supprimer retire le livre et son fichier stocké&nbsp;; l'activité passée des lecteurs apparaît alors comme «&nbsp;Livre supprimé&nbsp;» dans la liste des invités du bureau des messages.</li>
+</ol>
+<h3>Catégories de livres</h3>
+<ol class="steps">
+  <li>Ouvrez <b>Gérer les livres → Catégories</b> (ou le lien Catégories du tableau de bord)&nbsp;: <b>Ajoutez</b> une catégorie par son nom, ou <b>Supprimez</b>-en une. <b>Retour aux livres</b> revient à la liste.</li>
+</ol>
+<div class="note">Les visiteurs utilisent <b>Bibliothèque</b> pour lire, télécharger, mettre en favoris, marquer, surligner, traduire et évaluer les livres&nbsp;; leur progression apparaît sur leurs pages (<b>Plus → Tableau de bord / Ma bibliothèque</b>). Les clics et lectures de livres apparaissent aussi dans la liste des invités du bureau des messages avec les badges Livre/Lu.</div>
+</div>
+
+<h2><span class="n">17.</span> Shorts</h2>
+<div class="task">
+<ol class="steps">
+  <li>Ouvrez <b>Shorts</b> dans la barre supérieure. Le personnel lecture et écriture voit le bouton <b>Téléverser un short</b> (⬆) sur le flux et sur l'état vide.</li>
+  <li>Appuyez sur <b>Téléverser un short</b>, choisissez le fichier vidéo vertical, ajoutez son titre/sa description si demandé, et envoyez.</li>
+  <li>Sur vos propres shorts, l'action <b>Supprimer</b> (personnel écriture) retire le short. Les visiteurs peuvent commenter, partager, télécharger la vidéo ou son MP3, et écouter en mode audio.</li>
+</ol>
+</div>
+
+<h2><span class="n">18.</span> Checklist quotidienne et sécurité</h2>
+<div class="task">
+<ul class="tips">
+  <li>Surveillez le badge <b>Messages</b> et le nombre <b>En attente de réponse</b>&nbsp;; activez les notifications du navigateur (section 12) pour qu'aucun message n'attende sans être vu.</li>
+  <li>Jetez un œil au <b>Stockage</b> dans la Vue d'ensemble du tableau de bord&nbsp;; agissez avant «&nbsp;Presque plein&nbsp;» — supprimez les plus grandes vidéos ou libérez l'espace récupérable (section 3).</li>
+  <li>Lancez <b>Générer les MP3 manquants</b> / <b>Générer les sous-titres pour toutes</b> après des téléversements en lot (Tableau de bord → Vidéos).</li>
+  <li>Modérez les nouveaux commentaires (Tableau de bord → Commentaires) et examinez les <b>retours</b> Ask DMWM ainsi que les questions sans réponse (Tableau de bord → Connaissances IA).</li>
+  <li>Gardez les secrets du serveur privés&nbsp;: ne commitez jamais <span class="kbd">.env</span> (clés R2, <span class="kbd">SECRET_KEY</span>, clés API). Sauvegardez régulièrement la base de données (<code class="cmd">python manage.py dumpdata --natural-foreign --natural-primary &gt; backup.json</code>).</li>
+  <li>Le déploiement est automatique&nbsp;: pousser sur la branche <b>master</b> redéploie le site sur Northflank. La sonde de santé à <b>/healthz/</b> doit renvoyer <code class="cmd">{"status": "ok", "database": true}</code>.</li>
+  <li>Les messages sont supprimés automatiquement après 7 jours — si une conversation compte, notez l'essentiel dans vos propres archives avant.</li>
+</ul>
+</div>
+
+<footer>Fazakkir — https://fazakkirdmwm.com · Guide de l'administrateur · Les données de localisation/activité des invités sont visibles par les administrateurs uniquement.</footer>
+
+</body>
+</html>
