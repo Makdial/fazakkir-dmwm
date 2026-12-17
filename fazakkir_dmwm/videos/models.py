@@ -1,4 +1,5 @@
 import logging
+import re
 from pathlib import Path
 
 from django.contrib.auth.models import User
@@ -10,6 +11,23 @@ from .subtitles import CAPTION_LANGUAGES, language_choices
 
 logger = logging.getLogger(__name__)
 
+
+YOUTUBE_ID_PATTERNS = (
+    r"youtube\.com/watch\?v=([A-Za-z0-9_-]{11})",
+    r"youtu\.be/([A-Za-z0-9_-]{11})",
+    r"youtube\.com/embed/([A-Za-z0-9_-]{11})",
+    r"youtube\.com/shorts/([A-Za-z0-9_-]{11})",
+)
+
+
+def youtube_id_from_url(url):
+    """The 11-character YouTube video id in ``url``, or an empty string."""
+    url = (url or "").strip()
+    for pattern in YOUTUBE_ID_PATTERNS:
+        match = re.search(pattern, url)
+        if match:
+            return match.group(1)
+    return ""
 
 
 class Video(models.Model):
@@ -151,22 +169,7 @@ class Video(models.Model):
     @property
     def youtube_video_id(self):
         """Extract the 11-character video id from a YouTube URL, or ''."""
-        import re
-
-        url = (self.youtube_url or "").strip()
-        if not url:
-            return ""
-        patterns = [
-            r"youtube\.com/watch\?v=([A-Za-z0-9_-]{11})",
-            r"youtu\.be/([A-Za-z0-9_-]{11})",
-            r"youtube\.com/embed/([A-Za-z0-9_-]{11})",
-            r"youtube\.com/shorts/([A-Za-z0-9_-]{11})",
-        ]
-        for pattern in patterns:
-            match = re.search(pattern, url)
-            if match:
-                return match.group(1)
-        return ""
+        return youtube_id_from_url(self.youtube_url)
 
     @property
     def youtube_embed_url(self):

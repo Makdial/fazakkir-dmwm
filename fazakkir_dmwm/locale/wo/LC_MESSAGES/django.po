@@ -3107,6 +3107,9 @@ msgstr "Answered"
 msgid "For review"
 msgstr "For review"
 
+msgid "Every conversation with the administrators."
+msgstr "Every conversation with the administrators."
+
 msgid "Every conversation with the administrators and between members."
 msgstr "Every conversation with the administrators and between members."
 
@@ -3136,3 +3139,30 @@ msgstr "Messages from visitors and members will appear here."
 
 msgid "Find a member"
 msgstr "Find a member"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "YouTube video"
+msgstr "YouTube video"
+
+msgid "New messages"
+msgstr "New messages"
+
+msgid "Newest videos"
+msgstr "Newest videos"
+
+msgid "No videos found."
+msgstr "No videos found."
+
+msgid "Sending…"
+msgstr "Sending…"
+
+msgid "Sent"
+msgstr "Sent"
+
+msgid "Share a video"
+msgstr "Share a video"
+
+msgid "Something went wrong. Please try again."
+msgstr "Something went wrong. Please try again."

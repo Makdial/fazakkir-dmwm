@@ -3151,6 +3151,9 @@ msgstr "تم الرد"
 msgid "For review"
 msgstr "للمراجعة"
 
+msgid "Every conversation with the administrators."
+msgstr "كل المحادثات مع المشرفين."
+
 msgid "Every conversation with the administrators and between members."
 msgstr "كل المحادثات مع المشرفين وبين الأعضاء."
 
@@ -3180,3 +3183,30 @@ msgstr "ستظهر هنا رسائل الزوار والأعضاء."
 
 msgid "Find a member"
 msgstr "ابحث عن عضو"
+
+msgid "Link"
+msgstr "رابط"
+
+msgid "YouTube video"
+msgstr "فيديو على YouTube"
+
+msgid "New messages"
+msgstr "رسائل جديدة"
+
+msgid "Newest videos"
+msgstr "أحدث الفيديوهات"
+
+msgid "No videos found."
+msgstr "لم يُعثر على فيديوهات."
+
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+msgid "Sent"
+msgstr "تم الإرسال"
+
+msgid "Share a video"
+msgstr "مشاركة فيديو"
+
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. يُرجى المحاولة مرة أخرى."

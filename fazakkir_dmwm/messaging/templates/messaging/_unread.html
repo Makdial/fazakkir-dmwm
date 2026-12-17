@@ -1,0 +1,1 @@
+{% load i18n %}{% if row.unread_count %}<span class="msg-badge"><span class="msg-sr">{% trans "Unread" %}</span>{{ row.unread_count }}</span>{% elif row.unread %}<span class="msg-dot"><span class="msg-sr">{% trans "Unread" %}</span></span>{% endif %}

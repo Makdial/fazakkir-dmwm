@@ -32,11 +32,14 @@ videos; every visitor can browse and play them.
   window in the corner, as on YouTube.
 - **Comments**: signed-in users can comment on videos; authors can delete their
   own comments and staff can moderate any comment.
-- **Private messages**: visitors and members get a chat-style inbox, with a private
-  thread with the administrators and direct chats between members. Staff get a desk
-  in the dashboard's **Messages** tab, which shows what is waiting for an answer, lets
-  them read every conversation and reply to the ones sent to the administrators.
-  Unread messages show a badge in the navbar.
+- **Private messages**: visitors and members get a WhatsApp-style inbox, with a private
+  thread with the administrators and direct chats between members. Messages arrive
+  without a reload, carry read ticks, and can include video and other links; a link to
+  a video on this site or on YouTube shows a card with its picture and title. Staff get
+  a desk in the dashboard's **Messages** tab, which shows what is waiting for an answer,
+  and lets them read and reply to every conversation with the administrators. Chats
+  between members stay private to the two members.
+  Unread messages show a badge in the navbar and on each conversation.
 - **User management**: administrators can block/unblock a user, grant or revoke
   read / read & write access, and delete accounts. Deleting a video or a user
   removes the matching rows from the database *and* the files from R2.
@@ -347,13 +350,21 @@ Visitors and members get a chat-style inbox: the administrators are pinned at th
 members are listed below, and the open conversation sits beside them. Press Enter to
 send and Shift+Enter for a new line.
 
+Messages are sent in the background. The open conversation and the list refresh every
+few seconds, so replies appear without a reload. A sent message shows one tick, and two
+blue ticks once the other side has opened the conversation. The film button in the reply
+box searches the site's videos and inserts a video's link. A link to a video on this site
+or on YouTube shows a card with its picture and title, and any other link shows a card
+with its site name. Only the first link of a message gets a card, and cards are built from
+the link alone, so no other page is fetched. Photos and file attachments are not supported.
+
 Staff get a desk in the dashboard's **Messages** tab. It opens with counts (awaiting a
-reply, unread, and each kind of conversation), then filters, search and a status for
-every thread: *Awaiting reply* when the visitor wrote last, *Answered* when staff did,
-and *For review* for conversations between members. Read & write staff can reply to
-threads with the administrators and start a conversation with a member. Read-only staff
-can read everything but not reply. Messages can be deleted only from the Django admin
-at `/admin/`.
+reply, unread, and all conversations with the administrators), then filters, search and
+a status for every thread: *Awaiting reply* when the visitor wrote last, *Answered* when
+staff did. Conversations between members are private to the two members and are not
+shown on the desk. Read & write staff can reply to threads with the administrators and
+start a conversation with a member. Read-only staff can read those threads but not reply.
+Messages can be deleted only from the Django admin at `/admin/`.
 
 Each account can send at most `MESSAGE_HOURLY_LIMIT` messages per hour (30 by
 default). Set it to `0` to turn the limit off. Staff are not limited.

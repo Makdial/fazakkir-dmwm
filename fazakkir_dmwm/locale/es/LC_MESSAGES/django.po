@@ -4813,6 +4813,9 @@ msgstr "Respondido"
 msgid "For review"
 msgstr "Para revisar"
 
+msgid "Every conversation with the administrators."
+msgstr "Todas las conversaciones con los administradores."
+
 msgid "Every conversation with the administrators and between members."
 msgstr "Todas las conversaciones con los administradores y entre miembros."
 
@@ -4842,3 +4845,30 @@ msgstr "Aquí aparecerán los mensajes de visitantes y miembros."
 
 msgid "Find a member"
 msgstr "Buscar un miembro"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "YouTube video"
+msgstr "Video de YouTube"
+
+msgid "New messages"
+msgstr "Mensajes nuevos"
+
+msgid "Newest videos"
+msgstr "Videos más recientes"
+
+msgid "No videos found."
+msgstr "No se encontraron videos."
+
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgid "Sent"
+msgstr "Enviado"
+
+msgid "Share a video"
+msgstr "Compartir un video"
+
+msgid "Something went wrong. Please try again."
+msgstr "Algo salió mal. Inténtalo de nuevo."

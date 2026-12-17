@@ -23,19 +23,18 @@
 
 <div class="msg-desk-thread">
     <section class="msg-desk-main" aria-label="{{ title }}">
-        <div class="msg-log" id="msgThread" role="log" aria-label="{{ title }}">
-            {% include "messaging/_log.html" with days=days %}
+        <div class="msg-thread-area">
+            <div class="msg-log" id="msgThread" role="log" aria-label="{{ title }}"
+                 data-updates-url="{{ updates_url }}" data-version="{{ thread_version }}">
+                {% include "messaging/_log.html" with days=days %}
+            </div>
+            <button type="button" class="msg-jump" id="msgJump" hidden>{% trans "New messages" %}</button>
         </div>
 
         {% if can_reply %}
-            <form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}">
-                {% csrf_token %}
-                {% include "messaging/_composer.html" with desk=True %}
-            </form>
-        {% elif conversation.is_administrators %}
-            <p class="msg-note msg-note-bar">{% trans "You can read this conversation but cannot reply to it." %}</p>
+            {% include "messaging/_composer.html" with desk=True %}
         {% else %}
-            <p class="msg-note msg-note-bar">{% trans "Conversations between members are for review. Only members can reply in them." %}</p>
+            <p class="msg-note msg-note-bar">{% trans "You can read this conversation but cannot reply to it." %}</p>
         {% endif %}
     </section>
 

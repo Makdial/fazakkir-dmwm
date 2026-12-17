@@ -1,17 +1,39 @@
 {% load i18n %}
-<div class="msg-composer-field">
-    <textarea name="body" class="msg-input" rows="1" maxlength="{{ max_length }}" required
-              aria-label="{% trans 'Write a message…' %}"
-              placeholder="{% trans 'Write a message…' %}"></textarea>
-</div>
-<button type="submit" class="msg-send" aria-label="{% trans 'Send' %}" title="{% trans 'Send' %}">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-</button>
-<div class="msg-composer-meta">
-    {% if desk %}
-        <span class="msg-hint">{% trans "Shown to the visitor as Administrators." %}</span>
-    {% else %}
-        <span class="msg-hint msg-hint-keys">{% trans "Enter to send, Shift+Enter for a new line" %}</span>
-    {% endif %}
-    <span class="msg-count" hidden></span>
-</div>
+<form id="msgComposer" class="msg-composer" method="post" action="{{ send_url }}"
+      data-video-search="{{ video_search_url }}"
+      data-sending="{% trans 'Sending…' %}"
+      data-error="{% trans 'Something went wrong. Please try again.' %}"
+      data-too-long="{% blocktrans with limit=max_length %}Messages can be at most {{ limit }} characters long.{% endblocktrans %}">
+    {% csrf_token %}
+    <button type="button" class="msg-tool" aria-label="{% trans 'Share a video' %}" title="{% trans 'Share a video' %}"
+            aria-expanded="false" aria-controls="msgPicker">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-4l-2-4H9L11 8H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+    </button>
+    <div class="msg-picker" id="msgPicker" hidden>
+        <div class="msg-picker-head">
+            <input type="search" class="form-input msg-picker-search" autocomplete="off"
+                   placeholder="{% trans 'Search videos' %}" aria-label="{% trans 'Search videos' %}">
+            <button type="button" class="msg-picker-close">{% trans "Close" %}</button>
+        </div>
+        <p class="msg-picker-caption">{% trans "Newest videos" %}</p>
+        <ul class="msg-picker-list"></ul>
+        <p class="msg-note msg-picker-empty" hidden>{% trans "No videos found." %}</p>
+    </div>
+    <div class="msg-composer-field">
+        <textarea name="body" class="msg-input" rows="1" maxlength="{{ max_length }}" required
+                  aria-label="{% trans 'Write a message…' %}"
+                  placeholder="{% trans 'Write a message…' %}"></textarea>
+    </div>
+    <button type="submit" class="msg-send" aria-label="{% trans 'Send' %}" title="{% trans 'Send' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+    <p class="msg-error" role="alert" hidden></p>
+    <div class="msg-composer-meta">
+        {% if desk %}
+            <span class="msg-hint">{% trans "Shown to the visitor as Administrators." %}</span>
+        {% else %}
+            <span class="msg-hint msg-hint-keys">{% trans "Enter to send, Shift+Enter for a new line" %}</span>
+        {% endif %}
+        <span class="msg-count" hidden></span>
+    </div>
+</form>

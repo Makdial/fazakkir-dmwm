@@ -1,8 +1,8 @@
 """Pages for private messages.
 
 Visitors (guests and members) use the messenger at ``/messages/``. Administrators
-are sent to the dashboard's Messages section, a desk where they can check every
-conversation and answer the ones written to the administrators.
+are sent to the dashboard's Messages section, a desk where they answer the
+conversations written to the administrators.
 """
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import F, Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format, time_format
@@ -22,11 +23,12 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from core.permissions import login_required, read_required, user_can_read, user_can_write
+from videos.models import Video
 
-from . import services
+from . import links, services
 from .models import MAX_MESSAGE_LENGTH, Conversation, Message
 
-MANAGE_FILTERS = ("all", "unread", "administrators", "direct")
+MANAGE_FILTERS = ("all", "unread")
 AVATAR_TONES = 6
 
 
@@ -52,6 +54,11 @@ def _parse_id(value) -> int | None:
     if value.isdigit() and len(value) <= 18:
         return int(value)
     return None
+
+
+def _wants_json(request) -> bool:
+    """True for the messenger's own requests, which get JSON instead of a redirect."""
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 def _avatar_for(name: str) -> dict:
@@ -119,6 +126,10 @@ def _thread_days(entries: list[dict]) -> list[dict]:
     return days
 
 
+def _stored(conversation: Conversation) -> list:
+    return list(conversation.messages.select_related("sender__profile"))
+
+
 def _partner(conversation: Conversation, viewer):
     if conversation.first_user_id == viewer.pk:
         return conversation.second_user
@@ -137,22 +148,25 @@ def _visitor_avatar(conversation: Conversation, viewer) -> dict:
     return _avatar(_partner(conversation, viewer))
 
 
-def _visitor_row(conversation: Conversation, viewer) -> dict:
+def _visitor_row(conversation: Conversation, viewer, host: str) -> dict:
+    unread = services.is_unread(conversation)
     return {
         "conversation": conversation,
         "title": _visitor_title(conversation, viewer),
         "avatar": _visitor_avatar(conversation, viewer),
-        "preview": conversation.last_body,
+        "preview": links.preview_label(conversation.last_body, host) or conversation.last_body,
         "from_me": conversation.last_sender_id == viewer.pk,
         "sent_at": conversation.last_at,
         "sent_label": _short_time(conversation.last_at),
-        "unread": services.is_unread(conversation),
+        "unread": unread,
+        "unread_count": services.unread_messages(conversation, viewer) if unread else 0,
     }
 
 
 def _visitor_entry(message, conversation: Conversation, viewer) -> dict:
     mine = message.sender_id == viewer.pk
     return {
+        "id": message.pk,
         "body": message.body,
         "created_at": message.created_at,
         "day": timezone.localdate(message.created_at),
@@ -162,16 +176,27 @@ def _visitor_entry(message, conversation: Conversation, viewer) -> dict:
     }
 
 
-def _visitor_sidebar(viewer, *, active_id=None, find: str = "") -> dict:
+def _visitor_days(conversation: Conversation, viewer, host: str) -> list[dict]:
+    """The thread as a visitor sees it, with a read tick on each of their last messages."""
+    other_read = services.read_by_other(conversation, viewer)
+    entries = [_visitor_entry(message, conversation, viewer) for message in _stored(conversation)]
+    for entry in entries:
+        entry["read"] = bool(entry["mine"] and other_read and entry["created_at"] <= other_read)
+    links.attach_links(entries, host)
+    return _thread_days(entries)
+
+
+def _visitor_sidebar(viewer, host: str, *, active_id=None, find: str = "") -> dict:
     """The conversation list shown beside a visitor's inbox and thread pages."""
     can_find = not services.is_guest(viewer)
     find = find if can_find else ""
+    list_version = services.list_version(viewer)
     conversations = (
         services.with_activity(services.visible_to(viewer), viewer)
         .select_related("first_user__profile", "second_user__profile")
         .order_by("-last_at", "-id")
     )
-    rows = [_visitor_row(conversation, viewer) for conversation in conversations]
+    rows = [_visitor_row(conversation, viewer, host) for conversation in conversations]
     admin_thread = Conversation.objects.filter(first_user=viewer, second_user__isnull=True).first()
     admin_row = None
     if admin_thread is not None:
@@ -183,6 +208,8 @@ def _visitor_sidebar(viewer, *, active_id=None, find: str = "") -> dict:
         "admin_avatar": _admin_avatar(),
         "direct_rows": [row for row in rows if not row["conversation"].is_administrators],
         "active_id": active_id,
+        "list_version": list_version,
+        "list_updates_url": reverse("messaging:list_updates"),
         "can_find": can_find,
         "find_url": reverse("messaging:inbox"),
         "find_query": find,
@@ -212,24 +239,22 @@ def _monitor_title(conversation: Conversation) -> str:
 
 def _status(conversation: Conversation) -> str:
     """What an administrator should do next with a conversation."""
-    if not conversation.is_administrators:
-        return "review"
     if conversation.last_sender_id == conversation.first_user_id:
         return "awaiting"
     return "answered"
 
 
-def _monitor_row(conversation: Conversation) -> dict:
+def _monitor_row(conversation: Conversation, host: str) -> dict:
     administrators = conversation.is_administrators
     return {
         "conversation": conversation,
         "title": _monitor_title(conversation),
-        "caption": _("With the administrators") if administrators else _("Member to member"),
+        "caption": _("With the administrators"),
         "is_administrators": administrators,
         "status": _status(conversation),
         "unread": administrators and services.is_unread(conversation),
         "by": _sender_label(conversation, conversation.last_sender_id),
-        "preview": conversation.last_body,
+        "preview": links.preview_label(conversation.last_body, host) or conversation.last_body,
         "sent_at": conversation.last_at,
         "sent_label": _short_time(conversation.last_at),
         "avatars": [
@@ -252,6 +277,7 @@ def _monitor_entry(message, conversation: Conversation) -> dict:
         name = _("Deleted account")
         avatar = _avatar_for(name)
     return {
+        "id": message.pk,
         "body": message.body,
         "created_at": message.created_at,
         "day": timezone.localdate(message.created_at),
@@ -260,6 +286,12 @@ def _monitor_entry(message, conversation: Conversation) -> dict:
         "staff": staff,
         "avatar": avatar,
     }
+
+
+def _monitor_days(conversation: Conversation, host: str, stored: list) -> list[dict]:
+    entries = [_monitor_entry(message, conversation) for message in stored]
+    links.attach_links(entries, host)
+    return _thread_days(entries)
 
 
 def _participants(conversation: Conversation) -> list[dict]:
@@ -281,8 +313,6 @@ def _manage_filters(active: str, query: str) -> list[dict]:
     labels = [
         ("all", _("All")),
         ("unread", _("Unread")),
-        ("administrators", _("With the administrators")),
-        ("direct", _("Member to member")),
     ]
     return [
         {"label": label, "url": _list_url(key, query), "active": key == active}
@@ -296,7 +326,11 @@ def inbox(request):
     if user_can_read(user):
         return redirect("dashboard:messages")
     find = (request.GET.get("find") or "").strip()[:100]
-    return render(request, "messaging/inbox.html", _visitor_sidebar(user, find=find))
+    return render(
+        request,
+        "messaging/inbox.html",
+        _visitor_sidebar(user, request.get_host(), find=find),
+    )
 
 
 @login_required
@@ -319,11 +353,9 @@ def thread(request, conversation_id):
         pk=conversation_id,
     )
     services.mark_read(conversation, user)
-    entries = [
-        _visitor_entry(message, conversation, user)
-        for message in conversation.messages.select_related("sender__profile")
-    ]
-    context = _visitor_sidebar(user, active_id=conversation.pk)
+    host = request.get_host()
+    thread_version = services.thread_version(conversation, user)
+    context = _visitor_sidebar(user, host, active_id=conversation.pk)
     context.update(
         {
             "conversation": conversation,
@@ -334,9 +366,12 @@ def thread(request, conversation_id):
                 else _("Private conversation")
             ),
             "avatar": _visitor_avatar(conversation, user),
-            "days": _thread_days(entries),
+            "days": _visitor_days(conversation, user, host),
+            "thread_version": thread_version,
+            "updates_url": reverse("messaging:updates", args=[conversation.pk]),
             "can_reply": services.can_reply(conversation, user),
             "send_url": reverse("messaging:send", args=[conversation.pk]),
+            "video_search_url": reverse("messaging:video_search"),
             "max_length": MAX_MESSAGE_LENGTH,
         }
     )
@@ -352,28 +387,119 @@ def send(request, conversation_id):
         raise Http404
     staff = user_can_read(user)
     back = _thread_url(staff, conversation)
-    if not services.can_reply(conversation, user):
-        messages.error(request, _("You cannot reply to this conversation."))
+    ajax = _wants_json(request)
+
+    def refuse(text, status=400):
+        if ajax:
+            return JsonResponse({"ok": False, "error": text}, status=status)
+        messages.error(request, text)
         return redirect(back)
+
+    if not services.can_reply(conversation, user):
+        return refuse(_("You cannot reply to this conversation."), status=403)
 
     body = (request.POST.get("body") or "").strip()
     if not body:
-        messages.error(request, _("Write something first."))
-        return redirect(back)
+        return refuse(_("Write something first."))
     if len(body) > MAX_MESSAGE_LENGTH:
-        messages.error(
-            request,
-            _("Messages can be at most %(limit)s characters long.") % {"limit": MAX_MESSAGE_LENGTH},
+        return refuse(
+            _("Messages can be at most %(limit)s characters long.")
+            % {"limit": MAX_MESSAGE_LENGTH}
         )
-        return redirect(back)
 
     limit = int(getattr(settings, "MESSAGE_HOURLY_LIMIT", 0) or 0)
     if limit and not staff and services.sent_in_last_hour(user) >= limit:
-        messages.error(request, _("You have sent many messages recently. Please try again later."))
-        return redirect(back)
+        return refuse(
+            _("You have sent many messages recently. Please try again later."),
+            status=429,
+        )
 
     services.send(conversation, user, body)
+    if ajax:
+        return JsonResponse({"ok": True})
     return redirect(back)
+
+
+@login_required
+def updates(request, conversation_id):
+    """What changed in a thread since the page last looked, for the live messenger.
+
+    The page sends the version it already shows. When that still matches nothing
+    is rendered, so most polls cost one small query.
+    """
+    user = request.user
+    conversation = get_object_or_404(
+        Conversation.objects.select_related("first_user__profile", "second_user__profile"),
+        pk=conversation_id,
+    )
+    if not services.can_view(conversation, user):
+        raise Http404
+    host = request.get_host()
+    thread_version = services.thread_version(conversation, user)
+    staff = user_can_read(user)
+    payload = {
+        "thread_version": thread_version,
+        "thread_html": None,
+        "sidebar_version": None,
+        "sidebar_html": None,
+    }
+    if request.GET.get("thread") != thread_version:
+        # Only news from the other side is read here. Opening the thread again
+        # for a read receipt would make two open threads keep answering each other.
+        if services.unread_messages(conversation, user):
+            services.mark_read(conversation, user)
+        if staff:
+            days = _monitor_days(conversation, host, _stored(conversation))
+            template = "messaging/_log.html"
+        else:
+            days = _visitor_days(conversation, user, host)
+            template = "messaging/_bubbles.html"
+        payload["thread_html"] = render_to_string(template, {"days": days}, request=request)
+    if not staff and "sidebar" in request.GET:
+        list_version = services.list_version(user)
+        payload["sidebar_version"] = list_version
+        if list_version != request.GET.get("sidebar"):
+            context = _visitor_sidebar(user, host, active_id=conversation.pk)
+            payload["sidebar_html"] = render_to_string(
+                "messaging/_list.html", context, request=request
+            )
+    return JsonResponse(payload)
+
+
+@login_required
+def list_updates(request):
+    """The conversation list on its own, for a visitor looking at the inbox."""
+    user = request.user
+    if user_can_read(user):
+        raise Http404
+    version = services.list_version(user)
+    payload = {"sidebar_version": version, "sidebar_html": None}
+    if request.GET.get("sidebar") != version:
+        context = _visitor_sidebar(user, request.get_host())
+        payload["sidebar_html"] = render_to_string("messaging/_list.html", context, request=request)
+    return JsonResponse(payload)
+
+
+@login_required
+def video_search(request):
+    """Videos that can be shared in a message: the newest, or those matching a title."""
+    user = request.user
+    if user_can_read(user) and not user_can_write(user):
+        raise PermissionDenied
+    query = (request.GET.get("q") or "").strip()[:100]
+    videos = Video.objects.select_related("user", "orator")
+    if query:
+        videos = videos.filter(title__icontains=query)
+    results = [
+        {
+            "title": video.title,
+            "channel": links.channel_name(video),
+            "image": video.display_thumbnail_url,
+            "url": request.build_absolute_uri(reverse("videos:detail", args=[video.pk])),
+        }
+        for video in videos.order_by("-created_at")[: links.PICKER_LIMIT]
+    ]
+    return JsonResponse({"results": results})
 
 
 @login_required
@@ -412,28 +538,18 @@ def manage_list(request):
         kind = "all"
     query = (request.GET.get("q") or "").strip()[:100]
     find = (request.GET.get("find") or "").strip()[:100] if can_write else ""
+    host = request.get_host()
 
     administrators = services.with_activity(
         Conversation.objects.filter(second_user__isnull=True), user
     )
-    direct = services.with_activity(Conversation.objects.filter(second_user__isnull=False), user)
-    conversations = services.with_activity(Conversation.objects.all(), user).select_related(
-        "first_user__profile", "second_user__profile"
-    )
-    if kind == "administrators":
-        conversations = conversations.filter(second_user__isnull=True)
-    elif kind == "direct":
-        conversations = conversations.filter(second_user__isnull=False)
-    elif kind == "unread":
-        conversations = conversations.filter(second_user__isnull=True).filter(
-            services.unread_filter()
-        )
+    conversations = administrators.select_related("first_user__profile", "second_user__profile")
+    if kind == "unread":
+        conversations = conversations.filter(services.unread_filter())
     if query:
         conversations = conversations.filter(
             Q(first_user__username__icontains=query)
             | Q(first_user__first_name__icontains=query)
-            | Q(second_user__username__icontains=query)
-            | Q(second_user__first_name__icontains=query)
             | Q(pk__in=Message.objects.filter(body__icontains=query).values("conversation_id"))
         )
 
@@ -443,7 +559,7 @@ def manage_list(request):
         {
             "active_tab": "messages",
             "rows": [
-                _monitor_row(conversation)
+                _monitor_row(conversation, host)
                 for conversation in conversations.order_by("-last_at", "-id")
             ],
             "filters": _manage_filters(kind, query),
@@ -458,7 +574,6 @@ def manage_list(request):
                 "awaiting": administrators.filter(last_sender_id=F("first_user_id")).count(),
                 "unread": services.unread_count(user),
                 "administrators": administrators.count(),
-                "direct": direct.count(),
             },
         },
     )
@@ -471,8 +586,12 @@ def manage_thread(request, conversation_id):
         Conversation.objects.select_related("first_user__profile", "second_user__profile"),
         pk=conversation_id,
     )
+    if not services.can_view(conversation, user):
+        raise Http404
     services.mark_read(conversation, user)
-    stored = list(conversation.messages.select_related("sender__profile"))
+    host = request.get_host()
+    thread_version = services.thread_version(conversation, user)
+    stored = _stored(conversation)
     return render(
         request,
         "messaging/manage_thread.html",
@@ -480,18 +599,17 @@ def manage_thread(request, conversation_id):
             "active_tab": "messages",
             "conversation": conversation,
             "title": _monitor_title(conversation),
-            "subtitle": (
-                _("Conversation with the administrators")
-                if conversation.is_administrators
-                else _("Member to member")
-            ),
-            "days": _thread_days([_monitor_entry(message, conversation) for message in stored]),
+            "subtitle": _("Conversation with the administrators"),
+            "days": _monitor_days(conversation, host, stored),
+            "thread_version": thread_version,
+            "updates_url": reverse("messaging:updates", args=[conversation.pk]),
             "participants": _participants(conversation),
             "message_count": len(stored),
             "started_at": conversation.created_at,
             "last_at": stored[-1].created_at if stored else None,
             "can_reply": services.can_reply(conversation, user),
             "send_url": reverse("messaging:send", args=[conversation.pk]),
+            "video_search_url": reverse("messaging:video_search"),
             "max_length": MAX_MESSAGE_LENGTH,
         },
     )

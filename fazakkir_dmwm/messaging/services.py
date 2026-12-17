@@ -1,15 +1,16 @@
 """Rules for private messages: who may write to whom, and what is unread.
 
 Every visitor (guest or member) has one thread with the administrators. Members
-can also open a conversation with another member. Administrators see every
-conversation from the dashboard and answer the threads with the administrators.
+can also open a conversation with another member, which stays private to the two
+of them. Administrators see the threads with the administrators from the dashboard
+and answer them.
 """
 from __future__ import annotations
 
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.db.models import F, OuterRef, Q, Subquery
+from django.db.models import F, Max, OuterRef, Q, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -113,7 +114,7 @@ def unread_count(viewer) -> int:
     """How many conversations are waiting for this account to read them.
 
     Administrators are counted on the threads with the administrators only:
-    member-to-member conversations are there to be checked, not answered.
+    member-to-member conversations are private to the two members.
     """
     if not (viewer and viewer.is_authenticated):
         return 0
@@ -133,7 +134,9 @@ def mark_read(conversation, user, at=None) -> None:
 
 
 def can_view(conversation, user) -> bool:
-    return user_can_read(user) or conversation.includes(user)
+    if user_can_read(user):
+        return conversation.is_administrators
+    return conversation.includes(user)
 
 
 def can_reply(conversation, user) -> bool:
@@ -152,3 +155,54 @@ def sent_in_last_hour(user) -> int:
     return Message.objects.filter(
         sender=user, created_at__gte=timezone.now() - timedelta(hours=1)
     ).count()
+
+
+def read_by_other(conversation, viewer):
+    """When the other side of a thread last opened it, or None if they never have.
+
+    On a thread with the administrators, the visitor's other side is every
+    administrator, so the most recent of their reads counts.
+    """
+    reads = ConversationRead.objects.filter(conversation=conversation)
+    if conversation.is_administrators:
+        if viewer.pk == conversation.first_user_id:
+            latest = reads.exclude(user_id=viewer.pk).aggregate(latest=Max("last_read_at"))
+            return latest["latest"]
+        other_id = conversation.first_user_id
+    elif viewer.pk == conversation.first_user_id:
+        other_id = conversation.second_user_id
+    else:
+        other_id = conversation.first_user_id
+    return reads.filter(user_id=other_id).values_list("last_read_at", flat=True).first()
+
+
+def _stamp(moment) -> int:
+    return int(moment.timestamp() * 1_000_000) if moment else 0
+
+
+def thread_version(conversation, viewer) -> str:
+    """A token that changes when a thread gets a message or the other side reads it."""
+    latest = conversation.messages.aggregate(latest=Max("id"))["latest"] or 0
+    return f"{latest}.{_stamp(read_by_other(conversation, viewer))}"
+
+
+def list_version(viewer) -> str:
+    """A token that changes when a conversation the viewer can see gets a message, or the viewer reads one."""
+    latest = Message.objects.filter(conversation__in=visible_to(viewer)).aggregate(
+        latest=Max("id")
+    )["latest"]
+    opened = ConversationRead.objects.filter(user=viewer).aggregate(opened=Max("last_read_at"))
+    return f"{latest or 0}.{_stamp(opened['opened'])}"
+
+
+def unread_messages(conversation, viewer) -> int:
+    """How many messages from the other side the viewer has not opened yet."""
+    incoming = conversation.messages.exclude(sender=viewer)
+    read_at = (
+        ConversationRead.objects.filter(conversation=conversation, user=viewer)
+        .values_list("last_read_at", flat=True)
+        .first()
+    )
+    if read_at is not None:
+        incoming = incoming.filter(created_at__gt=read_at)
+    return incoming.count()

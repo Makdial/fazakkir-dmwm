@@ -2,7 +2,7 @@
 {% for day in days %}
     <div class="msg-day"><span>{{ day.label }}</span></div>
     {% for entry in day.entries %}
-    <div class="msg-line{% if entry.mine %} is-mine{% endif %}{% if entry.first %} is-first{% endif %}{% if entry.last %} is-last{% endif %}">
+    <div class="msg-line{% if entry.mine %} is-mine{% endif %}{% if entry.first %} is-first{% endif %}{% if entry.last %} is-last{% endif %}" data-id="{{ entry.id }}">
         {% if not entry.mine %}
             {% if entry.first %}
                 {% include "messaging/_avatar.html" with avatar=entry.avatar size="msg-avatar-sm" %}
@@ -11,9 +11,19 @@
             {% endif %}
         {% endif %}
         <div class="msg-bubble-stack">
-            <div class="msg-bubble">{{ entry.body|linebreaksbr }}</div>
+            <div class="msg-bubble">
+                {% include "messaging/_body.html" with parts=entry.parts %}
+                {% if entry.card %}{% include "messaging/_card.html" with card=entry.card %}{% endif %}
+            </div>
             {% if entry.last %}
-                <time class="msg-time" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|time:"TIME_FORMAT" }}</time>
+                <p class="msg-time">
+                    <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|time:"TIME_FORMAT" }}</time>
+                    {% if entry.mine %}
+                        <span class="msg-tick{% if entry.read %} is-read{% endif %}" role="img" aria-label="{% if entry.read %}{% trans 'Read' %}{% else %}{% trans 'Sent' %}{% endif %}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{% if entry.read %}M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z{% else %}M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z{% endif %}"/></svg>
+                        </span>
+                    {% endif %}
+                </p>
             {% endif %}
         </div>
     </div>

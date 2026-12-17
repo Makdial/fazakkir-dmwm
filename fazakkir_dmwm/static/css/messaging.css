@@ -79,6 +79,21 @@
     box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.18);
 }
 
+.msg-badge {
+    flex: none;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
 .msg-sr {
     position: absolute;
     width: 1px;
@@ -519,6 +534,40 @@
     text-align: center;
 }
 
+.msg-thread-area {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.msg-jump {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    z-index: 2;
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-md);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transform: translateX(-50%);
+}
+
+.msg-jump:hover {
+    background: var(--yt-hover);
+}
+
+.msg-jump[hidden] {
+    display: none;
+}
+
 .msg-day {
     display: flex;
     align-items: center;
@@ -595,14 +644,169 @@
     font-size: 0.72rem;
 }
 
+.msg-tick {
+    display: inline-flex;
+    margin-inline-start: 4px;
+    vertical-align: -4px;
+    color: var(--text-secondary);
+}
+
+.msg-tick svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.msg-tick.is-read {
+    color: #3ea6ff;
+}
+
+/* A message on its way to the server, shown until the thread has it. */
+.msg-pending {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 78%;
+    margin: 6px 0 0 auto;
+}
+
+.msg-pending-bubble {
+    padding: 9px 14px;
+    border-radius: 18px;
+    border-end-end-radius: 6px;
+    background: var(--accent-red-hover);
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.6;
+}
+
+.msg-pending-label {
+    margin: 4px 6px 0;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+}
+
+.msg-pending[data-done] .msg-pending-label {
+    display: none;
+}
+
+/* Links in a message, and the card that previews the first one. */
+.msg-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+
+.msg-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.msg-card:hover {
+    background: var(--yt-hover);
+}
+
+.msg-card-image {
+    flex: none;
+    width: 112px;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    background: var(--yt-chip-hover);
+    object-fit: cover;
+}
+
+.msg-card-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+}
+
+.msg-card-placeholder svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+}
+
+.msg-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.msg-card-label {
+    color: var(--accent-red);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.msg-card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.msg-card-detail {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.msg-line.is-mine .msg-link {
+    color: #fff;
+}
+
+.msg-line.is-mine .msg-card {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.msg-line.is-mine .msg-card:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.msg-line.is-mine .msg-card-label {
+    color: #fff;
+    opacity: 0.85;
+}
+
+.msg-line.is-mine .msg-card-detail {
+    color: rgba(255, 255, 255, 0.8);
+}
+
 /* The reply box */
 
 .msg-composer {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-        "field send"
-        "meta meta";
+        "tool field send"
+        "meta meta meta";
     align-items: end;
     gap: 4px 10px;
     flex: none;
@@ -713,6 +917,196 @@
     background: var(--yt-chip-hover);
     color: var(--text-secondary);
     cursor: default;
+}
+
+.msg-tool {
+    grid-area: tool;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--yt-chip);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.msg-tool svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.msg-tool:hover,
+.msg-tool[aria-expanded="true"] {
+    background: var(--yt-chip-hover);
+    color: var(--text-primary);
+}
+
+.msg-tool:focus-visible {
+    outline: 2px solid var(--accent-red-light);
+    outline-offset: 2px;
+}
+
+.msg-error {
+    position: absolute;
+    right: 16px;
+    bottom: calc(100% + 6px);
+    left: 16px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--error-red);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-md);
+    color: var(--error-red);
+    font-size: 0.85rem;
+}
+
+.msg-error[hidden] {
+    display: none;
+}
+
+/* The video picker opens above the reply box. */
+.msg-picker {
+    position: absolute;
+    right: 16px;
+    bottom: calc(100% + 8px);
+    left: 16px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(360px, 55vh);
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.msg-picker[hidden] {
+    display: none;
+}
+
+.msg-picker-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.msg-picker-search {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 9px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--yt-chip);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.msg-picker-close {
+    flex: none;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--yt-chip);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.msg-picker-close:hover {
+    background: var(--yt-chip-hover);
+}
+
+.msg-picker-caption {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.msg-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.msg-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.msg-picker-item:hover,
+.msg-picker-item:focus-visible {
+    background: var(--yt-chip);
+    outline: none;
+}
+
+.msg-picker-thumb {
+    flex: none;
+    width: 112px;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    background: var(--yt-chip-hover);
+    overflow: hidden;
+}
+
+.msg-picker-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.msg-picker-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.msg-picker-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.msg-picker-channel {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* --- Desk (administrators) ----------------------------------------------- */
@@ -997,6 +1391,10 @@
     background: var(--bg-secondary);
 }
 
+.msg-desk-main .msg-picker {
+    max-height: 228px;
+}
+
 .msg-log-item {
     margin-bottom: 10px;
     padding: 12px 14px;
@@ -1176,6 +1574,11 @@
         margin-inline-start: 0;
     }
 
+    .msg-card-image,
+    .msg-picker-thumb {
+        width: 96px;
+    }
+
     .msg-desk-toolbar .msg-seg {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1201,6 +1604,7 @@
     .msg-item,
     .msg-desk-row,
     .msg-send,
+    .msg-tool,
     .msg-input,
     .msg-seg a {
         transition: none;

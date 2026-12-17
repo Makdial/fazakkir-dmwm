@@ -1,0 +1,1 @@
+{% for part in parts %}{% if part.url %}<a class="msg-link" href="{{ part.url }}"{% if part.external %} target="_blank" rel="noopener noreferrer nofollow"{% endif %}>{{ part.text }}</a>{% else %}{{ part.text|linebreaksbr }}{% endif %}{% endfor %}

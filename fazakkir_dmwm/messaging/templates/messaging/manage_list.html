@@ -12,7 +12,7 @@
 {% block content %}
 <div class="section-header">
     <h1>{% trans "Messages" %}</h1>
-    <p class="section-subtitle">{% trans "Every conversation with the administrators and between members." %}</p>
+    <p class="section-subtitle">{% trans "Every conversation with the administrators." %}</p>
 </div>
 
 {% include 'dashboard/_tabs.html' %}
@@ -30,10 +30,6 @@
         <div class="stat-card msg-stat">
             <span class="stat-value">{{ stats.administrators }}</span>
             <span class="stat-label">{% trans "With the administrators" %}</span>
-        </div>
-        <div class="stat-card msg-stat">
-            <span class="stat-value">{{ stats.direct }}</span>
-            <span class="stat-label">{% trans "Member to member" %}</span>
         </div>
     </div>
 
@@ -84,7 +80,7 @@
                     <span class="msg-desk-preview">{% if row.unread %}<span class="msg-dot"><span class="msg-sr">{% trans "Unread" %}</span></span>{% endif %}{{ row.preview|truncatechars:120 }}</span>
                 </span>
                 <span class="msg-desk-side">
-                    <span class="msg-pill is-{{ row.status }}">{% if row.status == "awaiting" %}{% trans "Awaiting reply" %}{% elif row.status == "answered" %}{% trans "Answered" %}{% else %}{% trans "For review" %}{% endif %}</span>
+                    <span class="msg-pill is-{{ row.status }}">{% if row.status == "awaiting" %}{% trans "Awaiting reply" %}{% else %}{% trans "Answered" %}{% endif %}</span>
                     <time class="msg-desk-time" datetime="{{ row.sent_at|date:'c' }}">{{ row.sent_label }}</time>
                 </span>
             </a>

@@ -1,0 +1,18 @@
+<a class="msg-card msg-card-{{ card.kind }}" href="{{ card.href }}"{% if card.external %} target="_blank" rel="noopener noreferrer nofollow"{% endif %}>
+    {% if card.image %}
+        <img class="msg-card-image" src="{{ card.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    {% else %}
+        <span class="msg-card-image msg-card-placeholder" aria-hidden="true">
+            {% if card.kind == "video" %}
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-4l-2-4H9L11 8H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+            {% else %}
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+            {% endif %}
+        </span>
+    {% endif %}
+    <span class="msg-card-body">
+        <span class="msg-card-label">{{ card.label }}</span>
+        <span class="msg-card-title">{{ card.title }}</span>
+        {% if card.detail %}<span class="msg-card-detail">{{ card.detail|truncatechars:60 }}</span>{% endif %}
+    </span>
+</a>

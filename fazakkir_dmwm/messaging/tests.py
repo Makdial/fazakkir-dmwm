@@ -1,15 +1,16 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts.guests import create_guest_user
 from accounts.models import Profile
+from videos.models import Orator, Video
 
-from . import services
-from .models import MAX_MESSAGE_LENGTH, Conversation, Message
+from . import links, services
+from .models import MAX_MESSAGE_LENGTH, Conversation, ConversationRead, Message
 from .views import _avatar_for
 
 
@@ -381,27 +382,25 @@ class ManageMessagesTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response["Location"])
 
-    def test_read_only_staff_see_every_conversation(self):
+    def test_read_only_staff_see_the_administrator_conversations(self):
         self.client.force_login(self.reader)
         response = self.client.get(reverse("dashboard:messages"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            sorted(self.pks(response)), sorted([self.admin_thread.pk, self.direct.pk])
-        )
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
         self.assertNotContains(response, 'name="find"')
 
-    def test_filters_split_administrator_and_member_conversations(self):
+    def test_member_conversations_are_not_listed_for_staff(self):
         self.client.force_login(self.admin)
-        admin_only = self.client.get(reverse("dashboard:messages"), {"kind": "administrators"})
-        self.assertEqual(self.pks(admin_only), [self.admin_thread.pk])
-        direct_only = self.client.get(reverse("dashboard:messages"), {"kind": "direct"})
-        self.assertEqual(self.pks(direct_only), [self.direct.pk])
+        response = self.client.get(reverse("dashboard:messages"), {"kind": "direct"})
+        self.assertEqual(response.context["kind"], "all")
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
+        self.assertNotIn("direct", response.context["stats"])
 
     def test_unknown_filter_falls_back_to_all(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("dashboard:messages"), {"kind": "nope"})
         self.assertEqual(response.context["kind"], "all")
-        self.assertEqual(len(self.pks(response)), 2)
+        self.assertEqual(self.pks(response), [self.admin_thread.pk])
 
     def test_unread_filter_only_lists_unanswered_administrator_threads(self):
         self.client.force_login(self.admin)
@@ -410,25 +409,27 @@ class ManageMessagesTests(TestCase):
 
     def test_search_matches_names_and_message_text(self):
         self.client.force_login(self.admin)
-        by_text = self.client.get(reverse("dashboard:messages"), {"q": "lunch"})
-        self.assertEqual(self.pks(by_text), [self.direct.pk])
-        by_name = self.client.get(reverse("dashboard:messages"), {"q": "sara"})
-        self.assertEqual(self.pks(by_name), [self.direct.pk])
+        by_name = self.client.get(reverse("dashboard:messages"), {"q": "ali"})
+        self.assertEqual(self.pks(by_name), [self.admin_thread.pk])
         by_admin_text = self.client.get(reverse("dashboard:messages"), {"q": "assalamu"})
         self.assertEqual(self.pks(by_admin_text), [self.admin_thread.pk])
+
+    def test_search_does_not_reach_member_conversations(self):
+        self.client.force_login(self.admin)
+        by_text = self.client.get(reverse("dashboard:messages"), {"q": "lunch"})
+        self.assertEqual(self.pks(by_text), [])
+        by_name = self.client.get(reverse("dashboard:messages"), {"q": "sara"})
+        self.assertEqual(self.pks(by_name), [])
 
     def test_opening_a_thread_clears_the_admin_unread_state(self):
         self.client.force_login(self.admin)
         self.client.get(reverse("dashboard:message_thread", args=[self.admin_thread.pk]))
         self.assertEqual(services.unread_count(self.admin), 0)
 
-    def test_member_conversation_shows_both_sides_without_a_composer(self):
+    def test_member_conversations_are_not_open_to_staff(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("dashboard:message_thread", args=[self.direct.pk]))
-        self.assertContains(response, "Lunch?")
-        self.assertContains(response, "Ali")
-        self.assertContains(response, "Sara")
-        self.assertNotContains(response, 'id="msgComposer"')
+        self.assertNotContains(response, "Lunch?", status_code=404)
 
     def test_write_staff_reply_to_administrator_threads(self):
         self.client.force_login(self.admin)
@@ -455,8 +456,16 @@ class ManageMessagesTests(TestCase):
     def test_admins_cannot_reply_inside_member_conversations(self):
         self.client.force_login(self.admin)
         before = Message.objects.count()
-        self.client.post(reverse("messaging:send", args=[self.direct.pk]), {"body": "Nope"})
+        response = self.client.post(
+            reverse("messaging:send", args=[self.direct.pk]), {"body": "Nope"}
+        )
+        self.assertEqual(response.status_code, 404)
         self.assertEqual(Message.objects.count(), before)
+
+    def test_admins_get_no_live_updates_for_member_conversations(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("messaging:updates", args=[self.direct.pk]))
+        self.assertEqual(response.status_code, 404)
 
     def test_dashboard_tab_is_active_and_shows_the_unread_count(self):
         self.client.force_login(self.admin)
@@ -577,15 +586,15 @@ class DeskReviewTests(TestCase):
     def test_status_shows_who_wrote_last(self):
         response = self.client.get(reverse("dashboard:messages"))
         statuses = {row["conversation"].pk: row["status"] for row in response.context["rows"]}
-        self.assertEqual(statuses[self.ali_thread.pk], "awaiting")
-        self.assertEqual(statuses[self.sara_thread.pk], "answered")
-        self.assertEqual(statuses[self.direct.pk], "review")
+        self.assertEqual(
+            statuses, {self.ali_thread.pk: "awaiting", self.sara_thread.pk: "answered"}
+        )
 
-    def test_stats_count_each_kind_of_conversation(self):
+    def test_stats_count_the_administrator_conversations(self):
         response = self.client.get(reverse("dashboard:messages"))
         self.assertEqual(
             response.context["stats"],
-            {"awaiting": 1, "unread": 1, "administrators": 2, "direct": 1},
+            {"awaiting": 1, "unread": 1, "administrators": 2},
         )
 
     def test_staff_replies_are_flagged_in_the_log(self):
@@ -596,15 +605,10 @@ class DeskReviewTests(TestCase):
         self.assertEqual([entry["staff"] for entry in entries], [False, True])
         self.assertContains(response, "is-staff")
 
-    def test_member_threads_explain_that_they_are_for_review(self):
-        response = self.client.get(reverse("dashboard:message_thread", args=[self.direct.pk]))
-        self.assertContains(response, "Conversations between members are for review.")
-        self.assertNotContains(response, 'id="msgComposer"')
-
-    def test_details_list_both_participants(self):
-        response = self.client.get(reverse("dashboard:message_thread", args=[self.direct.pk]))
+    def test_details_list_the_member_and_the_administrators(self):
+        response = self.client.get(reverse("dashboard:message_thread", args=[self.ali_thread.pk]))
         names = [person["name"] for person in response.context["participants"]]
-        self.assertEqual(names, ["Ali (ali)", "Sara (sara)"])
+        self.assertEqual(names, ["Ali (ali)", "Administrators"])
         self.assertEqual(response.context["message_count"], 1)
 
 
@@ -614,3 +618,400 @@ class AvatarTests(TestCase):
         self.assertEqual(avatar, _avatar_for("Ali"))
         self.assertEqual(avatar["initial"], "A")
         self.assertTrue(0 <= avatar["tone"] < 6)
+
+
+class LinkTextTests(TestCase):
+    host = "testserver"
+
+    def test_text_without_links_is_one_plain_part(self):
+        self.assertEqual(
+            links.split_message("Salam", self.host),
+            [{"text": "Salam", "url": "", "external": False}],
+        )
+
+    def test_a_link_is_split_out_of_the_sentence(self):
+        parts = links.split_message("Watch https://example.com/talk. Then reply", self.host)
+        self.assertEqual(
+            [(part["text"], part["url"]) for part in parts],
+            [
+                ("Watch ", ""),
+                ("https://example.com/talk", "https://example.com/talk"),
+                (". Then reply", ""),
+            ],
+        )
+        self.assertTrue(parts[1]["external"])
+
+    def test_brackets_stay_outside_the_link(self):
+        parts = links.split_message("(https://example.com/a)", self.host)
+        self.assertEqual([part["text"] for part in parts], ["(", "https://example.com/a", ")"])
+
+    def test_only_web_addresses_become_links(self):
+        parts = links.split_message("javascript:alert(1) http://", self.host)
+        self.assertTrue(all(not part["url"] for part in parts))
+
+    def test_links_to_this_site_are_not_external(self):
+        self.assertFalse(links.split_message("http://testserver/12", self.host)[0]["external"])
+
+    def test_site_video_links_are_recognised_by_their_path(self):
+        self.assertEqual(links.site_video_id("http://testserver/42", self.host), 42)
+        self.assertIsNone(links.site_video_id("http://testserver/42/", self.host))
+        self.assertIsNone(links.site_video_id("http://elsewhere.example/42", self.host))
+
+    def test_a_message_that_is_only_a_link_is_named_in_the_list(self):
+        self.assertEqual(
+            links.preview_label("https://www.youtube.com/watch?v=abcdefghijk", self.host),
+            "Video link",
+        )
+        self.assertEqual(links.preview_label("https://example.com", self.host), "Link")
+        self.assertEqual(links.preview_label("See https://example.com", self.host), "")
+        self.assertEqual(links.preview_label("hi", self.host), "")
+
+
+class LinkCardTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.url = reverse("messaging:thread", args=[self.conversation.pk])
+        self.client.force_login(self.ali)
+
+    def send(self, body):
+        services.send(self.conversation, self.sara, body)
+
+    def test_a_site_video_link_shows_a_card_with_the_speaker(self):
+        orator = Orator.objects.create(name="Sheikh Test", slug="sheikh-test", search_terms=[])
+        video = Video.objects.create(user=self.sara, title="Tafsir of Al-Fatiha", orator=orator)
+        self.send(f"http://testserver{reverse('videos:detail', args=[video.pk])}")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card msg-card-video"')
+        self.assertContains(response, f'href="{reverse("videos:detail", args=[video.pk])}"')
+        self.assertContains(response, "Tafsir of Al-Fatiha")
+        self.assertContains(response, "Sheikh Test")
+
+    def test_a_video_without_an_orator_is_credited_to_its_uploader(self):
+        video = Video.objects.create(user=self.sara, title="Uploaded talk")
+        self.send(f"http://testserver{reverse('videos:detail', args=[video.pk])}")
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["days"][0]["entries"][0]["card"]["detail"], "sara")
+
+    def test_a_link_to_a_missing_video_is_an_ordinary_link(self):
+        self.send("http://testserver/99999")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card msg-card-link"')
+
+    def test_a_youtube_link_shows_the_thumbnail(self):
+        self.send("https://youtu.be/abcdefghijk")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card msg-card-youtube"')
+        self.assertContains(response, "https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg")
+
+    def test_a_youtube_link_to_an_imported_video_opens_the_site_page(self):
+        video = Video.objects.create(
+            user=self.sara,
+            title="Imported talk",
+            youtube_url="https://www.youtube.com/watch?v=abcdefghijk",
+        )
+        self.send("https://youtu.be/abcdefghijk")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card msg-card-video"')
+        self.assertContains(response, f'href="{reverse("videos:detail", args=[video.pk])}"')
+
+    def test_other_links_show_their_site_name(self):
+        self.send("https://www.example.org/articles/1")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card msg-card-link"')
+        self.assertContains(response, "example.org</span>")
+
+    def test_only_the_first_link_gets_a_card(self):
+        self.send("https://example.org/a and https://example.org/b")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-card ', count=1)
+        self.assertContains(response, 'class="msg-link"', count=2)
+
+    def test_outside_links_open_in_a_new_tab(self):
+        self.send("https://example.org/x")
+        response = self.client.get(self.url)
+        self.assertContains(response, 'target="_blank" rel="noopener noreferrer nofollow"')
+
+    def test_message_text_is_escaped(self):
+        self.send("<script>alert(1)</script> https://example.org/x")
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertContains(response, "&lt;script&gt;alert(1)&lt;/script&gt;")
+
+
+class ReadTickTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.url = reverse("messaging:thread", args=[self.conversation.pk])
+        services.send(self.conversation, self.ali, "Salam")
+
+    def test_a_sent_message_shows_one_tick(self):
+        self.client.force_login(self.ali)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-tick" role="img" aria-label="Sent"')
+
+    def test_the_tick_turns_blue_once_the_other_side_has_opened_the_thread(self):
+        self.client.force_login(self.sara)
+        self.client.get(self.url)
+        self.client.force_login(self.ali)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="msg-tick is-read" role="img" aria-label="Read"')
+
+
+class UnreadBadgeTests(TestCase):
+    def setUp(self):
+        self.guest = create_guest_user()
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.conversation = services.administrators_thread(self.guest)
+        self.client.force_login(self.guest)
+
+    def test_each_unread_reply_is_counted_on_the_row(self):
+        services.send(self.conversation, self.admin, "First")
+        services.send(self.conversation, self.admin, "Second")
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertContains(
+            response, '<span class="msg-badge"><span class="msg-sr">Unread</span>2</span>'
+        )
+
+    def test_opening_the_thread_clears_the_count(self):
+        services.send(self.conversation, self.admin, "First")
+        self.client.get(reverse("messaging:thread", args=[self.conversation.pk]))
+        response = self.client.get(reverse("messaging:inbox"))
+        self.assertNotContains(response, 'class="msg-badge"')
+
+
+class LiveUpdateTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        services.send(self.conversation, self.sara, "Hello")
+        self.url = reverse("messaging:updates", args=[self.conversation.pk])
+        self.client.force_login(self.ali)
+
+    def read_marker(self, user):
+        return ConversationRead.objects.get(conversation=self.conversation, user=user).last_read_at
+
+    def test_the_first_request_returns_the_thread(self):
+        data = self.client.get(self.url).json()
+        self.assertIn("Hello", data["thread_html"])
+        self.assertEqual(data["thread_version"], services.thread_version(self.conversation, self.ali))
+
+    def test_a_matching_version_renders_nothing(self):
+        version = services.thread_version(self.conversation, self.ali)
+        data = self.client.get(self.url, {"thread": version}).json()
+        self.assertIsNone(data["thread_html"])
+        self.assertEqual(data["thread_version"], version)
+
+    def test_new_messages_are_rendered_and_read(self):
+        version = services.thread_version(self.conversation, self.ali)
+        services.send(self.conversation, self.sara, "Still there?")
+        data = self.client.get(self.url, {"thread": version}).json()
+        self.assertIn("Still there?", data["thread_html"])
+        self.assertEqual(services.unread_messages(self.conversation, self.ali), 0)
+
+    def test_the_other_side_sees_the_read_tick_on_its_next_poll(self):
+        services.send(self.conversation, self.ali, "Salam")
+        version = self.client.get(self.url).json()["thread_version"]
+        sara = Client()
+        sara.force_login(self.sara)
+        sara.get(self.url)
+        data = self.client.get(self.url, {"thread": version}).json()
+        self.assertIn('aria-label="Read"', data["thread_html"])
+
+    def test_read_receipts_settle_instead_of_bouncing_between_open_threads(self):
+        sara = Client()
+        sara.force_login(self.sara)
+        sara_version = sara.get(self.url).json()["thread_version"]
+        ali_version = self.client.get(self.url).json()["thread_version"]
+        sara_read = self.read_marker(self.sara)
+        ali_read = self.read_marker(self.ali)
+
+        data = sara.get(self.url, {"thread": sara_version}).json()
+        self.assertIsNotNone(data["thread_html"])
+        self.assertEqual(self.read_marker(self.sara), sara_read)
+
+        data = self.client.get(self.url, {"thread": ali_version}).json()
+        self.assertIsNone(data["thread_html"])
+        self.assertEqual(self.read_marker(self.ali), ali_read)
+
+    def test_the_sidebar_is_sent_only_when_it_changes(self):
+        version = self.client.get(self.url).json()["thread_version"]
+        list_version = services.list_version(self.ali)
+        data = self.client.get(self.url, {"thread": version, "sidebar": list_version}).json()
+        self.assertEqual(data["sidebar_version"], list_version)
+        self.assertIsNone(data["sidebar_html"])
+
+    def test_only_people_in_the_thread_can_poll_it(self):
+        omar = make_member("omar", "Omar")
+        self.client.force_login(omar)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+
+class ListUpdateTests(TestCase):
+    def setUp(self):
+        self.guest = create_guest_user()
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.conversation = services.administrators_thread(self.guest)
+        services.send(self.conversation, self.admin, "Hello")
+        self.url = reverse("messaging:list_updates")
+        self.client.force_login(self.guest)
+
+    def test_the_list_is_rendered_only_when_it_changes(self):
+        first = self.client.get(self.url).json()
+        self.assertIn('data-live-list', first["sidebar_html"])
+        again = self.client.get(self.url, {"sidebar": first["sidebar_version"]}).json()
+        self.assertIsNone(again["sidebar_html"])
+
+    def test_a_new_message_changes_the_list(self):
+        version = self.client.get(self.url).json()["sidebar_version"]
+        services.send(self.conversation, self.admin, "Another")
+        data = self.client.get(self.url, {"sidebar": version}).json()
+        self.assertIn("Another", data["sidebar_html"])
+
+    def test_opening_a_thread_changes_the_list(self):
+        version = self.client.get(self.url).json()["sidebar_version"]
+        self.client.get(reverse("messaging:thread", args=[self.conversation.pk]))
+        data = self.client.get(self.url, {"sidebar": version}).json()
+        self.assertNotIn('class="msg-badge"', data["sidebar_html"])
+
+    def test_the_desk_has_no_conversation_list_updates(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+
+class DeskUpdateTests(TestCase):
+    def setUp(self):
+        self.admin = make_staff("boss", Profile.Access.WRITE)
+        self.guest = create_guest_user()
+        self.conversation = services.administrators_thread(self.guest)
+        services.send(self.conversation, self.guest, "Question")
+        self.url = reverse("messaging:updates", args=[self.conversation.pk])
+        self.client.force_login(self.admin)
+
+    def test_the_desk_gets_the_log_and_no_sidebar(self):
+        data = self.client.get(self.url, {"sidebar": "x"}).json()
+        self.assertIn("msg-log-item", data["thread_html"])
+        self.assertIsNone(data["sidebar_html"])
+        self.assertIsNone(data["sidebar_version"])
+
+    def test_polling_the_thread_marks_it_read_for_the_desk(self):
+        self.assertEqual(services.unread_count(self.admin), 1)
+        self.client.get(self.url)
+        self.assertEqual(services.unread_count(self.admin), 0)
+
+
+class AjaxSendTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.url = reverse("messaging:send", args=[self.conversation.pk])
+        self.client.force_login(self.ali)
+
+    def post(self, body, url=None):
+        return self.client.post(
+            url or self.url, {"body": body}, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+
+    def test_a_background_send_returns_json_and_saves_the_message(self):
+        response = self.post("Salam")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        self.assertEqual(self.conversation.messages.get().body, "Salam")
+
+    def test_an_empty_message_is_refused_in_json(self):
+        response = self.post("   ")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["ok"])
+        self.assertFalse(self.conversation.messages.exists())
+
+    def test_a_long_message_is_refused_in_json(self):
+        response = self.post("x" * (MAX_MESSAGE_LENGTH + 1))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(str(MAX_MESSAGE_LENGTH), response.json()["error"])
+
+    @override_settings(MESSAGE_HOURLY_LIMIT=1)
+    def test_the_hourly_limit_is_reported_as_too_many_requests(self):
+        self.post("first")
+        response = self.post("second")
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(self.conversation.messages.count(), 1)
+
+    def test_a_read_only_admin_is_refused_in_json(self):
+        reader = make_staff("reader", Profile.Access.READ)
+        thread = services.administrators_thread(self.ali)
+        self.client.force_login(reader)
+        response = self.post("Nope", reverse("messaging:send", args=[thread.pk]))
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(thread.messages.exists())
+
+
+class VideoSearchTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.url = reverse("messaging:video_search")
+        self.client.force_login(self.ali)
+
+    def test_an_empty_search_lists_the_newest_videos_with_absolute_links(self):
+        video = Video.objects.create(user=self.ali, title="Newest talk")
+        result = self.client.get(self.url).json()["results"][0]
+        self.assertEqual(result["title"], "Newest talk")
+        self.assertEqual(
+            result["url"], f"http://testserver{reverse('videos:detail', args=[video.pk])}"
+        )
+        self.assertEqual(result["channel"], "ali")
+
+    def test_a_search_matches_titles(self):
+        Video.objects.create(user=self.ali, title="Tafsir of Al-Fatiha")
+        Video.objects.create(user=self.ali, title="Seerah")
+        results = self.client.get(self.url, {"q": "tafsir"}).json()["results"]
+        self.assertEqual([result["title"] for result in results], ["Tafsir of Al-Fatiha"])
+
+    def test_the_results_are_limited(self):
+        for index in range(links.PICKER_LIMIT + 2):
+            Video.objects.create(user=self.ali, title=f"Talk {index}")
+        results = self.client.get(self.url).json()["results"]
+        self.assertEqual(len(results), links.PICKER_LIMIT)
+
+    def test_the_channel_is_the_orator_when_one_is_set(self):
+        orator = Orator.objects.create(name="Sheikh Test", slug="sheikh-test", search_terms=[])
+        Video.objects.create(user=self.ali, title="With orator", orator=orator)
+        result = self.client.get(self.url, {"q": "with orator"}).json()["results"][0]
+        self.assertEqual(result["channel"], "Sheikh Test")
+
+    def test_read_only_staff_cannot_search_videos(self):
+        self.client.force_login(make_staff("reader", Profile.Access.READ))
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_guests_can_share_videos_too(self):
+        self.client.force_login(create_guest_user())
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class ComposerMarkupTests(TestCase):
+    def setUp(self):
+        self.ali = make_member("ali", "Ali")
+        self.sara = make_member("sara", "Sara")
+        self.conversation = services.direct_thread(self.ali, self.sara)
+        self.client.force_login(self.ali)
+
+    def test_the_thread_page_polls_and_offers_the_video_picker(self):
+        response = self.client.get(reverse("messaging:thread", args=[self.conversation.pk]))
+        self.assertContains(
+            response,
+            f'data-updates-url="{reverse("messaging:updates", args=[self.conversation.pk])}"',
+        )
+        self.assertContains(response, f'data-video-search="{reverse("messaging:video_search")}"')
+        self.assertContains(response, 'class="msg-tool"')
+        self.assertContains(response, 'id="msgPicker"')
+
+    def test_the_desk_thread_polls_without_the_picker_for_read_only_admins(self):
+        admin_thread = services.administrators_thread(self.ali)
+        self.client.force_login(make_staff("reader", Profile.Access.READ))
+        response = self.client.get(reverse("dashboard:message_thread", args=[admin_thread.pk]))
+        self.assertContains(response, 'data-updates-url="')
+        self.assertNotContains(response, 'id="msgPicker"')
