@@ -352,6 +352,31 @@ def _category_rows():
                     stack.append(child_id)
         return found
 
+    # Every video actually in the category, in display order: the saved
+    # arrangement first, then any video that was assigned without being
+    # listed in it (legacy rows, Django admin, bulk edits). Without the
+    # second group those videos were invisible on the card and were
+    # dropped from the category when the card was saved.
+    ordered_by_category = {}
+    for category in categories:
+        member_videos = list(category.videos.all().order_by("position", "-created_at"))
+        by_id = {video.id: video for video in member_videos}
+        effective = []
+        seen = set()
+        for raw in category.video_order or []:
+            try:
+                vid = int(raw)
+            except (TypeError, ValueError):
+                continue
+            if vid in by_id and vid not in seen:
+                seen.add(vid)
+                effective.append(by_id[vid])
+        for video in member_videos:
+            if video.id not in seen:
+                seen.add(video.id)
+                effective.append(video)
+        ordered_by_category[category.id] = effective
+
     rows = []
     roots = []
     stack = []
@@ -370,6 +395,10 @@ def _category_rows():
                 option
                 for option in all_options
                 if option["id"] not in blocked
+            ],
+            "ordered_videos": ordered_by_category.get(category.id, []),
+            "ordered_ids": [
+                video.id for video in ordered_by_category.get(category.id, [])
             ],
             "children": [],
         }
@@ -459,7 +488,14 @@ def category_update(request, category_id):
     # videos are preserved instead of being discarded as one non-numeric value.
     if len(ordered) == 1 and "," in ordered[0]:
         ordered = ordered[0].split(",")
-    ids = [int(v) for v in ordered if str(v).strip().isdigit()]
+    ids = []
+    seen_ids = set()
+    for value in ordered:
+        if str(value).strip().isdigit():
+            vid = int(value)
+            if vid not in seen_ids:
+                seen_ids.add(vid)
+                ids.append(vid)
     category.videos.set(ids)
     category.video_order = ids
     category.save(update_fields=["video_order"])
