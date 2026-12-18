@@ -3361,5 +3361,26 @@ msgstr "إشعارات المتصفح مفعّلة"
 msgid "Browser notifications are blocked in this browser"
 msgstr "إشعارات المتصفح محظورة في هذا المتصفح"
 
+msgid "Category order"
+msgstr "الترتيب حسب الفئة"
+
+msgid "Order videos in categories"
+msgstr "ترتيب الفيديوهات حسب الفئة"
+
+msgid "Pick a category or subcategory, drag its videos into the order visitors see there, then save."
+msgstr "اختر فئة أو فئة فرعية، واسحب فيديوهاتها بالترتيب الذي يراه الزوار هناك، ثم احفظ."
+
+msgid "Category or subcategory"
+msgstr "فئة أو فئة فرعية"
+
+msgid "No videos here yet."
+msgstr "لا توجد فيديوهات هنا بعد."
+
+msgid "Videos assigned to this category or subcategory will appear here."
+msgstr "ستظهر هنا الفيديوهات المخصصة لهذه الفئة أو الفئة الفرعية."
+
+msgid "Create a category first, then arrange its videos here."
+msgstr "أنشئ فئة أولاً، ثم رتب فيديوهاتها هنا."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "اتركه فارغًا لاستخدام الصفحة الأولى من ملف PDF كغلاف."

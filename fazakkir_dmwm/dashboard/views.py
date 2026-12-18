@@ -251,6 +251,89 @@ def video_order_save(request):
 
 
 @read_required
+def category_video_order(request):
+    """Let an administrator arrange one category's (or subcategory's) videos.
+
+    Subcategories are child categories with a card of their own, so picking
+    one here arranges exactly what its public page shows. The rows are in
+    the order visitors see them: the saved arrangement first, then any
+    video assigned without being listed in it.
+    """
+    rows, _roots = _category_rows()
+    raw = (request.GET.get("category") or "").strip()
+    selected = None
+    if raw.isdigit():
+        selected = next(
+            (row for row in rows if row["category"].id == int(raw)), None
+        )
+    if selected is None and rows:
+        selected = rows[0]
+    videos = selected["ordered_videos"] if selected else []
+    return render(
+        request,
+        "dashboard/category_order.html",
+        {
+            "videos": videos,
+            "total_videos": len(videos),
+            "scope": selected["category"] if selected else None,
+            "scope_rows": rows,
+            "active_tab": "category_order",
+        },
+    )
+
+
+@write_required
+@require_POST
+def category_video_order_save(request):
+    """Store the arrangement dropped on the category-order page."""
+    try:
+        payload = json.loads(request.body or "{}")
+    except (TypeError, ValueError):
+        payload = None
+
+    if not isinstance(payload, dict):
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    category = Category.objects.filter(pk=payload.get("category_id")).first()
+    if (
+        category is None
+        or not isinstance(payload.get("ids"), list)
+        or not payload["ids"]
+    ):
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    # Only videos that really are in this category may be listed, each at
+    # most once — the same guard as the home-order save.
+    member_ids = set(category.videos.values_list("id", flat=True))
+    ordered = []
+    seen = set()
+    for raw in payload["ids"]:
+        try:
+            vid = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if vid in member_ids and vid not in seen:
+            seen.add(vid)
+            ordered.append(vid)
+
+    if not ordered:
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    category.video_order = ordered
+    category.save(update_fields=["video_order"])
+
+    return JsonResponse(
+        {"success": True, "count": len(ordered), "message": _("Order saved.")}
+    )
+
+
+@read_required
 def comment_manage(request):
     query = (request.GET.get("q") or "").strip()
 
@@ -306,6 +389,33 @@ def cleanup(request):
     )
 
 
+def _effective_category_videos(category):
+    """Every video actually in the category, in display order.
+
+    The saved arrangement first, then any video that was assigned without
+    being listed in it (legacy rows, Django admin, bulk edits). Without the
+    second group those videos were invisible on the card and were dropped
+    from the category when the card was saved.
+    """
+    member_videos = list(category.videos.all().order_by("position", "-created_at"))
+    by_id = {video.id: video for video in member_videos}
+    effective = []
+    seen = set()
+    for raw in category.video_order or []:
+        try:
+            vid = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if vid in by_id and vid not in seen:
+            seen.add(vid)
+            effective.append(by_id[vid])
+    for video in member_videos:
+        if video.id not in seen:
+            seen.add(video.id)
+            effective.append(video)
+    return effective
+
+
 def _category_rows():
     """Categories in tree order, with indented labels and valid parents."""
     tree = Category.tree()
@@ -352,30 +462,9 @@ def _category_rows():
                     stack.append(child_id)
         return found
 
-    # Every video actually in the category, in display order: the saved
-    # arrangement first, then any video that was assigned without being
-    # listed in it (legacy rows, Django admin, bulk edits). Without the
-    # second group those videos were invisible on the card and were
-    # dropped from the category when the card was saved.
-    ordered_by_category = {}
-    for category in categories:
-        member_videos = list(category.videos.all().order_by("position", "-created_at"))
-        by_id = {video.id: video for video in member_videos}
-        effective = []
-        seen = set()
-        for raw in category.video_order or []:
-            try:
-                vid = int(raw)
-            except (TypeError, ValueError):
-                continue
-            if vid in by_id and vid not in seen:
-                seen.add(vid)
-                effective.append(by_id[vid])
-        for video in member_videos:
-            if video.id not in seen:
-                seen.add(video.id)
-                effective.append(video)
-        ordered_by_category[category.id] = effective
+    ordered_by_category = {
+        category.id: _effective_category_videos(category) for category in categories
+    }
 
     rows = []
     roots = []

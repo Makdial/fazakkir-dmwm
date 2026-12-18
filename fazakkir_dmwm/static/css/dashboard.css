@@ -346,6 +346,16 @@
     color: var(--error-red);
 }
 
+.order-scope-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+}
+
+.order-scope-form select { max-width: 320px; }
+
 .order-list {
     list-style: none;
     margin: 0;

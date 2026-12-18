@@ -5015,5 +5015,26 @@ msgstr "Le notifiche del browser sono attive"
 msgid "Browser notifications are blocked in this browser"
 msgstr "Le notifiche del browser sono bloccate in questo browser"
 
+msgid "Category order"
+msgstr "Ordine per categoria"
+
+msgid "Order videos in categories"
+msgstr "Ordina i video per categoria"
+
+msgid "Pick a category or subcategory, drag its videos into the order visitors see there, then save."
+msgstr "Scegli una categoria o sottocategoria, trascina i suoi video nell'ordine che vedranno i visitatori e salva."
+
+msgid "Category or subcategory"
+msgstr "Categoria o sottocategoria"
+
+msgid "No videos here yet."
+msgstr "Nessun video qui per ora."
+
+msgid "Videos assigned to this category or subcategory will appear here."
+msgstr "Qui appariranno i video assegnati a questa categoria o sottocategoria."
+
+msgid "Create a category first, then arrange its videos here."
+msgstr "Crea prima una categoria, poi ordina qui i suoi video."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Lascialo vuoto per usare la prima pagina del PDF come copertina."
