@@ -604,11 +604,61 @@ python manage.py checkstorage            # measure and alert if needed
 python manage.py checkstorage --test-email
 ```
 
+### Blog
+
+The blog is at `/blog/`, with a link in the navigation bar. The front page has a
+search box, featured articles, category chips with counts and a latest list that
+can be sorted by newest, most read, oldest or title, plus a "Most read" list.
+
+- **Readers** search, filter by category, read in any site language (only finished
+  translations are offered), change the text size, copy the link, share, print,
+  bookmark (kept in the browser), comment and subscribe to the newsletter. Each
+  article counts one view per browser session.
+- **Writers** sign in and choose **Write an article**. Their article waits for an
+  administrator's review, and they find it again under **My articles**. Administrators
+  publish their own articles directly.
+- **Administrators** use **Blog Admin** (in the More menu, or at `/blog/manage/`) to
+  review, publish, unpublish, archive, feature and translate articles, approve or
+  delete comments, manage categories, e-mail subscribers and change the blog's
+  settings. The Django admin has the same models.
+
+Automatic translation starts when an article is published and runs in the
+background, producing a version in every site language. The AI providers configured
+for Ask DMWM are tried first, then Google Translate, LibreTranslate and MyMemory. The
+last three only cover French, Arabic, Spanish and Italian, so Wolof relies on the AI
+providers. A translation written by hand is kept when the article changes;
+**Translate again with AI** replaces it.
+
+Optional settings:
+
+| Setting | Purpose |
+| --- | --- |
+| `GOOGLE_TRANSLATE_API_KEY` or `GOOGLE_API_KEY` | Google Cloud Translation (v2) |
+| `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY` | a LibreTranslate server |
+| `R2_PUBLIC_BASE_URL` | public address of cover pictures; without it they are served from `/blog/media/` |
+| `JOB_STALE_MINUTES` | minutes before an unfinished background job is taken over again (default 30) |
+
+Cover pictures are stored in R2 when it is configured, and in `MEDIA_ROOT/blog/covers/`
+otherwise.
+
+To translate from the command line:
+
+```bash
+python manage.py translateblog                  # every published article that is missing or out of date
+python manage.py translateblog --slug <slug>    # one article (category names are skipped)
+python manage.py translateblog --force          # also replace translations written by hand
+python manage.py translateblog --no-categories  # leave the category names alone
+```
+
 ## Project layout
 
 ```
 fazakkir_dmwm/
 ├── accounts/            # registration, login, Profile (roles) & user management
+├── blog/                # articles, automatic translation, comments and the newsletter
+│   ├── translation.py        # article translation: AI providers, Google, LibreTranslate, MyMemory
+│   ├── rendering.py          # safe Markdown rendering and article summaries
+│   └── tasks.py              # background translation jobs with stale-job recovery
 ├── core/                # project utilities: permissions, manifest, service worker
 │   └── views.py              # /manifest.webmanifest and /sw.js
 ├── dashboard/           # admin dashboard: storage accounting & email alerts

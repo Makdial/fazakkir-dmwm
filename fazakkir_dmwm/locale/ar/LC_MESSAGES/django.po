@@ -3363,3 +3363,757 @@ msgstr "إشعارات المتصفح محظورة في هذا المتصفح"
 
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "اتركه فارغًا لاستخدام الصفحة الأولى من ملف PDF كغلاف."
+
+# Blog
+msgid "%(count)s article(s) updated."
+msgstr "تم تحديث %(count)s من المقالات."
+
+msgid "%(counter)s article"
+msgid_plural "%(counter)s articles"
+msgstr[0] "لا توجد مقالات"
+msgstr[1] "%(counter)s مقال"
+msgstr[2] "%(counter)s مقالان"
+msgstr[3] "%(counter)s مقالات"
+msgstr[4] "%(counter)s مقالًا"
+msgstr[5] "%(counter)s مقال"
+
+msgid "A date in the future schedules the article."
+msgstr "تاريخ في المستقبل يحدد موعد نشر المقال."
+
+msgid "A new automatic translation replaces the text on this page, including any changes you made by hand."
+msgstr "ستستبدل الترجمة التلقائية الجديدة النص في هذه الصفحة، بما في ذلك أي تعديلات أجريتها يدويًا."
+
+msgid "A short e-mail when new articles are published. No noise — unsubscribe anytime."
+msgstr "رسالة بريد إلكتروني قصيرة عند نشر مقالات جديدة. بلا إزعاج، ويمكنك إلغاء الاشتراك في أي وقت."
+
+msgid "A translation into this language is being prepared. The original is shown for now."
+msgstr "جارٍ تجهيز ترجمة إلى هذه اللغة. يُعرض النص الأصلي حاليًا."
+
+msgid "All articles"
+msgstr "كل المقالات"
+
+msgid "All comments"
+msgstr "كل التعليقات"
+
+msgid "An administrator"
+msgstr "مشرف"
+
+msgid "An emoji shown next to the name."
+msgstr "رمز تعبيري يظهر بجانب الاسم."
+
+msgid "Anyone can write an article. An administrator reviews it before it is published."
+msgstr "يمكن لأي شخص كتابة مقال. يراجعه مشرف قبل نشره."
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Apply to selected"
+msgstr "تطبيق على المحدد"
+
+msgid "Approve"
+msgstr "اعتماد"
+
+msgid "Archive"
+msgstr "أرشفة"
+
+msgid "Article"
+msgstr "مقال"
+
+msgid "Article deleted."
+msgstr "تم حذف المقال."
+
+msgid "Article saved."
+msgstr "تم حفظ المقال."
+
+msgid "Articles"
+msgstr "المقالات"
+
+msgid "Articles by %(name)s"
+msgstr "مقالات %(name)s"
+
+msgid "Articles you publish here skip the review step."
+msgstr "المقالات التي تنشرها هنا تتجاوز خطوة المراجعة."
+
+msgid "Automatic translation"
+msgstr "الترجمة التلقائية"
+
+msgid "Awaiting"
+msgstr "قيد الانتظار"
+
+msgid "Awaiting approval"
+msgstr "في انتظار الاعتماد"
+
+msgid "Awaiting review"
+msgstr "في انتظار المراجعة"
+
+msgid "Back to articles"
+msgstr "العودة إلى المقالات"
+
+msgid "Back to the article"
+msgstr "العودة إلى المقال"
+
+msgid "Back to the blog"
+msgstr "العودة إلى المدونة"
+
+msgid "Blog"
+msgstr "المدونة"
+
+msgid "Blog Admin"
+msgstr "إدارة المدونة"
+
+msgid "Blog admin"
+msgstr "إدارة المدونة"
+
+msgid "Blog admin sections"
+msgstr "أقسام إدارة المدونة"
+
+msgid "Blog settings"
+msgstr "إعدادات المدونة"
+
+msgid "Bookmark"
+msgstr "إشارة مرجعية"
+
+msgid "Category deleted. Its articles are kept without a category."
+msgstr "تم حذف الفئة. ستبقى مقالاتها بلا فئة."
+
+msgid "Category saved."
+msgstr "تم حفظ الفئة."
+
+msgid "Comment approved."
+msgstr "تم اعتماد التعليق."
+
+msgid "Comment deleted."
+msgstr "تم حذف التعليق."
+
+msgid "Comment hidden."
+msgstr "تم إخفاء التعليق."
+
+msgid "Comments appear after an administrator approves them."
+msgstr "تظهر التعليقات بعد أن يعتمدها مشرف."
+
+msgid "Comments are closed for this article."
+msgstr "التعليقات مغلقة لهذا المقال."
+
+msgid "Comments to approve"
+msgstr "تعليقات في انتظار الاعتماد"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Delete article"
+msgstr "حذف المقال"
+
+msgid "Delete articles"
+msgstr "حذف المقالات"
+
+msgid "Delete category"
+msgstr "حذف الفئة"
+
+msgid "Delete comment"
+msgstr "حذف التعليق"
+
+msgid "Delete the selected articles?"
+msgstr "هل تريد حذف المقالات المحددة؟"
+
+msgid "Delete this article?"
+msgstr "هل تريد حذف هذا المقال؟"
+
+msgid "Django admin"
+msgstr "إدارة Django"
+
+msgid "Download CSV"
+msgstr "تنزيل ملف CSV"
+
+msgid "Draft saved. You can finish it later."
+msgstr "تم حفظ المسودة. يمكنك إكمالها لاحقًا."
+
+msgid "Drafts"
+msgstr "المسودات"
+
+msgid "Drafts and articles awaiting review are listed here, along with the views of your published articles."
+msgstr "تظهر هنا المسودات والمقالات في انتظار المراجعة، إلى جانب مشاهدات مقالاتك المنشورة."
+
+msgid "E-mail"
+msgstr "البريد الإلكتروني"
+
+msgid "E-mail subscribers"
+msgstr "مراسلة المشتركين بالبريد الإلكتروني"
+
+msgid "E-mail subscribers?"
+msgstr "هل تريد مراسلة المشتركين بالبريد الإلكتروني؟"
+
+msgid "Edit category"
+msgstr "تعديل الفئة"
+
+msgid "Edit in the admin"
+msgstr "تعديل في لوحة الإدارة"
+
+msgid "Edit your article"
+msgstr "عدّل مقالك"
+
+msgid "Every active subscriber will receive this article by e-mail."
+msgstr "سيتلقى كل مشترك نشط هذا المقال عبر البريد الإلكتروني."
+
+msgid "Every published article is already translated."
+msgstr "كل المقالات المنشورة مترجمة بالفعل."
+
+msgid "Every translation has worked so far."
+msgstr "نجحت كل الترجمات حتى الآن."
+
+msgid "Every translation is already up to date."
+msgstr "كل الترجمات محدّثة بالفعل."
+
+msgid "Explore Knowledge, Discover Wisdom"
+msgstr "استكشف المعرفة، واكتشف الحكمة"
+
+msgid "Failed translations"
+msgstr "الترجمات الفاشلة"
+
+msgid "Fazakkir Blog"
+msgstr "مدونة Fazakkir"
+
+msgid "Feature"
+msgstr "تمييز"
+
+msgid "Featured articles"
+msgstr "المقالات المميزة"
+
+msgid "Featured articles updated."
+msgstr "تم تحديث المقالات المميزة."
+
+msgid "Filter comments"
+msgstr "تصفية التعليقات"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "How to format your article"
+msgstr "كيفية تنسيق مقالك"
+
+msgid "In this article"
+msgstr "في هذا المقال"
+
+msgid "Its articles stay published but lose their category."
+msgstr "تبقى مقالاتها منشورة لكنها تفقد فئتها."
+
+msgid "Larger text"
+msgstr "نص أكبر"
+
+msgid "Latest articles from the Fazakkir blog"
+msgstr "أحدث المقالات من مدونة Fazakkir"
+
+msgid "Leave the summary empty to use the first words of the article."
+msgstr "اترك الملخص فارغًا لاستخدام أوائل كلمات المقال."
+
+msgid "Made by"
+msgstr "من إعداد"
+
+msgid "Most viewed"
+msgstr "الأكثر مشاهدة"
+
+msgid "Move to drafts"
+msgstr "نقل إلى المسودات"
+
+msgid "My articles"
+msgstr "مقالاتي"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Names in other languages"
+msgstr "الأسماء بلغات أخرى"
+
+msgid "New article"
+msgstr "مقال جديد"
+
+msgid "New articles are not accepted at the moment."
+msgstr "لا تُقبل مقالات جديدة في الوقت الحالي."
+
+msgid "New category"
+msgstr "فئة جديدة"
+
+msgid "Newsletter"
+msgstr "النشرة البريدية"
+
+msgid "No articles here yet."
+msgstr "لا توجد مقالات هنا بعد."
+
+msgid "No articles match this yet."
+msgstr "لا توجد مقالات مطابقة بعد."
+
+msgid "No articles yet."
+msgstr "لا توجد مقالات بعد."
+
+msgid "No categories yet."
+msgstr "لا توجد فئات بعد."
+
+msgid "No comments are waiting."
+msgstr "لا توجد تعليقات في انتظار الاعتماد."
+
+msgid "No subscribers yet."
+msgstr "لا يوجد مشتركون بعد."
+
+msgid "Not started"
+msgstr "لم تبدأ"
+
+msgid "Not translated yet"
+msgstr "لم تُترجم بعد"
+
+msgid "Nothing here."
+msgstr "لا يوجد شيء هنا."
+
+msgid "Nothing is waiting for review."
+msgstr "لا يوجد شيء في انتظار المراجعة."
+
+msgid "Off by default. Subscribers can always be emailed from an article's page."
+msgstr "إيقاف افتراضيًا. يمكن دائمًا مراسلة المشتركين من صفحة المقال."
+
+msgid "Oldest"
+msgstr "الأقدم"
+
+msgid "Once it is published, the article is translated automatically into the other languages of the site."
+msgstr "بعد نشره، يُترجم المقال تلقائيًا إلى لغات الموقع الأخرى."
+
+msgid "One reference per line (Quran, Hadith, books, sources)."
+msgstr "مرجع واحد في كل سطر (Quran، Hadith، الكتب، المصادر)."
+
+msgid "Open the blog"
+msgstr "افتح المدونة"
+
+msgid "Optional. JPG, PNG, WebP or GIF, up to 5 MB."
+msgstr "اختياري. صيغ JPG أو PNG أو WebP أو GIF، بحد أقصى 5 ميغابايت."
+
+msgid "Out of date"
+msgstr "غير محدّثة"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "صفحة %(number)s من %(total)s"
+
+msgid "Picture"
+msgstr "صورة"
+
+msgid "Please check your comment and try again."
+msgstr "يرجى مراجعة تعليقك والمحاولة مرة أخرى."
+
+msgid "Please enter a valid e-mail address."
+msgstr "يرجى إدخال عنوان بريد إلكتروني صالح."
+
+msgid "Post comment"
+msgstr "إرسال التعليق"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Preview. This article is not published yet."
+msgstr "معاينة. لم يُنشر هذا المقال بعد."
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Publish"
+msgstr "نشر"
+
+msgid "Publish the article before sending it to subscribers."
+msgstr "انشر المقال قبل إرساله إلى المشتركين."
+
+msgid "Published articles can only be changed by an administrator."
+msgstr "لا يمكن تغيير المقالات المنشورة إلا من قِبل مشرف."
+
+msgid "Read the article"
+msgstr "اقرأ المقال"
+
+msgid "References"
+msgstr "المراجع"
+
+msgid "Related articles"
+msgstr "مقالات ذات صلة"
+
+msgid "Remove from featured"
+msgstr "إزالة من المقالات المميزة"
+
+msgid "Remove the picture"
+msgstr "إزالة الصورة"
+
+msgid "Remove this subscriber?"
+msgstr "هل تريد إزالة هذا المشترك؟"
+
+msgid "Removed from featured."
+msgstr "تمت الإزالة من المقالات المميزة."
+
+msgid "Review"
+msgstr "مراجعة"
+
+msgid "Review, publish and translate articles, moderate comments and keep the subscriber list."
+msgstr "راجع المقالات وانشرها وترجمها، وأشرف على التعليقات، واحتفظ بقائمة المشتركين."
+
+msgid "Save article"
+msgstr "حفظ المقال"
+
+msgid "Save as draft"
+msgstr "حفظ كمسودة"
+
+msgid "Save translation"
+msgstr "حفظ الترجمة"
+
+msgid "Saved on this device"
+msgstr "محفوظ على هذا الجهاز"
+
+msgid "Search articles"
+msgstr "ابحث في المقالات"
+
+msgid "Search articles, topics and authors"
+msgstr "ابحث في المقالات والمواضيع والمؤلفين"
+
+msgid "Search by e-mail"
+msgstr "ابحث بالبريد الإلكتروني"
+
+msgid "Search by title or author"
+msgstr "ابحث بالعنوان أو المؤلف"
+
+msgid "Section title"
+msgstr "عنوان القسم"
+
+msgid "Select all"
+msgstr "تحديد الكل"
+
+msgid "Send back to review"
+msgstr "إعادة إلى المراجعة"
+
+msgid "Send e-mails"
+msgstr "إرسال البريد الإلكتروني"
+
+msgid "Sending to %(count)s subscriber(s)."
+msgstr "جارٍ الإرسال إلى %(count)s من المشتركين."
+
+msgid "Separate tags with commas."
+msgstr "افصل بين الوسوم بفواصل."
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+msgid "Share what you know"
+msgstr "شارك ما تعرفه"
+
+msgid "Show the original article"
+msgstr "عرض المقال الأصلي"
+
+msgid "Shown on cards. Leave empty to use the first words of the article."
+msgstr "يظهر على البطاقات. اتركه فارغًا لاستخدام أوائل كلمات المقال."
+
+msgid "Signed as"
+msgstr "موقّع باسم"
+
+msgid "Smaller text"
+msgstr "نص أصغر"
+
+msgid "Status changed to %(status)s."
+msgstr "تم تغيير الحالة إلى %(status)s."
+
+msgid "Submit for review"
+msgstr "إرسال للمراجعة"
+
+msgid "Submitted"
+msgstr "مُرسَل"
+
+msgid "Subscribe"
+msgstr "اشترك"
+
+msgid "Subscribed"
+msgstr "مشترك"
+
+msgid "Subscriber removed."
+msgstr "تمت إزالة المشترك."
+
+msgid "Subscribers"
+msgstr "المشتركون"
+
+msgid "Text size"
+msgstr "حجم النص"
+
+msgid "Thank you. An administrator will review your article before it is published."
+msgstr "شكرًا لك. سيراجع المشرف مقالك قبل نشره."
+
+msgid "Thank you. You will receive an e-mail when new articles are published."
+msgstr "شكرًا لك. ستتلقى رسالة بريد إلكتروني عند نشر مقالات جديدة."
+
+msgid "Thank you. Your comment will appear once an administrator has approved it."
+msgstr "شكرًا لك. سيظهر تعليقك بعد أن يعتمده المشرف."
+
+msgid "The article is too long (100,000 characters at most)."
+msgstr "المقال طويل جدًا (100,000 حرف كحد أقصى)."
+
+msgid "The article, its translations and its views will be removed. This cannot be undone."
+msgstr "سيُحذف المقال وترجماته ومشاهداته. لا يمكن التراجع عن هذا الإجراء."
+
+msgid "The articles, their translations and their views will be removed. This cannot be undone."
+msgstr "ستُحذف المقالات وترجماتها ومشاهداتها. لا يمكن التراجع عن هذا الإجراء."
+
+msgid "The comment will be removed for good."
+msgstr "سيُحذف التعليق نهائيًا."
+
+msgid "The name is translated into the other languages automatically."
+msgstr "يُترجم الاسم إلى اللغات الأخرى تلقائيًا."
+
+msgid "The name shown under the article."
+msgstr "الاسم الذي يظهر أسفل المقال."
+
+msgid "The original article has changed since this translation was made."
+msgstr "تغيّر المقال الأصلي منذ إنشاء هذه الترجمة."
+
+msgid "The picture could not be saved. Try again."
+msgstr "تعذّر حفظ الصورة. حاول مرة أخرى."
+
+msgid "The picture is larger than 5 MB."
+msgstr "حجم الصورة أكبر من 5 ميغابايت."
+
+msgid "There are no active subscribers yet."
+msgstr "لا يوجد مشتركون نشطون بعد."
+
+msgid "These options apply to the whole blog."
+msgstr "تنطبق هذه الخيارات على المدونة بأكملها."
+
+msgid "This e-mail address will no longer receive new articles."
+msgstr "لن يتلقى هذا البريد الإلكتروني مقالات جديدة بعد الآن."
+
+msgid "This file is not a picture."
+msgstr "هذا الملف ليس صورة."
+
+msgid "This link is no longer valid"
+msgstr "هذا الرابط لم يعد صالحًا."
+
+msgid "This translation is already being made."
+msgstr "جارٍ إنشاء هذه الترجمة بالفعل."
+
+msgid "To stop receiving these e-mails, open"
+msgstr "لإيقاف تلقّي هذه الرسائل، افتح"
+
+msgid "Total views"
+msgstr "إجمالي المشاهدات"
+
+msgid "Translate again"
+msgstr "إعادة الترجمة"
+
+msgid "Translate again with AI"
+msgstr "إعادة الترجمة بالذكاء الاصطناعي"
+
+msgid "Translate again?"
+msgstr "هل تريد إعادة الترجمة؟"
+
+msgid "Translate what is missing"
+msgstr "ترجمة الناقص"
+
+msgid "Translated by an administrator"
+msgstr "ترجمه مشرف"
+
+msgid "Translating"
+msgstr "جارٍ الترجمة"
+
+msgid "Translating %(count)s article language(s) in the background."
+msgstr "جارٍ ترجمة المقال إلى %(count)s من اللغات في الخلفية."
+
+msgid "Translating into %(count)s language(s). Refresh in a moment."
+msgstr "جارٍ الترجمة إلى %(count)s من اللغات. حدّث الصفحة بعد لحظات."
+
+msgid "Translation queued. Refresh this page in a moment."
+msgstr "تمت إضافة الترجمة إلى قائمة الانتظار. حدّث هذه الصفحة بعد لحظات."
+
+msgid "Translation saved. Automatic translation will no longer replace it."
+msgstr "تم حفظ الترجمة. لن تستبدلها الترجمة التلقائية بعد الآن."
+
+msgid "Translations are made automatically once an article is published. A translation you write by hand is kept."
+msgstr "تُنشأ الترجمات تلقائيًا بعد نشر المقال، وتبقى الترجمة التي تكتبها يدويًا محفوظة."
+
+msgid "Unpublish"
+msgstr "إلغاء النشر"
+
+msgid "Unsubscribe"
+msgstr "إلغاء الاشتراك"
+
+msgid "Unsubscribe from the blog?"
+msgstr "هل تريد إلغاء الاشتراك في المدونة؟"
+
+msgid "Unsubscribed"
+msgstr "تم إلغاء الاشتراك"
+
+msgid "Updated"
+msgstr "تم التحديث"
+
+msgid "Use a JPG, PNG, WebP or GIF picture."
+msgstr "استخدم صورة بصيغة JPG أو PNG أو WebP أو GIF."
+
+msgid "View"
+msgstr "عرض"
+
+msgid "View on the blog"
+msgstr "عرض في المدونة"
+
+msgid "Waiting"
+msgstr "في الانتظار"
+
+msgid "Write an article"
+msgstr "اكتب مقالًا"
+
+msgid "Written by an administrator"
+msgstr "كتبه مشرف"
+
+msgid "Written in"
+msgstr "كُتب باللغة"
+
+msgid "You are here"
+msgstr "أنت هنا"
+
+msgid "You have been unsubscribed"
+msgstr "تم إلغاء اشتراكك"
+
+msgid "You have not written any articles yet."
+msgstr "لم تكتب أي مقالات بعد."
+
+msgid "You receive this because you subscribed to the Fazakkir blog."
+msgstr "تصلك هذه الرسالة لأنك اشتركت في مدونة Fazakkir."
+
+msgid "You will no longer receive e-mails from the blog."
+msgstr "لن تتلقى رسائل بريد إلكتروني من المدونة بعد الآن."
+
+msgid "You will stop receiving e-mails about new articles."
+msgstr "ستتوقف عن تلقي رسائل البريد الإلكتروني حول المقالات الجديدة."
+
+msgid "Your article is published."
+msgstr "تم نشر مقالك."
+
+msgid "Your article will be signed with your name. An administrator reviews and publishes new articles."
+msgstr "سيُوقَّع مقالك باسمك. يراجع المشرف المقالات الجديدة وينشرها."
+
+msgid "Your email address"
+msgstr "عنوان بريدك الإلكتروني"
+
+msgid "Your message could not be accepted."
+msgstr "تعذّر قبول رسالتك."
+
+msgid "a list item"
+msgstr "عنصر قائمة"
+
+msgid "a numbered item"
+msgstr "عنصر مرقّم"
+
+msgid "a quotation"
+msgstr "اقتباس"
+
+msgid "accept articles from visitors"
+msgstr "قبول المقالات من الزوار"
+
+msgid "address"
+msgstr "عنوان البريد"
+
+msgid "allow comments"
+msgstr "السماح بالتعليقات"
+
+msgid "allow comments on articles"
+msgstr "السماح بالتعليقات على المقالات"
+
+msgid "article"
+msgstr "مقال"
+
+msgid "articles"
+msgstr "مقالات"
+
+msgid "author"
+msgstr "المؤلف"
+
+msgid "blog settings"
+msgstr "إعدادات المدونة"
+
+msgid "bold"
+msgstr "عريض"
+
+msgid "caption"
+msgstr "تعليق توضيحي"
+
+msgid "categories"
+msgstr "الفئات"
+
+msgid "category"
+msgstr "فئة"
+
+msgid "comment"
+msgstr "تعليق"
+
+msgid "content"
+msgstr "المحتوى"
+
+msgid "description"
+msgstr "الوصف"
+
+msgid "display order"
+msgstr "ترتيب العرض"
+
+msgid "email"
+msgstr "البريد الإلكتروني"
+
+msgid "email subscribers automatically when an article is published"
+msgstr "إرسال بريد إلكتروني تلقائيًا إلى المشتركين عند نشر مقال"
+
+msgid "featured"
+msgstr "مميز"
+
+msgid "icon"
+msgstr "الأيقونة"
+
+msgid "italic"
+msgstr "مائل"
+
+msgid "language"
+msgstr "اللغة"
+
+msgid "language of the name"
+msgstr "لغة الاسم"
+
+msgid "link text"
+msgstr "نص الرابط"
+
+msgid "min read"
+msgstr "دقيقة للقراءة"
+
+msgid "name"
+msgstr "الاسم"
+
+msgid "note to the author"
+msgstr "ملاحظة للمؤلف"
+
+msgid "publish date"
+msgstr "تاريخ النشر"
+
+msgid "references"
+msgstr "المراجع"
+
+msgid "signed as"
+msgstr "التوقيع باسم"
+
+msgid "status"
+msgstr "الحالة"
+
+msgid "subscriber"
+msgstr "مشترك"
+
+msgid "summary"
+msgstr "الملخص"
+
+msgid "tags"
+msgstr "الوسوم"
+
+msgid "title"
+msgstr "العنوان"
+
+msgid "translate published articles automatically"
+msgstr "ترجمة المقالات المنشورة تلقائيًا"
+
+msgid "translated names"
+msgstr "الأسماء المترجمة"
+
+msgid "translation"
+msgstr "ترجمة"
+
+msgid "views"
+msgstr "مشاهدات"

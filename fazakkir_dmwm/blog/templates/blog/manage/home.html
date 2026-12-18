@@ -1,0 +1,114 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Blog admin" %} - Fazakkir{% endblock %}
+
+{% block manage_body %}
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-value">{{ stats.published }}</span><span class="stat-label">{% trans "Published" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.pending }}</span><span class="stat-label">{% trans "Awaiting review" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.drafts }}</span><span class="stat-label">{% trans "Drafts" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.views }}</span><span class="stat-label">{% trans "Total views" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.subscribers }}</span><span class="stat-label">{% trans "Subscribers" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.comments }}</span><span class="stat-label">{% trans "Comments to approve" %}</span></div>
+    <div class="stat-card"><span class="stat-value">{{ stats.failed }}</span><span class="stat-label">{% trans "Failed translations" %}</span></div>
+</div>
+
+<div class="bl-actions-row">
+    <form method="post" action="{% url 'blog:manage_translate_all' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% trans "Translate what is missing" %}</button>
+    </form>
+    <a href="{% url 'blog:manage_post_new' %}" class="btn btn-secondary">{% trans "New article" %}</a>
+    <a href="{% url 'admin:blog_post_changelist' %}" class="btn btn-secondary">{% trans "Django admin" %}</a>
+</div>
+
+<div class="dash-panel">
+    <h2>{% trans "Awaiting review" %}</h2>
+    {% if pending_posts %}
+    <div class="bl-table-wrap">
+        <table class="manage-table">
+            <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Signed as" %}</th><th>{% trans "Submitted" %}</th><th></th></tr></thead>
+            <tbody>
+                {% for post in pending_posts %}
+                <tr>
+                    <td><a href="{% url 'blog:manage_post_edit' post.pk %}">{{ post.title }}</a></td>
+                    <td>{{ post.author_label }}</td>
+                    <td>{{ post.updated_at|date:"M j, Y" }}</td>
+                    <td class="bl-actions">
+                        <a href="{% url 'blog:manage_post_edit' post.pk %}">{% trans "Review" %}</a>
+                        <form method="post" action="{% url 'blog:manage_post_action' post.pk 'publish' %}" class="bl-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="bl-link-button">{% trans "Publish" %}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">{% trans "Nothing is waiting for review." %}</p>
+    {% endif %}
+</div>
+
+<div class="dash-panel">
+    <h2>{% trans "Comments to approve" %}</h2>
+    {% if pending_comments %}
+    <div class="bl-table-wrap">
+        <table class="manage-table">
+            <thead><tr><th>{% trans "Comment" %}</th><th>{% trans "Article" %}</th><th></th></tr></thead>
+            <tbody>
+                {% for comment in pending_comments %}
+                <tr>
+                    <td><strong>{{ comment.author_name }}</strong><p>{{ comment.body|truncatechars:160 }}</p></td>
+                    <td><a href="{{ comment.post.get_absolute_url }}">{{ comment.post.title }}</a></td>
+                    <td class="bl-actions">
+                        <form method="post" action="{% url 'blog:manage_comment_action' comment.pk 'approve' %}" class="bl-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="bl-link-button">{% trans "Approve" %}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p><a href="{% url 'blog:manage_comments' %}">{% trans "All comments" %} &rarr;</a></p>
+    {% else %}
+    <p class="muted">{% trans "No comments are waiting." %}</p>
+    {% endif %}
+</div>
+
+<div class="dash-panel">
+    <h2>{% trans "Failed translations" %}</h2>
+    {% if failed %}
+    <ul class="bl-list">
+        {% for row in failed %}
+        <li>
+            <a href="{% url 'blog:manage_translation' row.post.pk row.language %}">{{ row.post.title }}</a>
+            <span class="bl-muted">[{{ row.language|upper }}]</span>
+            <span class="bl-muted">{{ row.error|truncatechars:140 }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">{% trans "Every translation has worked so far." %}</p>
+    {% endif %}
+</div>
+
+<div class="dash-panel">
+    <h2>{% trans "Most viewed" %}</h2>
+    {% if top %}
+    <ol class="bl-rank">
+        {% for post in top %}
+        <li><a href="{% url 'blog:manage_post_edit' post.pk %}">{{ post.title }}</a> <span class="bl-muted">{{ post.views }} {% trans "views" %}</span></li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <p class="muted">{% trans "No articles yet." %}</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -5019,3 +5019,745 @@ msgstr "Las notificaciones del navegador están bloqueadas en este navegador"
 
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Déjalo vacío para usar la primera página del PDF como portada."
+
+# Blog
+msgid "%(count)s article(s) updated."
+msgstr "%(count)s artículo(s) actualizado(s)."
+
+msgid "%(counter)s article"
+msgid_plural "%(counter)s articles"
+msgstr[0] "%(counter)s artículo"
+msgstr[1] "%(counter)s artículos"
+msgstr[2] "%(counter)s artículos"
+
+msgid "A date in the future schedules the article."
+msgstr "Una fecha futura programa la publicación del artículo."
+
+msgid "A new automatic translation replaces the text on this page, including any changes you made by hand."
+msgstr "Una nueva traducción automática reemplaza el texto de esta página, incluidos los cambios hechos a mano."
+
+msgid "A short e-mail when new articles are published. No noise — unsubscribe anytime."
+msgstr "Un correo breve cuando se publiquen artículos nuevos. Sin molestias: puede darse de baja en cualquier momento."
+
+msgid "A translation into this language is being prepared. The original is shown for now."
+msgstr "Se está preparando una traducción a este idioma. Por ahora se muestra el original."
+
+msgid "All articles"
+msgstr "Todos los artículos"
+
+msgid "All comments"
+msgstr "Todos los comentarios"
+
+msgid "An administrator"
+msgstr "Un administrador"
+
+msgid "An emoji shown next to the name."
+msgstr "Un emoji que se muestra junto al nombre."
+
+msgid "Anyone can write an article. An administrator reviews it before it is published."
+msgstr "Cualquiera puede escribir un artículo. Un administrador lo revisa antes de publicarlo."
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Apply to selected"
+msgstr "Aplicar a los seleccionados"
+
+msgid "Approve"
+msgstr "Aprobar"
+
+msgid "Archive"
+msgstr "Archivar"
+
+msgid "Article"
+msgstr "Artículo"
+
+msgid "Article deleted."
+msgstr "Artículo eliminado."
+
+msgid "Article saved."
+msgstr "Artículo guardado."
+
+msgid "Articles"
+msgstr "Artículos"
+
+msgid "Articles by %(name)s"
+msgstr "Artículos de %(name)s"
+
+msgid "Articles you publish here skip the review step."
+msgstr "Los artículos que publique aquí no pasan por la revisión."
+
+msgid "Automatic translation"
+msgstr "Traducción automática"
+
+msgid "Awaiting"
+msgstr "Pendiente"
+
+msgid "Awaiting approval"
+msgstr "Pendiente de aprobación"
+
+msgid "Awaiting review"
+msgstr "Pendiente de revisión"
+
+msgid "Back to articles"
+msgstr "Volver a los artículos"
+
+msgid "Back to the article"
+msgstr "Volver al artículo"
+
+msgid "Back to the blog"
+msgstr "Volver al blog"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid "Blog Admin"
+msgstr "Administración del blog"
+
+msgid "Blog admin"
+msgstr "Administración del blog"
+
+msgid "Blog admin sections"
+msgstr "Secciones de administración del blog"
+
+msgid "Blog settings"
+msgstr "Configuración del blog"
+
+msgid "Category deleted. Its articles are kept without a category."
+msgstr "Categoría eliminada. Sus artículos se conservan sin categoría."
+
+msgid "Category saved."
+msgstr "Categoría guardada."
+
+msgid "Comment approved."
+msgstr "Comentario aprobado."
+
+msgid "Comment deleted."
+msgstr "Comentario eliminado."
+
+msgid "Comment hidden."
+msgstr "Comentario oculto."
+
+msgid "Comments appear after an administrator approves them."
+msgstr "Los comentarios aparecen después de que un administrador los apruebe."
+
+msgid "Comments are closed for this article."
+msgstr "Los comentarios están cerrados para este artículo."
+
+msgid "Comments to approve"
+msgstr "Comentarios por aprobar"
+
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+msgid "Delete article"
+msgstr "Eliminar artículo"
+
+msgid "Delete articles"
+msgstr "Eliminar artículos"
+
+msgid "Delete category"
+msgstr "Eliminar categoría"
+
+msgid "Delete comment"
+msgstr "Eliminar comentario"
+
+msgid "Delete the selected articles?"
+msgstr "¿Eliminar los artículos seleccionados?"
+
+msgid "Delete this article?"
+msgstr "¿Eliminar este artículo?"
+
+msgid "Django admin"
+msgstr "Administrador de Django"
+
+msgid "Download CSV"
+msgstr "Descargar CSV"
+
+msgid "Draft saved. You can finish it later."
+msgstr "Borrador guardado. Puede terminarlo más tarde."
+
+msgid "Drafts"
+msgstr "Borradores"
+
+msgid "Drafts and articles awaiting review are listed here, along with the views of your published articles."
+msgstr "Aquí se muestran los borradores y los artículos pendientes de revisión, junto con las vistas de sus artículos publicados."
+
+msgid "E-mail"
+msgstr "Correo electrónico"
+
+msgid "E-mail subscribers"
+msgstr "Enviar correo a suscriptores"
+
+msgid "E-mail subscribers?"
+msgstr "¿Enviar correo a los suscriptores?"
+
+msgid "Edit category"
+msgstr "Editar categoría"
+
+msgid "Edit in the admin"
+msgstr "Editar en el administrador"
+
+msgid "Edit your article"
+msgstr "Edite su artículo"
+
+msgid "Every active subscriber will receive this article by e-mail."
+msgstr "Todos los suscriptores activos recibirán este artículo por correo electrónico."
+
+msgid "Every published article is already translated."
+msgstr "Todos los artículos publicados ya están traducidos."
+
+msgid "Every translation has worked so far."
+msgstr "Hasta ahora, todas las traducciones han funcionado."
+
+msgid "Every translation is already up to date."
+msgstr "Todas las traducciones ya están al día."
+
+msgid "Explore Knowledge, Discover Wisdom"
+msgstr "Explore el conocimiento, descubra la sabiduría"
+
+msgid "Failed translations"
+msgstr "Traducciones fallidas"
+
+msgid "Fazakkir Blog"
+msgstr "Blog de Fazakkir"
+
+msgid "Feature"
+msgstr "Destacar"
+
+msgid "Featured articles"
+msgstr "Artículos destacados"
+
+msgid "Featured articles updated."
+msgstr "Artículos destacados actualizados."
+
+msgid "Filter comments"
+msgstr "Filtrar comentarios"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "How to format your article"
+msgstr "Cómo dar formato a su artículo"
+
+msgid "In this article"
+msgstr "En este artículo"
+
+msgid "Its articles stay published but lose their category."
+msgstr "Sus artículos siguen publicados, pero pierden su categoría."
+
+msgid "Larger text"
+msgstr "Texto más grande"
+
+msgid "Latest articles from the Fazakkir blog"
+msgstr "Últimos artículos del blog de Fazakkir"
+
+msgid "Leave the summary empty to use the first words of the article."
+msgstr "Deje vacío el resumen para usar las primeras palabras del artículo."
+
+msgid "Made by"
+msgstr "Creado por"
+
+msgid "Most viewed"
+msgstr "Más vistos"
+
+msgid "Move to drafts"
+msgstr "Mover a borradores"
+
+msgid "My articles"
+msgstr "Mis artículos"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Names in other languages"
+msgstr "Nombres en otros idiomas"
+
+msgid "New article"
+msgstr "Nuevo artículo"
+
+msgid "New articles are not accepted at the moment."
+msgstr "Por el momento no se aceptan artículos nuevos."
+
+msgid "New category"
+msgstr "Nueva categoría"
+
+msgid "Newsletter"
+msgstr "Boletín"
+
+msgid "No articles here yet."
+msgstr "Todavía no hay artículos aquí."
+
+msgid "No articles match this yet."
+msgstr "Todavía no hay artículos que coincidan."
+
+msgid "No articles yet."
+msgstr "Todavía no hay artículos."
+
+msgid "No categories yet."
+msgstr "Todavía no hay categorías."
+
+msgid "No comments are waiting."
+msgstr "No hay comentarios pendientes."
+
+msgid "No subscribers yet."
+msgstr "Todavía no hay suscriptores."
+
+msgid "Not started"
+msgstr "Sin iniciar"
+
+msgid "Not translated yet"
+msgstr "Aún sin traducir"
+
+msgid "Nothing here."
+msgstr "No hay nada aquí."
+
+msgid "Nothing is waiting for review."
+msgstr "No hay nada pendiente de revisión."
+
+msgid "Off by default. Subscribers can always be emailed from an article's page."
+msgstr "Desactivado por defecto. Siempre se puede enviar un correo a los suscriptores desde la página de un artículo."
+
+msgid "Oldest"
+msgstr "Más antiguos"
+
+msgid "Once it is published, the article is translated automatically into the other languages of the site."
+msgstr "Una vez publicado, el artículo se traduce automáticamente a los demás idiomas del sitio."
+
+msgid "One reference per line (Quran, Hadith, books, sources)."
+msgstr "Una referencia por línea (Quran, Hadith, libros, fuentes)."
+
+msgid "Open the blog"
+msgstr "Abrir el blog"
+
+msgid "Optional. JPG, PNG, WebP or GIF, up to 5 MB."
+msgstr "Opcional. JPG, PNG, WebP o GIF, de hasta 5 MB."
+
+msgid "Out of date"
+msgstr "Desactualizada"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "Página %(number)s de %(total)s"
+
+msgid "Picture"
+msgstr "Imagen"
+
+msgid "Please check your comment and try again."
+msgstr "Revise su comentario e inténtelo de nuevo."
+
+msgid "Please enter a valid e-mail address."
+msgstr "Introduzca una dirección de correo electrónico válida."
+
+msgid "Post comment"
+msgstr "Publicar comentario"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Preview. This article is not published yet."
+msgstr "Vista previa. Este artículo aún no está publicado."
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Publish"
+msgstr "Publicar"
+
+msgid "Publish the article before sending it to subscribers."
+msgstr "Publique el artículo antes de enviarlo a los suscriptores."
+
+msgid "Published articles can only be changed by an administrator."
+msgstr "Solo un administrador puede modificar los artículos publicados."
+
+msgid "Read the article"
+msgstr "Leer el artículo"
+
+msgid "References"
+msgstr "Referencias"
+
+msgid "Related articles"
+msgstr "Artículos relacionados"
+
+msgid "Remove from featured"
+msgstr "Quitar de destacados"
+
+msgid "Remove the picture"
+msgstr "Quitar la imagen"
+
+msgid "Remove this subscriber?"
+msgstr "¿Eliminar este suscriptor?"
+
+msgid "Removed from featured."
+msgstr "Quitado de destacados."
+
+msgid "Review, publish and translate articles, moderate comments and keep the subscriber list."
+msgstr "Revisar, publicar y traducir artículos, moderar comentarios y mantener la lista de suscriptores."
+
+msgid "Save article"
+msgstr "Guardar artículo"
+
+msgid "Save as draft"
+msgstr "Guardar como borrador"
+
+msgid "Save translation"
+msgstr "Guardar traducción"
+
+msgid "Saved on this device"
+msgstr "Guardado en este dispositivo"
+
+msgid "Search articles"
+msgstr "Buscar artículos"
+
+msgid "Search articles, topics and authors"
+msgstr "Buscar artículos, temas y autores"
+
+msgid "Search by e-mail"
+msgstr "Buscar por correo electrónico"
+
+msgid "Search by title or author"
+msgstr "Buscar por título o autor"
+
+msgid "Section title"
+msgstr "Título de la sección"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Send back to review"
+msgstr "Devolver a revisión"
+
+msgid "Send e-mails"
+msgstr "Enviar correos"
+
+msgid "Sending to %(count)s subscriber(s)."
+msgstr "Enviando a %(count)s suscriptor(es)."
+
+msgid "Separate tags with commas."
+msgstr "Separe las etiquetas con comas."
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Settings saved."
+msgstr "Configuración guardada."
+
+msgid "Share what you know"
+msgstr "Comparta lo que sabe"
+
+msgid "Show the original article"
+msgstr "Mostrar el artículo original"
+
+msgid "Shown on cards. Leave empty to use the first words of the article."
+msgstr "Se muestra en las tarjetas. Deje este campo vacío para usar las primeras palabras del artículo."
+
+msgid "Signed as"
+msgstr "Firmado como"
+
+msgid "Smaller text"
+msgstr "Texto más pequeño"
+
+msgid "Status changed to %(status)s."
+msgstr "Estado cambiado a %(status)s."
+
+msgid "Submit for review"
+msgstr "Enviar a revisión"
+
+msgid "Submitted"
+msgstr "Enviado"
+
+msgid "Subscribe"
+msgstr "Suscribirse"
+
+msgid "Subscribed"
+msgstr "Suscrito"
+
+msgid "Subscriber removed."
+msgstr "Suscriptor eliminado."
+
+msgid "Subscribers"
+msgstr "Suscriptores"
+
+msgid "Text size"
+msgstr "Tamaño del texto"
+
+msgid "Thank you. An administrator will review your article before it is published."
+msgstr "Gracias. Un administrador revisará su artículo antes de que se publique."
+
+msgid "Thank you. You will receive an e-mail when new articles are published."
+msgstr "Gracias. Recibirá un correo cuando se publiquen artículos nuevos."
+
+msgid "Thank you. Your comment will appear once an administrator has approved it."
+msgstr "Gracias. Su comentario aparecerá cuando un administrador lo apruebe."
+
+msgid "The article is too long (100,000 characters at most)."
+msgstr "El artículo es demasiado largo (100.000 caracteres como máximo)."
+
+msgid "The article, its translations and its views will be removed. This cannot be undone."
+msgstr "Se eliminarán el artículo, sus traducciones y sus vistas. Esta acción no se puede deshacer."
+
+msgid "The articles, their translations and their views will be removed. This cannot be undone."
+msgstr "Se eliminarán los artículos, sus traducciones y sus vistas. Esta acción no se puede deshacer."
+
+msgid "The comment will be removed for good."
+msgstr "El comentario se eliminará de forma definitiva."
+
+msgid "The name is translated into the other languages automatically."
+msgstr "El nombre se traduce automáticamente a los demás idiomas."
+
+msgid "The name shown under the article."
+msgstr "El nombre que se muestra debajo del artículo."
+
+msgid "The original article has changed since this translation was made."
+msgstr "El artículo original ha cambiado desde que se hizo esta traducción."
+
+msgid "The picture could not be saved. Try again."
+msgstr "No se pudo guardar la imagen. Inténtelo de nuevo."
+
+msgid "The picture is larger than 5 MB."
+msgstr "La imagen supera los 5 MB."
+
+msgid "There are no active subscribers yet."
+msgstr "Todavía no hay suscriptores activos."
+
+msgid "These options apply to the whole blog."
+msgstr "Estas opciones se aplican a todo el blog."
+
+msgid "This e-mail address will no longer receive new articles."
+msgstr "Esta dirección de correo electrónico ya no recibirá artículos nuevos."
+
+msgid "This file is not a picture."
+msgstr "Este archivo no es una imagen."
+
+msgid "This link is no longer valid"
+msgstr "Este enlace ya no es válido"
+
+msgid "This translation is already being made."
+msgstr "Esta traducción ya está en curso."
+
+msgid "To stop receiving these e-mails, open"
+msgstr "Para dejar de recibir estos correos, abra"
+
+msgid "Total views"
+msgstr "Vistas totales"
+
+msgid "Translate again"
+msgstr "Traducir de nuevo"
+
+msgid "Translate again with AI"
+msgstr "Traducir de nuevo con IA"
+
+msgid "Translate again?"
+msgstr "¿Traducir de nuevo?"
+
+msgid "Translate what is missing"
+msgstr "Traducir lo que falta"
+
+msgid "Translated by an administrator"
+msgstr "Traducido por un administrador"
+
+msgid "Translating"
+msgstr "Traduciendo"
+
+msgid "Translating %(count)s article language(s) in the background."
+msgstr "Traduciendo el artículo a %(count)s idioma(s) en segundo plano."
+
+msgid "Translating into %(count)s language(s). Refresh in a moment."
+msgstr "Traduciendo a %(count)s idioma(s). Actualice la página en un momento."
+
+msgid "Translation queued. Refresh this page in a moment."
+msgstr "Traducción en cola. Actualice esta página en un momento."
+
+msgid "Translation saved. Automatic translation will no longer replace it."
+msgstr "Traducción guardada. La traducción automática ya no la reemplazará."
+
+msgid "Translations are made automatically once an article is published. A translation you write by hand is kept."
+msgstr "Las traducciones se hacen automáticamente una vez publicado un artículo. Una traducción escrita a mano se conserva."
+
+msgid "Unpublish"
+msgstr "Despublicar"
+
+msgid "Unsubscribe"
+msgstr "Darse de baja"
+
+msgid "Unsubscribe from the blog?"
+msgstr "¿Darse de baja del blog?"
+
+msgid "Unsubscribed"
+msgstr "Dado de baja"
+
+msgid "Updated"
+msgstr "Actualizado"
+
+msgid "Use a JPG, PNG, WebP or GIF picture."
+msgstr "Use una imagen JPG, PNG, WebP o GIF."
+
+msgid "View on the blog"
+msgstr "Ver en el blog"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "Write an article"
+msgstr "Escribir un artículo"
+
+msgid "Written by an administrator"
+msgstr "Escrito por un administrador"
+
+msgid "Written in"
+msgstr "Escrito en"
+
+msgid "You are here"
+msgstr "Está aquí"
+
+msgid "You have been unsubscribed"
+msgstr "Se ha dado de baja"
+
+msgid "You have not written any articles yet."
+msgstr "Todavía no ha escrito ningún artículo."
+
+msgid "You receive this because you subscribed to the Fazakkir blog."
+msgstr "Recibe este correo porque se suscribió al blog de Fazakkir."
+
+msgid "You will no longer receive e-mails from the blog."
+msgstr "Ya no recibirá correos del blog."
+
+msgid "You will stop receiving e-mails about new articles."
+msgstr "Dejará de recibir correos sobre artículos nuevos."
+
+msgid "Your article is published."
+msgstr "Su artículo está publicado."
+
+msgid "Your article will be signed with your name. An administrator reviews and publishes new articles."
+msgstr "Su artículo se firmará con su nombre. Un administrador revisa y publica los artículos nuevos."
+
+msgid "Your email address"
+msgstr "Su correo electrónico"
+
+msgid "Your message could not be accepted."
+msgstr "No se pudo aceptar su mensaje."
+
+msgid "a list item"
+msgstr "un elemento de lista"
+
+msgid "a numbered item"
+msgstr "un elemento numerado"
+
+msgid "a quotation"
+msgstr "una cita"
+
+msgid "accept articles from visitors"
+msgstr "aceptar artículos de visitantes"
+
+msgid "address"
+msgstr "dirección"
+
+msgid "allow comments"
+msgstr "permitir comentarios"
+
+msgid "allow comments on articles"
+msgstr "permitir comentarios en los artículos"
+
+msgid "article"
+msgstr "artículo"
+
+msgid "articles"
+msgstr "artículos"
+
+msgid "author"
+msgstr "autor"
+
+msgid "blog settings"
+msgstr "configuración del blog"
+
+msgid "bold"
+msgstr "negrita"
+
+msgid "caption"
+msgstr "leyenda"
+
+msgid "categories"
+msgstr "categorías"
+
+msgid "category"
+msgstr "categoría"
+
+msgid "comment"
+msgstr "comentario"
+
+msgid "content"
+msgstr "contenido"
+
+msgid "description"
+msgstr "descripción"
+
+msgid "display order"
+msgstr "orden de visualización"
+
+msgid "email"
+msgstr "correo electrónico"
+
+msgid "email subscribers automatically when an article is published"
+msgstr "enviar automáticamente un correo a los suscriptores cuando se publique un artículo"
+
+msgid "featured"
+msgstr "destacado"
+
+msgid "icon"
+msgstr "icono"
+
+msgid "italic"
+msgstr "cursiva"
+
+msgid "language"
+msgstr "idioma"
+
+msgid "language of the name"
+msgstr "idioma del nombre"
+
+msgid "link text"
+msgstr "texto del enlace"
+
+msgid "min read"
+msgstr "min de lectura"
+
+msgid "name"
+msgstr "nombre"
+
+msgid "note to the author"
+msgstr "nota para el autor"
+
+msgid "publish date"
+msgstr "fecha de publicación"
+
+msgid "references"
+msgstr "referencias"
+
+msgid "signed as"
+msgstr "firmado como"
+
+msgid "status"
+msgstr "estado"
+
+msgid "subscriber"
+msgstr "suscriptor"
+
+msgid "summary"
+msgstr "resumen"
+
+msgid "tags"
+msgstr "etiquetas"
+
+msgid "title"
+msgstr "título"
+
+msgid "translate published articles automatically"
+msgstr "traducir automáticamente los artículos publicados"
+
+msgid "translated names"
+msgstr "nombres traducidos"
+
+msgid "translation"
+msgstr "traducción"
+
+msgid "views"
+msgstr "vistas"

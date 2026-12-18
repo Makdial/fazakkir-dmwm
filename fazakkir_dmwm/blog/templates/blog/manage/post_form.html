@@ -1,0 +1,107 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if post %}{{ post.title }}{% else %}{% trans "New article" %}{% endif %} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_heading %}{% if post %}{{ post.title|truncatechars:90 }}{% else %}{% trans "New article" %}{% endif %}{% endblock %}
+
+{% block manage_intro %}{% if post %}<span class="bl-status bl-status-{{ post.status }}">{{ post.get_status_display }}</span> &middot; {{ post.views }} {% trans "views" %}{% else %}{% trans "Articles you publish here skip the review step." %}{% endif %}{% endblock %}
+
+{% block manage_body %}
+{% if post %}
+<div class="bl-action-bar">
+    {% if post.status != "published" %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'publish' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-primary">{% trans "Publish" %}</button>
+    </form>
+    {% endif %}
+    {% if post.status != "pending" and post.status != "published" %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'pending' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% trans "Send back to review" %}</button>
+    </form>
+    {% endif %}
+    {% if post.status == "published" %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'draft' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% trans "Unpublish" %}</button>
+    </form>
+    {% endif %}
+    {% if post.status != "archived" %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'archive' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% trans "Archive" %}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk post.is_featured|yesno:'unfeature,feature' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% if post.is_featured %}{% trans "Remove from featured" %}{% else %}{% trans "Feature" %}{% endif %}</button>
+    </form>
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'translate' %}" class="bl-inline">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% trans "Translate what is missing" %}</button>
+    </form>
+    {% if post.is_public %}
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'notify' %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'E-mail subscribers?' %}" data-confirm-message="{% trans 'Every active subscriber will receive this article by e-mail.' %}" data-confirm-label="{% trans 'Send e-mails' %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary">{% trans "E-mail subscribers" %}</button>
+    </form>
+    {% endif %}
+    <a href="{{ post.get_absolute_url }}" class="btn btn-secondary" target="_blank" rel="noopener">{% if post.is_public %}{% trans "View on the blog" %}{% else %}{% trans "Preview" %}{% endif %}</a>
+    <form method="post" action="{% url 'blog:manage_post_action' post.pk 'delete' %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'Delete this article?' %}" data-confirm-message="{% trans 'The article, its translations and its views will be removed. This cannot be undone.' %}" data-confirm-label="{% trans 'Delete article' %}">
+        {% csrf_token %}
+        <button type="submit" class="bl-danger">{% trans "Delete" %}</button>
+    </form>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="bl-form bl-form-wide">
+    {% csrf_token %}
+    {% if post and post.cover_key %}
+    <img class="bl-thumb" src="{{ post.cover_url }}" alt="">
+    {% endif %}
+    {% include "blog/_form_fields.html" %}
+    <div class="bl-form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Save article" %}</button>
+        <a href="{% url 'blog:manage_posts' %}" class="btn btn-secondary">{% trans "Back to articles" %}</a>
+    </div>
+</form>
+
+{% if post %}
+<section class="dash-panel bl-translations">
+    <h2>{% trans "Translations" %}</h2>
+    <p class="section-subtitle">{% trans "Translations are made automatically once an article is published. A translation you write by hand is kept." %}</p>
+    <div class="bl-table-wrap">
+        <table class="manage-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Language" %}</th>
+                    <th scope="col">{% trans "Status" %}</th>
+                    <th scope="col">{% trans "Made by" %}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in translation_rows %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>
+                        <span class="bl-state bl-state-{{ item.state }}">
+                            {% if item.state == "ready" %}{% trans "Ready" %}{% elif item.state == "working" %}{% trans "Translating" %}{% elif item.state == "failed" %}{% trans "Failed" %}{% else %}{% trans "Not started" %}{% endif %}
+                        </span>
+                        {% if item.outdated %}<span class="bl-tag">{% trans "Out of date" %}</span>{% endif %}
+                        {% if item.row.error %}<p class="bl-error">{{ item.row.error|truncatechars:160 }}</p>{% endif %}
+                    </td>
+                    <td>
+                        {% if item.row.is_manual %}{% trans "An administrator" %}{% elif item.row.provider %}{{ item.row.provider }}{% else %}&mdash;{% endif %}
+                    </td>
+                    <td class="bl-actions"><a href="{% url 'blog:manage_translation' post.pk item.code %}">{% trans "Review" %}</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

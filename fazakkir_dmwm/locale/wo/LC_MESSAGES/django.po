@@ -3315,3 +3315,753 @@ msgstr "Notification yi tëj nañu ci navigateur bi"
 
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Jàppal ko neex ngir jàpp xët bu njëkk bu PDF nooni kaw."
+
+# Blog
+msgid "%(count)s article(s) updated."
+msgstr "%(count)s article soppi nañu."
+
+msgid "%(counter)s article"
+msgid_plural "%(counter)s articles"
+msgstr[0] "%(counter)s article"
+msgstr[1] "%(counter)s article yi"
+
+msgid "A date in the future schedules the article."
+msgstr "Benn date bu ci ëllëg dina feeñal article bi."
+
+msgid "A new automatic translation replaces the text on this page, including any changes you made by hand."
+msgstr "Tekki bu bees bu automatic dina dëddu texte bi ci page bi, ak soppi yépp yi nga def ci loxo."
+
+msgid "A short e-mail when new articles are published. No noise — unsubscribe anytime."
+msgstr "Imel bu gàtt bu article yu bees yi feeñ. Amul bruit — desabonne bu nekk."
+
+msgid "A translation into this language is being prepared. The original is shown for now."
+msgstr "Tekki ci làkk bii di waajal. Original bi di wone léegi."
+
+msgid "All articles"
+msgstr "Article yépp"
+
+msgid "All comments"
+msgstr "Commentaire yépp"
+
+msgid "An administrator"
+msgstr "Benn administrateur"
+
+msgid "An emoji shown next to the name."
+msgstr "Emoji bu wone ci wetu tudd bi."
+
+msgid "Anyone can write an article. An administrator reviews it before it is published."
+msgstr "Kenn mën na bind benn article. Benn administrateur di ko seetaan laata feeñal."
+
+msgid "Apply"
+msgstr "Jëfandikoo"
+
+msgid "Apply to selected"
+msgstr "Jëfandikoo ci yi ñu tànnal"
+
+msgid "Approve"
+msgstr "Nangu"
+
+msgid "Archive"
+msgstr "Arsiw"
+
+msgid "Article"
+msgstr "Article"
+
+msgid "Article deleted."
+msgstr "Article bi fucc na."
+
+msgid "Article saved."
+msgstr "Article bi könn na."
+
+msgid "Articles"
+msgstr "Article yi"
+
+msgid "Articles by %(name)s"
+msgstr "Article yi %(name)s bind."
+
+msgid "Articles you publish here skip the review step."
+msgstr "Article yi ngay feeñal fii dinañ bàyyi seetaan bi."
+
+msgid "Automatic translation"
+msgstr "Tekki automatic"
+
+msgid "Awaiting"
+msgstr "Di xaar"
+
+msgid "Awaiting approval"
+msgstr "Di xaar nangu"
+
+msgid "Awaiting review"
+msgstr "Di xaar seetaan"
+
+msgid "Back to articles"
+msgstr "Dellu ci article yi"
+
+msgid "Back to the article"
+msgstr "Dellu ci article bi"
+
+msgid "Back to the blog"
+msgstr "Dellu ci blog bi"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid "Blog Admin"
+msgstr "Admin Blog"
+
+msgid "Blog admin"
+msgstr "Admin blog"
+
+msgid "Blog admin sections"
+msgstr "Rubriques admin blog"
+
+msgid "Blog settings"
+msgstr "Paramètres blog bi"
+
+msgid "Bookmark"
+msgstr "Signet"
+
+msgid "Category deleted. Its articles are kept without a category."
+msgstr "Kategori bi fucc na. Article yi dinañ denc te amul kategori."
+
+msgid "Category saved."
+msgstr "Kategori bi könn na."
+
+msgid "Comment approved."
+msgstr "Commentaire bi nangu na."
+
+msgid "Comment deleted."
+msgstr "Commentaire bi fucc na."
+
+msgid "Comment hidden."
+msgstr "Commentaire bi tëj na."
+
+msgid "Comments appear after an administrator approves them."
+msgstr "Commentaire yi dinañ feeñ ba noppi benn administrateur nangu leen."
+
+msgid "Comments are closed for this article."
+msgstr "Commentaire yi tëju na ci article bii."
+
+msgid "Comments to approve"
+msgstr "Commentaire yi ngir nangu"
+
+msgid "Copy link"
+msgstr "Koppi link bi"
+
+msgid "Delete article"
+msgstr "Fucc article bi"
+
+msgid "Delete articles"
+msgstr "Fucc article yi"
+
+msgid "Delete category"
+msgstr "Fucc kategori bi"
+
+msgid "Delete comment"
+msgstr "Fucc commentaire bi"
+
+msgid "Delete the selected articles?"
+msgstr "Ndax bëgg nga fucc article yi ñu tànnal?"
+
+msgid "Delete this article?"
+msgstr "Ndax bëgg nga fucc article bi?"
+
+msgid "Django admin"
+msgstr "Admin Django"
+
+msgid "Download CSV"
+msgstr "Yees CSV"
+
+msgid "Draft saved. You can finish it later."
+msgstr "Brouillon bi könn na. Mën nga ko jeexal ci ëllëg."
+
+msgid "Drafts"
+msgstr "Brouillon yi"
+
+msgid "Drafts and articles awaiting review are listed here, along with the views of your published articles."
+msgstr "Fii lay wone brouillon yi ak article yi di xaar seetaan, ak looku article yi nga feeñal."
+
+msgid "E-mail"
+msgstr "Imel"
+
+msgid "E-mail subscribers"
+msgstr "Abonné yi ci imel"
+
+msgid "E-mail subscribers?"
+msgstr "Ndax yónee imel ci abonné yi?"
+
+msgid "Edit category"
+msgstr "Soppi kategori bi"
+
+msgid "Edit in the admin"
+msgstr "Soppi ci admin bi"
+
+msgid "Edit your article"
+msgstr "Soppi sa article"
+
+msgid "Every active subscriber will receive this article by e-mail."
+msgstr "Abonné yépp yi sax dinañ jot article bii ci imel."
+
+msgid "Every published article is already translated."
+msgstr "Article yi feeñ yépp tekki nañu leen."
+
+msgid "Every translation has worked so far."
+msgstr "Tekki yépp dañu liggéey ba tey."
+
+msgid "Every translation is already up to date."
+msgstr "Tekki yépp dañu nekk ci bees bi."
+
+msgid "Explore Knowledge, Discover Wisdom"
+msgstr "Seet xam, Gis xel"
+
+msgid "Failed translations"
+msgstr "Tekki yi defaamu"
+
+msgid "Fazakkir Blog"
+msgstr "Blog Fazakkir"
+
+msgid "Feature"
+msgstr "Tànn ci kanam"
+
+msgid "Featured articles"
+msgstr "Article yi ñu tànn ci kanam"
+
+msgid "Featured articles updated."
+msgstr "Article yi ñu tànn ci kanam soppi nañu."
+
+msgid "Filter comments"
+msgstr "Filtre commentaire yi"
+
+msgid "Hide"
+msgstr "Tëj"
+
+msgid "How to format your article"
+msgstr "Naka nga mën a defar sa article"
+
+msgid "In this article"
+msgstr "Ci article bi"
+
+msgid "Its articles stay published but lose their category."
+msgstr "Article yi dinañ feeñ waaye dinañ dindi seen kategori."
+
+msgid "Larger text"
+msgstr "Texte bu mag"
+
+msgid "Latest articles from the Fazakkir blog"
+msgstr "Article yu mujj ci blog Fazakkir"
+
+msgid "Leave the summary empty to use the first words of the article."
+msgstr "Bàyyi résumé bi fanaan ngir jëfandikoo baat yi njëkk ci article bi."
+
+msgid "Made by"
+msgstr "Defar ci"
+
+msgid "Most viewed"
+msgstr "Yu gën a xool"
+
+msgid "Move to drafts"
+msgstr "Yóbbu ci brouillon yi"
+
+msgid "My articles"
+msgstr "Sama article yi"
+
+msgid "Name"
+msgstr "Tudd"
+
+msgid "Names in other languages"
+msgstr "Tudd yi ci yeneen làkk yi"
+
+msgid "New article"
+msgstr "Article bu bees"
+
+msgid "New articles are not accepted at the moment."
+msgstr "Article yu bees yi dootul nangu léegi."
+
+msgid "New category"
+msgstr "Kategori bu bees"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "No articles here yet."
+msgstr "Article yi ngun defreen fii."
+
+msgid "No articles match this yet."
+msgstr "Amul article bu dëppoo ak lii ba léegi."
+
+msgid "No articles yet."
+msgstr "Article yi ngun defreen."
+
+msgid "No categories yet."
+msgstr "Kategori yi ngun defreen."
+
+msgid "No comments are waiting."
+msgstr "Amul commentaire bu di xaar."
+
+msgid "No subscribers yet."
+msgstr "Abonné yi ngun defreen."
+
+msgid "Not started"
+msgstr "Dootul tambali"
+
+msgid "Not translated yet"
+msgstr "Tekkiwul ba léegi"
+
+msgid "Nothing here."
+msgstr "Amul dara fii."
+
+msgid "Nothing is waiting for review."
+msgstr "Amul dara di xaar seetaan."
+
+msgid "Off by default. Subscribers can always be emailed from an article's page."
+msgstr "Tëju ci kanam. Abonné yi mën nañu yónee imel ci xët article bi bés bu nekk."
+
+msgid "Oldest"
+msgstr "Yu njëkk"
+
+msgid "Once it is published, the article is translated automatically into the other languages of the site."
+msgstr "Su feeñal na, article bi dinañ tekki automatic ci yeneen làkk yi ci site bi."
+
+msgid "One reference per line (Quran, Hadith, books, sources)."
+msgstr "Benn référence ci benn rëdd (Quran, Hadith, téere yi, sources)."
+
+msgid "Open the blog"
+msgstr "Ubbi blog bi"
+
+msgid "Optional. JPG, PNG, WebP or GIF, up to 5 MB."
+msgstr "Optional. JPG, PNG, WebP walla GIF, ba 5 MB."
+
+msgid "Out of date"
+msgstr "Dafa yàgg"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "Xët %(number)s ci %(total)s"
+
+msgid "Picture"
+msgstr "Foto"
+
+msgid "Please check your comment and try again."
+msgstr "Seetal sa commentaire te jéemaatal."
+
+msgid "Please enter a valid e-mail address."
+msgstr "Mbati adresse imel bu jub."
+
+msgid "Post comment"
+msgstr "Yónee commentaire bi"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Preview. This article is not published yet."
+msgstr "Aperçu. Article bi dootu feeñ ba léegi."
+
+msgid "Print"
+msgstr "Imprimer"
+
+msgid "Publish"
+msgstr "Feeñal"
+
+msgid "Publish the article before sending it to subscribers."
+msgstr "Feeñal article bi laata nga ko yónee ci abonné yi."
+
+msgid "Published articles can only be changed by an administrator."
+msgstr "Article yi feeñ, benn administrateur rekk mën na leen soppi."
+
+msgid "Read the article"
+msgstr "Jàng article bi"
+
+msgid "References"
+msgstr "Références"
+
+msgid "Related articles"
+msgstr "Article yi ni mel"
+
+msgid "Remove from featured"
+msgstr "Jéem ci article yi ci kanam"
+
+msgid "Remove the picture"
+msgstr "Jéem foto bi"
+
+msgid "Remove this subscriber?"
+msgstr "Ndax bëgg nga jéem abonné bii?"
+
+msgid "Removed from featured."
+msgstr "Jéem na ci article yi ci kanam."
+
+msgid "Review"
+msgstr "Seetaan"
+
+msgid "Review, publish and translate articles, moderate comments and keep the subscriber list."
+msgstr "Seetaan, feeñal ak tekki article yi, seetaan commentaire yi, te denc listi abonné yi."
+
+msgid "Save article"
+msgstr "Kön article bi"
+
+msgid "Save as draft"
+msgstr "Kön ci brouillon"
+
+msgid "Save translation"
+msgstr "Kön tekki bi"
+
+msgid "Saved on this device"
+msgstr "Könn na ci appareil bii"
+
+msgid "Search articles"
+msgstr "Seet article yi"
+
+msgid "Search articles, topics and authors"
+msgstr "Seet article yi, mbir yi ak auteur yi."
+
+msgid "Search by e-mail"
+msgstr "Seet ci imel"
+
+msgid "Search by title or author"
+msgstr "Seet ci titre wala auteur"
+
+msgid "Section title"
+msgstr "Titre rubrique bi"
+
+msgid "Select all"
+msgstr "Tànnal yépp"
+
+msgid "Send back to review"
+msgstr "Dellu ci seetaan"
+
+msgid "Send e-mails"
+msgstr "Yónee imel yi"
+
+msgid "Sending to %(count)s subscriber(s)."
+msgstr "Di yónee ci %(count)s abonné."
+
+msgid "Separate tags with commas."
+msgstr "Séparé tags yi ak virgules."
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Settings saved."
+msgstr "Paramètres yi könn nañu."
+
+msgid "Share what you know"
+msgstr "Bolli li nga xam"
+
+msgid "Show the original article"
+msgstr "Wone article original bi"
+
+msgid "Shown on cards. Leave empty to use the first words of the article."
+msgstr "Wone ci karte yi. Bàyyi fanaan ngir jëfandikoo baat yi njëkk ci article bi."
+
+msgid "Signed as"
+msgstr "Bind ci tudd"
+
+msgid "Smaller text"
+msgstr "Texte bu ndaw"
+
+msgid "Status changed to %(status)s."
+msgstr "État soppi na ba %(status)s."
+
+msgid "Submit for review"
+msgstr "Yónee ngir seetaan"
+
+msgid "Submitted"
+msgstr "Yónee na"
+
+msgid "Subscribe"
+msgstr "Abonne"
+
+msgid "Subscribed"
+msgstr "Abonné na"
+
+msgid "Subscriber removed."
+msgstr "Abonné bi jéem na."
+
+msgid "Subscribers"
+msgstr "Abonné yi"
+
+msgid "Text size"
+msgstr "Taay texte bi"
+
+msgid "Thank you. An administrator will review your article before it is published."
+msgstr "Jërëjëf. Benn administrateur dina seetaan sa article laata feeñal ko."
+
+msgid "Thank you. You will receive an e-mail when new articles are published."
+msgstr "Jërëjëf. Dinga jot imel bu article yu bees yi feeñ."
+
+msgid "Thank you. Your comment will appear once an administrator has approved it."
+msgstr "Jërëjëf. Sa commentaire dina feeñ bu benn administrateur nangu ko."
+
+msgid "The article is too long (100,000 characters at most)."
+msgstr "Article bi yaatu na lool (maximum 100,000 caractère)."
+
+msgid "The article, its translations and its views will be removed. This cannot be undone."
+msgstr "Article bi, tekki yi ak looku yi dinañ fucc. Loolu mënul dellu."
+
+msgid "The articles, their translations and their views will be removed. This cannot be undone."
+msgstr "Article yi, seen tekki yi ak seen looku yi dinañ fucc. Loolu mënul dellu."
+
+msgid "The comment will be removed for good."
+msgstr "Commentaire bi dinañ fucc, te mënul dellu."
+
+msgid "The name is translated into the other languages automatically."
+msgstr "Tudd bi dinañ tekki ci yeneen làkk yi automatic."
+
+msgid "The name shown under the article."
+msgstr "Tudd bi wone ci suufu article bi."
+
+msgid "The original article has changed since this translation was made."
+msgstr "Article original bi soppi na ba tekki bi defar."
+
+msgid "The picture could not be saved. Try again."
+msgstr "Manuñu könn foto bi. Jéemaatalaat."
+
+msgid "The picture is larger than 5 MB."
+msgstr "Foto bi gën na 5 MB."
+
+msgid "There are no active subscribers yet."
+msgstr "Amul abonné bu sax ba léegi."
+
+msgid "These options apply to the whole blog."
+msgstr "Tànnaale yii jëfandikoo ci blog bi yépp."
+
+msgid "This e-mail address will no longer receive new articles."
+msgstr "Imel bii dootul jot article yu bees."
+
+msgid "This file is not a picture."
+msgstr "Fiye bii du foto."
+
+msgid "This link is no longer valid"
+msgstr "Link bii dootul jëfandikoo"
+
+msgid "This translation is already being made."
+msgstr "Tekki bii di defar léegi."
+
+msgid "To stop receiving these e-mails, open"
+msgstr "Ngir jeex jot imel yii, ubbi"
+
+msgid "Total views"
+msgstr "Looku yépp"
+
+msgid "Translate again"
+msgstr "Tekki bu bees"
+
+msgid "Translate again with AI"
+msgstr "Tekki bu bees ak IA"
+
+msgid "Translate again?"
+msgstr "Ndax bëgg nga tekki bu bees?"
+
+msgid "Translate what is missing"
+msgstr "Tekki li amul"
+
+msgid "Translated by an administrator"
+msgstr "Tekki bi defar ko benn administrateur"
+
+msgid "Translating"
+msgstr "Di tekki"
+
+msgid "Translating %(count)s article language(s) in the background."
+msgstr "Di tekki article bi ci %(count)s làkk ci arrière-plan."
+
+msgid "Translating into %(count)s language(s). Refresh in a moment."
+msgstr "Di tekki ci %(count)s làkk. Rafraîchir ci tuuti."
+
+msgid "Translation queued. Refresh this page in a moment."
+msgstr "Tekki bi ci tolluwaay bi na. Rafraîchir page bi ci tuuti."
+
+msgid "Translation saved. Automatic translation will no longer replace it."
+msgstr "Tekki bi könn na. Tekki automatic dootul dëddu ko."
+
+msgid "Translations are made automatically once an article is published. A translation you write by hand is kept."
+msgstr "Tekki yi di defar automatic bu article bi feeñ na. Tekki bu nga bind ci loxo dinañ ko denc."
+
+msgid "Unpublish"
+msgstr "Tëj feeñal"
+
+msgid "Unsubscribe"
+msgstr "Desabonne"
+
+msgid "Unsubscribe from the blog?"
+msgstr "Ndax bëgg nga desabonne ci blog bi?"
+
+msgid "Unsubscribed"
+msgstr "Desabonné na"
+
+msgid "Updated"
+msgstr "Soppi na"
+
+msgid "Use a JPG, PNG, WebP or GIF picture."
+msgstr "Jëfandikoo foto JPG, PNG, WebP walla GIF."
+
+msgid "View"
+msgstr "Xool"
+
+msgid "View on the blog"
+msgstr "Xool ci blog bi"
+
+msgid "Waiting"
+msgstr "Di xaar"
+
+msgid "Write an article"
+msgstr "Bind benn article"
+
+msgid "Written by an administrator"
+msgstr "Benn administrateur bind na ko"
+
+msgid "Written in"
+msgstr "Bind ci"
+
+msgid "You are here"
+msgstr "Yow nga fi"
+
+msgid "You have been unsubscribed"
+msgstr "Nga desabonné na"
+
+msgid "You have not written any articles yet."
+msgstr "Dootu nga bind benn article ba léegi."
+
+msgid "You receive this because you subscribed to the Fazakkir blog."
+msgstr "Nga jot lii lu tax nga abonné ci blog Fazakkir."
+
+msgid "You will no longer receive e-mails from the blog."
+msgstr "Nga dootul jot imel yi ci blog bi."
+
+msgid "You will stop receiving e-mails about new articles."
+msgstr "Nga dootul jot imel yi ci article yu bees yi."
+
+msgid "Your article is published."
+msgstr "Sa article feeñ na."
+
+msgid "Your article will be signed with your name. An administrator reviews and publishes new articles."
+msgstr "Sa article dina bind ci sa tudd. Benn administrateur di seetaan te feeñal article yu bees yi."
+
+msgid "Your email address"
+msgstr "Sa adresse imel"
+
+msgid "Your message could not be accepted."
+msgstr "Manuñu nangu sa bataaxal."
+
+msgid "a list item"
+msgstr "benn élément ci liste"
+
+msgid "a numbered item"
+msgstr "benn élément numéroté"
+
+msgid "a quotation"
+msgstr "benn citation"
+
+msgid "accept articles from visitors"
+msgstr "nangu article yi ci gàll yi"
+
+msgid "address"
+msgstr "adresse"
+
+msgid "allow comments"
+msgstr "nangu commentaire yi"
+
+msgid "allow comments on articles"
+msgstr "nangu commentaire yi ci article yi"
+
+msgid "article"
+msgstr "article"
+
+msgid "articles"
+msgstr "article yi"
+
+msgid "author"
+msgstr "auteur"
+
+msgid "blog settings"
+msgstr "paramètres blog bi"
+
+msgid "bold"
+msgstr "gras"
+
+msgid "caption"
+msgstr "legende"
+
+msgid "categories"
+msgstr "kategori yi"
+
+msgid "category"
+msgstr "kategori"
+
+msgid "comment"
+msgstr "commentaire"
+
+msgid "content"
+msgstr "contenu"
+
+msgid "description"
+msgstr "baygal"
+
+msgid "display order"
+msgstr "tolluwaay bu feeñ"
+
+msgid "email"
+msgstr "imel"
+
+msgid "email subscribers automatically when an article is published"
+msgstr "yónee imel ci abonné yi automatic bu article bi feeñ"
+
+msgid "featured"
+msgstr "ci kanam"
+
+msgid "icon"
+msgstr "icône"
+
+msgid "italic"
+msgstr "italique"
+
+msgid "language"
+msgstr "kan"
+
+msgid "language of the name"
+msgstr "Làkk bu tudd bi"
+
+msgid "link text"
+msgstr "texte link"
+
+msgid "min read"
+msgstr "min jàng"
+
+msgid "name"
+msgstr "tudd"
+
+msgid "note to the author"
+msgstr "note bu ñu yónee auteur bi"
+
+msgid "publish date"
+msgstr "date bu feeñal"
+
+msgid "references"
+msgstr "références"
+
+msgid "signed as"
+msgstr "bind ci tudd"
+
+msgid "status"
+msgstr "État"
+
+msgid "subscriber"
+msgstr "abonné"
+
+msgid "summary"
+msgstr "résumé"
+
+msgid "tags"
+msgstr "tags"
+
+msgid "title"
+msgstr "titre"
+
+msgid "translate published articles automatically"
+msgstr "tekki article yi feeñ automatic"
+
+msgid "translated names"
+msgstr "tudd yi ñu tekki"
+
+msgid "translation"
+msgstr "tekki"
+
+msgid "views"
+msgstr "looku"

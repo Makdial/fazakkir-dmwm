@@ -1,0 +1,50 @@
+{% extends "blog/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My articles" %} - Fazakkir{% endblock %}
+
+{% block body %}
+<div class="bl-narrow">
+    <header class="bl-page-head bl-page-head-row">
+        <div>
+            <h1>{% trans "My articles" %}</h1>
+            <p class="bl-muted">{% trans "Drafts and articles awaiting review are listed here, along with the views of your published articles." %}</p>
+        </div>
+        <a href="{% url 'blog:write' %}" class="btn btn-primary">{% trans "Write an article" %}</a>
+    </header>
+
+    {% if posts %}
+    <div class="bl-table-wrap">
+        <table class="bl-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Title" %}</th>
+                    <th scope="col">{% trans "Status" %}</th>
+                    <th scope="col">{% trans "Views" %}</th>
+                    <th scope="col">{% trans "Updated" %}</th>
+                    <th scope="col"><span class="bl-visually-hidden">{% trans "Actions" %}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>{{ post.title }}</td>
+                    <td><span class="bl-status bl-status-{{ post.status }}">{{ post.get_status_display }}</span></td>
+                    <td>{{ post.views }}</td>
+                    <td>{{ post.updated_at|date:"M j, Y" }}</td>
+                    <td class="bl-actions">
+                        {% if post.is_public %}<a href="{{ post.get_absolute_url }}">{% trans "View" %}</a>{% endif %}
+                        {% if post.status == "draft" or post.status == "pending" %}<a href="{% url 'blog:edit_own' post.pk %}">{% trans "Edit" %}</a>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="bl-empty">
+        <p>{% trans "You have not written any articles yet." %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

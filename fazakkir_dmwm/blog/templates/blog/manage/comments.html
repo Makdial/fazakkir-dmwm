@@ -1,0 +1,63 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Comments" %} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_body %}
+<nav class="bl-segment" aria-label="{% trans 'Filter comments' %}">
+    <a href="?state=pending" class="{% if state == 'pending' %}is-active{% endif %}">{% trans "Awaiting approval" %}</a>
+    <a href="?state=approved" class="{% if state == 'approved' %}is-active{% endif %}">{% trans "Approved" %}</a>
+    <a href="?state=all" class="{% if state == 'all' %}is-active{% endif %}">{% trans "All" %}</a>
+</nav>
+
+<div class="bl-table-wrap">
+    <table class="manage-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Comment" %}</th>
+                <th scope="col">{% trans "Article" %}</th>
+                <th scope="col">{% trans "Date" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col"><span class="bl-visually-hidden">{% trans "Actions" %}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comment in page %}
+            <tr>
+                <td><strong>{{ comment.author_name }}</strong><p>{{ comment.body|linebreaksbr }}</p></td>
+                <td><a href="{{ comment.post.get_absolute_url }}">{{ comment.post.title }}</a></td>
+                <td>{{ comment.created_at|date:"M j, Y H:i" }}</td>
+                <td>
+                    {% if comment.is_approved %}
+                    <span class="bl-status bl-status-published">{% trans "Approved" %}</span>
+                    {% else %}
+                    <span class="bl-status bl-status-pending">{% trans "Awaiting" %}</span>
+                    {% endif %}
+                </td>
+                <td class="bl-actions">
+                    {% if not comment.is_approved %}
+                    <form method="post" action="{% url 'blog:manage_comment_action' comment.pk 'approve' %}" class="bl-inline">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="bl-link-button">{% trans "Approve" %}</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'blog:manage_comment_action' comment.pk 'reject' %}" class="bl-inline">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="bl-link-button">{% trans "Hide" %}</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'blog:manage_comment_action' comment.pk 'delete' %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'Delete this comment?' %}" data-confirm-message="{% trans 'The comment will be removed for good.' %}" data-confirm-label="{% trans 'Delete comment' %}">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="bl-danger">{% trans "Delete" %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="muted">{% trans "Nothing here." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include "blog/_pager.html" %}
+{% endblock %}

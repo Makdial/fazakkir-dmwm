@@ -1,0 +1,161 @@
+{% extends "blog/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ text.title }} - Fazakkir{% endblock %}
+{% block meta_description %}{{ text.excerpt }}{% endblock %}
+{% block og_description %}{{ text.excerpt }}{% endblock %}
+{% block twitter_description %}{{ text.excerpt }}{% endblock %}
+
+{% block body %}
+<article class="bl-article" lang="{{ text.language }}"{% if text.language == "ar" %} dir="rtl"{% endif %} data-bl-article>
+    <nav class="bl-crumbs" aria-label="{% trans 'You are here' %}">
+        <a href="{% url 'blog:index' %}">{% trans "Blog" %}</a>
+        {% if post.category_id %}
+        <span aria-hidden="true">&rsaquo;</span>
+        <a href="{{ post.category.get_absolute_url }}">{{ category_label }}</a>
+        {% endif %}
+    </nav>
+
+    {% if not post.is_public %}
+    <div class="bl-notice bl-notice-warn" role="status">
+        {% trans "Preview. This article is not published yet." %} <strong>{{ post.get_status_display }}</strong>
+    </div>
+    {% endif %}
+
+    {% if translating %}
+    <div class="bl-notice" role="status" data-bl-translating>
+        {% trans "A translation into this language is being prepared. The original is shown for now." %}
+    </div>
+    {% endif %}
+
+    <header class="bl-article-head">
+        <h1 class="bl-article-title">{{ text.title }}</h1>
+        {% if text.excerpt %}<p class="bl-article-excerpt">{{ text.excerpt }}</p>{% endif %}
+        <p class="bl-byline">
+            <span>{% if post.author_id %}<a href="{% url 'blog:author' post.author.username %}">{{ post.author_label }}</a>{% else %}{{ post.author_label }}{% endif %}</span>
+            <span>{{ post.published_at|default:post.created_at|date:"M j, Y" }}</span>
+            <span>{{ reading_minutes }} {% trans "min read" %}</span>
+            <span>{{ post.views }} {% trans "views" %}</span>
+            {% if translation_note == "manual" %}
+            <span class="bl-tag">{% trans "Translated by an administrator" %}</span>
+            {% elif translation_note %}
+            <span class="bl-tag">{% trans "Automatic translation" %}</span>
+            {% endif %}
+        </p>
+    </header>
+
+    <div class="bl-toolbar bl-article-tools">
+        <div class="bl-lang-switch" role="group" aria-label="{% trans 'Language' %}">
+            {% for option in language_options %}
+                {% if option.state == "ready" %}
+                <a href="{{ option.url }}" class="bl-lang{% if option.active %} is-active{% endif %}" hreflang="{{ option.code }}" lang="{{ option.code }}" title="{{ option.name }}"{% if option.active %} aria-current="true"{% endif %}>{{ option.code|upper }}</a>
+                {% elif option.state == "working" %}
+                <span class="bl-lang is-working" lang="{{ option.code }}" title="{% trans 'Translating' %}">{{ option.code|upper }}&hellip;</span>
+                {% else %}
+                <span class="bl-lang is-off" lang="{{ option.code }}" title="{% trans 'Not translated yet' %}">{{ option.code|upper }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="bl-tools">
+            <div class="bl-size" role="group" aria-label="{% trans 'Text size' %}">
+                <button type="button" class="bl-tool" data-bl-size="-1" aria-label="{% trans 'Smaller text' %}">A&minus;</button>
+                <button type="button" class="bl-tool" data-bl-size="1" aria-label="{% trans 'Larger text' %}">A+</button>
+            </div>
+            <button type="button" class="bl-tool" data-bl-copy="{{ share_url }}" data-bl-copied="{% trans 'Link copied' %}">{% trans "Copy link" %}</button>
+            <details class="bl-share">
+                <summary class="bl-tool">{% trans "Share" %}</summary>
+                <div class="bl-share-menu">
+                    <a href="https://wa.me/?text={{ text.title|urlencode:'' }}%20{{ share_url|urlencode:'' }}" target="_blank" rel="noopener">WhatsApp</a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" target="_blank" rel="noopener">Facebook</a>
+                    <a href="https://twitter.com/intent/tweet?url={{ share_url|urlencode:'' }}&amp;text={{ text.title|urlencode:'' }}" target="_blank" rel="noopener">X</a>
+                    <a href="mailto:?subject={{ text.title|urlencode:'' }}&amp;body={{ share_url|urlencode:'' }}">{% trans "E-mail" %}</a>
+                </div>
+            </details>
+            <button type="button" class="bl-tool" data-bl-print>{% trans "Print" %}</button>
+            <button type="button" class="bl-tool" data-bl-bookmark data-bl-url="{{ post.get_absolute_url }}" data-bl-title="{{ text.title }}" data-bl-saved-label="{% trans 'Saved' %}" aria-pressed="false">{% trans "Bookmark" %}</button>
+        </div>
+    </div>
+
+    {% if post.cover_key %}
+    <figure class="bl-cover">
+        <img src="{{ post.cover_url }}" alt="{{ text.title }}">
+    </figure>
+    {% endif %}
+
+    {% if headings %}
+    <nav class="bl-toc" aria-label="{% trans 'In this article' %}">
+        <p class="bl-toc-title">{% trans "In this article" %}</p>
+        <ol>
+            {% for anchor, label, level in headings %}
+            <li class="bl-toc-{{ level }}"><a href="#{{ anchor }}">{{ label }}</a></li>
+            {% endfor %}
+        </ol>
+    </nav>
+    {% endif %}
+
+    <div class="bl-body" data-bl-body>{{ body_html|safe }}</div>
+
+    {% if references %}
+    <section class="bl-refs">
+        <h2>{% trans "References" %}</h2>
+        <ul>
+            {% for reference in references %}<li>{{ reference }}</li>{% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if tags %}
+    <ul class="bl-tags" aria-label="{% trans 'Tags' %}">
+        {% for tag in tags %}<li class="bl-tag">#{{ tag }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if can_manage or can_edit_own %}
+    <footer class="bl-article-foot">
+        {% if can_manage %}<a class="btn btn-secondary" href="{% url 'blog:manage_post_edit' post.pk %}">{% trans "Edit in the admin" %}</a>{% endif %}
+        {% if can_edit_own %}<a class="btn btn-secondary" href="{% url 'blog:edit_own' post.pk %}">{% trans "Edit" %}</a>{% endif %}
+    </footer>
+    {% endif %}
+</article>
+
+<div class="bl-article-after">
+    <section class="bl-comments" id="comments">
+        <h2 class="bl-section-title">{% trans "Comments" %}</h2>
+        {% for comment in comments %}
+        <div class="bl-comment">
+            <p class="bl-comment-head"><strong>{{ comment.author_name }}</strong> <span class="bl-muted">{{ comment.created_at|date:"M j, Y" }}</span></p>
+            <p class="bl-comment-body">{{ comment.body|linebreaksbr }}</p>
+        </div>
+        {% empty %}
+        <p class="bl-muted">{% trans "No comments yet." %}</p>
+        {% endfor %}
+
+        {% if comments_open %}
+        <form method="post" action="{% url 'blog:comment' post.slug %}" class="bl-comment-form">
+            {% csrf_token %}
+            {% include "blog/_form_fields.html" with form=comment_form %}
+            <p class="bl-muted">{% trans "Comments appear after an administrator approves them." %}</p>
+            <button type="submit" class="btn btn-primary">{% trans "Post comment" %}</button>
+        </form>
+        {% else %}
+        <p class="bl-muted">{% trans "Comments are closed for this article." %}</p>
+        {% endif %}
+    </section>
+
+    {% if related %}
+    <section class="bl-section">
+        <h2 class="bl-section-title">{% trans "Related articles" %}</h2>
+        <div class="bl-grid">
+            {% for post, text, category_name in related %}
+            {% include "blog/_card.html" %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="bl-panel bl-subscribe-wide">
+        {% include "blog/_subscribe.html" %}
+    </section>
+</div>
+{% endblock %}

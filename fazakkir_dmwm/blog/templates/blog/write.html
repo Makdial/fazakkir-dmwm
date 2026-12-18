@@ -1,0 +1,41 @@
+{% extends "blog/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if post %}{% trans "Edit your article" %}{% else %}{% trans "Write an article" %}{% endif %} - Fazakkir{% endblock %}
+
+{% block body %}
+<div class="bl-narrow">
+    <header class="bl-page-head">
+        <h1>{% if post %}{% trans "Edit your article" %}{% else %}{% trans "Write an article" %}{% endif %}</h1>
+        <p class="bl-muted">{% trans "Your article will be signed with your name. An administrator reviews and publishes new articles." %}</p>
+        <p class="bl-muted">{% trans "Once it is published, the article is translated automatically into the other languages of the site." %}</p>
+    </header>
+
+    <details class="bl-help">
+        <summary>{% trans "How to format your article" %}</summary>
+        <ul>
+            <li><code>## {% trans "Section title" %}</code></li>
+            <li><code>**{% trans "bold" %}**</code> &middot; <code>*{% trans "italic" %}*</code></li>
+            <li><code>[{% trans "link text" %}](https://...)</code></li>
+            <li><code>- {% trans "a list item" %}</code> &middot; <code>1. {% trans "a numbered item" %}</code></li>
+            <li><code>&gt; {% trans "a quotation" %}</code></li>
+            <li><code>![{% trans "caption" %}](https://...)</code></li>
+        </ul>
+        <p class="bl-muted">{% trans "Leave the summary empty to use the first words of the article." %}</p>
+    </details>
+
+    <form method="post" enctype="multipart/form-data" class="bl-form">
+        {% csrf_token %}
+        {% if post and post.cover_key %}
+        <img class="bl-thumb" src="{{ post.cover_url }}" alt="">
+        {% endif %}
+        {% include "blog/_form_fields.html" %}
+        <div class="bl-form-actions">
+            <button type="submit" name="action" value="submit" class="btn btn-primary">
+                {% if staff %}{% trans "Publish" %}{% else %}{% trans "Submit for review" %}{% endif %}
+            </button>
+            <button type="submit" name="action" value="draft" class="btn btn-secondary">{% trans "Save as draft" %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

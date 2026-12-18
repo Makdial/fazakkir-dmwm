@@ -35,6 +35,7 @@ urlpatterns = [
     path('', include('videos.urls')),
     path('shorts/', include('shorts.urls')),
     path('library/', include('library.urls')),
+    path('blog/', include('blog.urls')),
 ]
 # Serve the locally generated demo media while recording the walkthrough
 # videos. In production the media is served by Cloudflare R2, not Django.

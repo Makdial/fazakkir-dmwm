@@ -1,0 +1,13 @@
+{% load i18n %}
+{% with name=request.resolver_match.url_name %}
+<nav class="bl-tabs" aria-label="{% trans 'Blog admin sections' %}">
+    <a href="{% url 'blog:manage_home' %}" class="bl-tab{% if name == 'manage_home' %} is-active{% endif %}">{% trans "Overview" %}</a>
+    <a href="{% url 'blog:manage_posts' %}" class="bl-tab{% if name == 'manage_posts' or name == 'manage_post_edit' or name == 'manage_translation' %} is-active{% endif %}">{% trans "Articles" %}</a>
+    <a href="{% url 'blog:manage_post_new' %}" class="bl-tab{% if name == 'manage_post_new' %} is-active{% endif %}">{% trans "New article" %}</a>
+    <a href="{% url 'blog:manage_comments' %}" class="bl-tab{% if name == 'manage_comments' %} is-active{% endif %}">{% trans "Comments" %}</a>
+    <a href="{% url 'blog:manage_categories' %}" class="bl-tab{% if name == 'manage_categories' or name == 'manage_category_new' or name == 'manage_category_edit' %} is-active{% endif %}">{% trans "Categories" %}</a>
+    <a href="{% url 'blog:manage_subscribers' %}" class="bl-tab{% if name == 'manage_subscribers' %} is-active{% endif %}">{% trans "Subscribers" %}</a>
+    <a href="{% url 'blog:manage_settings' %}" class="bl-tab{% if name == 'manage_settings' %} is-active{% endif %}">{% trans "Settings" %}</a>
+    <a href="{% url 'blog:index' %}" class="bl-tab bl-tab-end">{% trans "Open the blog" %} &rarr;</a>
+</nav>
+{% endwith %}

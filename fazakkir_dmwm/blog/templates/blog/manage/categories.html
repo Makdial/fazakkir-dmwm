@@ -1,0 +1,49 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Categories" %} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_body %}
+<div class="bl-actions-row">
+    <a href="{% url 'blog:manage_category_new' %}" class="btn btn-primary">{% trans "New category" %}</a>
+</div>
+
+<div class="bl-table-wrap">
+    <table class="manage-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Name" %}</th>
+                <th scope="col">{% trans "Written in" %}</th>
+                <th scope="col">{% trans "Names in other languages" %}</th>
+                <th scope="col">{% trans "Articles" %}</th>
+                <th scope="col"><span class="bl-visually-hidden">{% trans "Actions" %}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <td><span aria-hidden="true">{{ category.icon }}</span> {{ category.name }}<div class="bl-muted">/{{ category.slug }}</div></td>
+                <td>{{ category.language|upper }}</td>
+                <td>
+                    {% for code, value in category.names.items %}
+                    <span class="bl-tag" lang="{{ code }}">{{ code|upper }}: {{ value }}</span>
+                    {% empty %}
+                    <span class="bl-muted">{% trans "Not translated yet" %}</span>
+                    {% endfor %}
+                </td>
+                <td>{{ category.total }}</td>
+                <td class="bl-actions">
+                    <a href="{% url 'blog:manage_category_edit' category.pk %}">{% trans "Edit" %}</a>
+                    <form method="post" action="{% url 'blog:manage_category_delete' category.pk %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'Delete this category?' %}" data-confirm-message="{% trans 'Its articles stay published but lose their category.' %}" data-confirm-label="{% trans 'Delete category' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="bl-danger">{% trans "Delete" %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="muted">{% trans "No categories yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

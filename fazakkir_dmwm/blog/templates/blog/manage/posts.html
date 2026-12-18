@@ -1,0 +1,76 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Articles" %} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_body %}
+<form method="get" class="bl-filters">
+    <input type="search" name="q" value="{{ query }}" class="form-input" placeholder="{% trans 'Search by title or author' %}" aria-label="{% trans 'Search' %}">
+    <select name="status" class="form-input" aria-label="{% trans 'Status' %}">
+        <option value="">{% trans "All statuses" %}</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">{% trans "Filter" %}</button>
+</form>
+
+<form method="post" action="{% url 'blog:manage_posts_bulk' %}" data-bl-bulk data-delete-title="{% trans 'Delete the selected articles?' %}" data-delete-message="{% trans 'The articles, their translations and their views will be removed. This cannot be undone.' %}" data-delete-label="{% trans 'Delete articles' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="bl-table-wrap">
+        <table class="manage-table">
+            <thead>
+                <tr>
+                    <th scope="col"><input type="checkbox" data-bl-check-all aria-label="{% trans 'Select all' %}"></th>
+                    <th scope="col">{% trans "Title" %}</th>
+                    <th scope="col">{% trans "Status" %}</th>
+                    <th scope="col">{% trans "Translations" %}</th>
+                    <th scope="col">{% trans "Views" %}</th>
+                    <th scope="col">{% trans "Updated" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post, progress in rows %}
+                <tr>
+                    <td><input type="checkbox" name="ids" value="{{ post.pk }}" aria-label="{{ post.title }}"></td>
+                    <td>
+                        <a href="{% url 'blog:manage_post_edit' post.pk %}">{{ post.title }}</a>
+                        {% if post.is_featured %}<span class="bl-tag">&#9733; {% trans "Featured" %}</span>{% endif %}
+                        <div class="bl-muted">{{ post.author_label }}{% if post.category %} &middot; {{ post.category.name }}{% endif %}</div>
+                    </td>
+                    <td><span class="bl-status bl-status-{{ post.status }}">{{ post.get_status_display }}</span></td>
+                    <td class="bl-langs">
+                        {% for item in progress %}
+                        <a class="bl-state bl-state-{{ item.state }}" href="{% url 'blog:manage_translation' post.pk item.code %}" title="{{ item.name }}: {{ item.state }}">{{ item.code|upper }}</a>
+                        {% endfor %}
+                    </td>
+                    <td>{{ post.views }}</td>
+                    <td>{{ post.updated_at|date:"M j, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="muted">{% trans "No articles here yet." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if rows %}
+    <div class="bl-bulk-bar">
+        <label class="bl-visually-hidden" for="bl-bulk-action">{% trans "Action" %}</label>
+        <select id="bl-bulk-action" name="action" class="form-input">
+            <option value="publish">{% trans "Publish" %}</option>
+            <option value="pending">{% trans "Send back to review" %}</option>
+            <option value="draft">{% trans "Move to drafts" %}</option>
+            <option value="archive">{% trans "Archive" %}</option>
+            <option value="feature">{% trans "Feature" %}</option>
+            <option value="unfeature">{% trans "Remove from featured" %}</option>
+            <option value="translate">{% trans "Translate what is missing" %}</option>
+            <option value="delete">{% trans "Delete" %}</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">{% trans "Apply to selected" %}</button>
+    </div>
+    {% endif %}
+</form>
+
+{% include "blog/_pager.html" %}
+{% endblock %}

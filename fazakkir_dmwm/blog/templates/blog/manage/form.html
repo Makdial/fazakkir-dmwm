@@ -1,0 +1,19 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_heading %}{{ title }}{% endblock %}
+
+{% block manage_intro %}{{ intro }}{% endblock %}
+
+{% block manage_body %}
+<form method="post" class="bl-form bl-form-wide">
+    {% csrf_token %}
+    {% include "blog/_form_fields.html" %}
+    <div class="bl-form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        <a href="{{ back }}" class="btn btn-secondary">{% trans "Back" %}</a>
+    </div>
+</form>
+{% endblock %}

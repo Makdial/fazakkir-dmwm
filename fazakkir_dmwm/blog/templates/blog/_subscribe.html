@@ -1,0 +1,15 @@
+{% load i18n %}
+<section class="bl-panel bl-subscribe" id="newsletter">
+    <h2 class="bl-panel-title">{% trans "Newsletter" %}</h2>
+    <p class="bl-muted">{% trans "A short e-mail when new articles are published. No noise — unsubscribe anytime." %}</p>
+    <form method="post" action="{% url 'blog:subscribe' %}" class="bl-subscribe-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {{ subscribe_form.website }}
+        <label class="bl-visually-hidden" for="bl-subscribe-email">{% trans "Email" %}</label>
+        <input id="bl-subscribe-email" class="form-input" type="email" name="email" required maxlength="254" placeholder="{% trans 'Your email address' %}">
+        <label class="bl-visually-hidden" for="{{ subscribe_form.language.id_for_label }}">{% trans "Language" %}</label>
+        {{ subscribe_form.language }}
+        <button type="submit" class="btn btn-primary">{% trans "Subscribe" %}</button>
+    </form>
+</section>

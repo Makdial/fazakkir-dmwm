@@ -1,0 +1,23 @@
+{% extends "blog/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Newsletter" %} - Fazakkir{% endblock %}
+
+{% block body %}
+<div class="bl-narrow bl-center">
+    {% if done %}
+    <h1>{% trans "You have been unsubscribed" %}</h1>
+    <p class="bl-muted">{% trans "You will no longer receive e-mails from the blog." %}</p>
+    {% elif valid %}
+    <h1>{% trans "Unsubscribe from the blog?" %}</h1>
+    <p class="bl-muted">{% trans "You will stop receiving e-mails about new articles." %}</p>
+    <form method="post" action="{% url 'blog:unsubscribe' token %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% trans "Unsubscribe" %}</button>
+    </form>
+    {% else %}
+    <h1>{% trans "This link is no longer valid" %}</h1>
+    {% endif %}
+    <p><a href="{% url 'blog:index' %}">{% trans "Back to the blog" %}</a></p>
+</div>
+{% endblock %}

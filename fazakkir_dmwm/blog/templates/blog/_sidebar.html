@@ -1,0 +1,29 @@
+{% load i18n %}
+<section class="bl-panel">
+    <h2 class="bl-panel-title">{% trans "Most read" %}</h2>
+    {% if most_read %}
+    <ol class="bl-rank">
+        {% for post, text, category_name in most_read %}
+        <li>
+            <a href="{{ post.get_absolute_url }}" lang="{{ text.language }}">{{ text.title }}</a>
+            <span class="bl-muted">{{ post.views }} {% trans "views" %}</span>
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <p class="bl-muted">{% trans "No articles yet." %}</p>
+    {% endif %}
+</section>
+
+<section class="bl-panel" data-bl-saved hidden>
+    <h2 class="bl-panel-title">{% trans "Saved on this device" %}</h2>
+    <ol class="bl-rank" data-bl-saved-list></ol>
+</section>
+
+<section class="bl-panel">
+    <h2 class="bl-panel-title">{% trans "Share what you know" %}</h2>
+    <p class="bl-muted">{% trans "Anyone can write an article. An administrator reviews it before it is published." %}</p>
+    <a href="{% url 'blog:write' %}" class="btn btn-primary">{% trans "Write an article" %}</a>
+</section>
+
+{% include "blog/_subscribe.html" %}

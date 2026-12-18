@@ -1,0 +1,52 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Subscribers" %} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_body %}
+<form method="get" class="bl-filters">
+    <input type="search" name="q" value="{{ query }}" class="form-input" placeholder="{% trans 'Search by e-mail' %}" aria-label="{% trans 'Search by e-mail' %}">
+    <button type="submit" class="btn btn-secondary">{% trans "Search" %}</button>
+    <a href="?export=csv" class="btn btn-secondary">{% trans "Download CSV" %}</a>
+</form>
+
+<div class="bl-table-wrap">
+    <table class="manage-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "E-mail" %}</th>
+                <th scope="col">{% trans "Language" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col">{% trans "Subscribed" %}</th>
+                <th scope="col"><span class="bl-visually-hidden">{% trans "Actions" %}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subscriber in page %}
+            <tr>
+                <td>{{ subscriber.email }}</td>
+                <td>{{ subscriber.language|upper }}</td>
+                <td>
+                    {% if subscriber.is_active %}
+                    <span class="bl-status bl-status-published">{% trans "Subscribed" %}</span>
+                    {% else %}
+                    <span class="bl-status bl-status-archived">{% trans "Unsubscribed" %}</span>
+                    {% endif %}
+                </td>
+                <td>{{ subscriber.created_at|date:"M j, Y" }}</td>
+                <td class="bl-actions">
+                    <form method="post" action="{% url 'blog:manage_subscriber_delete' subscriber.pk %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'Remove this subscriber?' %}" data-confirm-message="{% trans 'This e-mail address will no longer receive new articles.' %}" data-confirm-label="{% trans 'Remove' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="bl-danger">{% trans "Remove" %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="muted">{% trans "No subscribers yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include "blog/_pager.html" %}
+{% endblock %}

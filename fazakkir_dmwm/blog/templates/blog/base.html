@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'blog/css/blog.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'blog/js/blog.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+{% block hero %}{% endblock %}
+<div class="bl-page">
+    {% block top %}{% endblock %}
+    {% block body %}{% endblock %}
+</div>
+{% endblock %}

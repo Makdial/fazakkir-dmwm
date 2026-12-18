@@ -1,0 +1,24 @@
+{% load i18n %}
+<article class="bl-card{% if feature %} bl-card-feature{% endif %}" lang="{{ text.language }}"{% if text.language == "ar" %} dir="rtl"{% endif %}>
+    <a class="bl-card-media" href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if post.cover_key %}
+        <img src="{{ post.cover_url }}" alt="" loading="lazy">
+        {% else %}
+        <span class="bl-card-placeholder">{{ post.category.icon|default:"📚" }}</span>
+        {% endif %}
+    </a>
+    <div class="bl-card-body">
+        <p class="bl-card-meta">
+            {% if category_name %}<span class="bl-tag">{{ post.category.icon }} {{ category_name }}</span>{% endif %}
+            {% if text.translated %}<span class="bl-tag bl-tag-soft">{{ text.language|upper }}</span>{% endif %}
+        </p>
+        <h3 class="bl-card-title"><a href="{{ post.get_absolute_url }}">{{ text.title }}</a></h3>
+        <p class="bl-card-excerpt">{{ text.excerpt }}</p>
+        <p class="bl-card-foot">
+            <span>{{ post.author_label }}</span>
+            <span>{{ post.published_at|date:"M j, Y" }}</span>
+            <span>{{ post.reading_minutes }} {% trans "min read" %}</span>
+            <span>{{ post.views }} {% trans "views" %}</span>
+        </p>
+    </div>
+</article>

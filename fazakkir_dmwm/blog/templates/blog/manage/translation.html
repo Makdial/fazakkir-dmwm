@@ -1,0 +1,45 @@
+{% extends "blog/manage/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ language_name }} - {{ post.title }} - {% trans "Blog admin" %}{% endblock %}
+
+{% block manage_heading %}{% trans "Translation" %}: {{ language_name }}{% endblock %}
+
+{% block manage_intro %}{{ post.title }}{% endblock %}
+
+{% block manage_body %}
+<div class="bl-action-bar">
+    <span class="bl-state bl-state-{{ state }}">
+        {% if state == "ready" %}{% trans "Ready" %}{% elif state == "working" %}{% trans "Translating" %}{% elif state == "failed" %}{% trans "Failed" %}{% else %}{% trans "Not started" %}{% endif %}
+    </span>
+    {% if row.is_manual %}<span class="bl-tag">{% trans "Written by an administrator" %}</span>{% endif %}
+    {% if row.provider %}<span class="bl-muted">{% trans "Made by" %}: {{ row.provider }}</span>{% endif %}
+    {% if row.translated_at %}<span class="bl-muted">{{ row.translated_at|date:"M j, Y H:i" }}</span>{% endif %}
+    <a href="{{ back }}" class="btn btn-secondary">{% trans "Back to the article" %}</a>
+</div>
+
+{% if row.error %}<p class="bl-error">{{ row.error }}</p>{% endif %}
+{% if row.source_hash and row.source_hash != post.source_hash %}
+<p class="bl-notice bl-notice-warn">{% trans "The original article has changed since this translation was made." %}</p>
+{% endif %}
+
+<details class="bl-source">
+    <summary>{% trans "Show the original article" %} ({{ post.language|upper }})</summary>
+    <h3 lang="{{ post.language }}">{{ post.title }}</h3>
+    <div class="bl-body" lang="{{ post.language }}">{{ source_html|safe }}</div>
+</details>
+
+<form method="post" class="bl-form bl-form-wide">
+    {% csrf_token %}
+    {% include "blog/_form_fields.html" %}
+    <div class="bl-form-actions">
+        <button type="submit" name="action" value="save" class="btn btn-primary">{% trans "Save translation" %}</button>
+    </div>
+</form>
+
+<form method="post" action="{% url 'blog:manage_translation' post.pk language %}" class="bl-inline" data-confirm data-confirm-title="{% trans 'Translate again?' %}" data-confirm-message="{% trans 'A new automatic translation replaces the text on this page, including any changes you made by hand.' %}" data-confirm-label="{% trans 'Translate again' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="retranslate">
+    <button type="submit" class="btn btn-secondary">{% trans "Translate again with AI" %}</button>
+</form>
+{% endblock %}

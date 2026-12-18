@@ -142,6 +142,7 @@
                 <li><a href="{% url 'shorts:list' %}" class="nav-link">{% trans "Shorts" %}</a></li>
                 <li><a href="{% url 'videos:orator_list' %}" class="nav-link">{% trans "Orators" %}</a></li>
                 <li><a href="{% url 'videos:ask' %}" class="nav-link">{% trans "Ask DMWM" %}</a></li>
+                <li><a href="{% url 'blog:index' %}" class="nav-link">{% trans "Blog" %}</a></li>
                 {% if user.is_authenticated %}
                     <li><a href="{% if can_read %}{% url 'dashboard:messages' %}{% else %}{% url 'messaging:inbox' %}{% endif %}" class="nav-link" data-messages-link>{% trans "Messages" %}{% if unread_messages %}<span class="nav-messages-count" data-unread-badge>{{ unread_messages }}</span>{% endif %}</a></li>
                 {% endif %}
@@ -157,6 +158,7 @@
                         <li><a href="{% url 'videos:offline' %}" class="nav-link">{% trans "Offline" %}</a></li>
                         <li><a href="{% url 'videos:my_notes' %}" class="nav-link">{% trans "Notes" %}</a></li>
                         <li><a href="{% url 'videos:my_activity' %}" class="nav-link">{% trans "Activity" %}</a></li>
+                        {% if can_write %}<li><a href="{% url 'blog:manage_home' %}" class="nav-link">{% trans "Blog Admin" %}</a></li>{% endif %}
                     </ul>
                 </details></li>
 

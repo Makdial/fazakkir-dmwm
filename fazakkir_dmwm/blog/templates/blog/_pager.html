@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if prev_url or next_url %}
+<nav class="bl-pager" aria-label="{% trans 'Pages' %}">
+    {% if prev_url %}<a class="btn btn-secondary" href="{{ prev_url }}">&larr; {% trans "Previous" %}</a>{% endif %}
+    <span class="bl-muted">{% blocktrans with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}</span>
+    {% if next_url %}<a class="btn btn-secondary" href="{{ next_url }}">{% trans "Next" %} &rarr;</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,100 @@
+{% extends "blog/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ heading }} - Fazakkir{% endblock %}
+{% block meta_description %}{{ intro|default:heading }}{% endblock %}
+
+{% block hero %}
+{% if is_index %}
+<section class="bl-hero">
+    <div class="bl-hero-inner">
+        <h1 class="bl-hero-title">{{ heading }}</h1>
+        <p class="bl-hero-sub">{{ intro }}</p>
+        <form class="bl-search" method="get" action="{{ request.path }}" role="search">
+            <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Search articles, topics and authors' %}" aria-label="{% trans 'Search articles' %}">
+            <button type="submit" class="btn btn-primary">{% trans "Search" %}</button>
+        </form>
+        <div class="bl-hero-actions">
+            <a href="{% url 'blog:write' %}" class="btn btn-primary">{% trans "Write an article" %}</a>
+            <a href="{% url 'blog:my_articles' %}" class="btn btn-secondary">{% trans "My articles" %}</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block top %}
+{% if not is_index %}
+<header class="bl-page-head">
+    <h1>{{ heading }}</h1>
+    {% if intro %}<p class="bl-muted">{{ intro }}</p>{% endif %}
+    <div class="bl-page-links">
+        <a href="{% url 'blog:index' %}">{% trans "All articles" %}</a>
+        <a href="{% if feed_url %}{{ feed_url }}{% else %}{% url 'blog:feed' %}{% endif %}">RSS</a>
+        {% if author_user %}<span class="bl-muted">{% trans "Author" %}</span>{% endif %}
+    </div>
+</header>
+{% endif %}
+
+<nav class="bl-chips" aria-label="{% trans 'Categories' %}">
+    <a href="{% url 'blog:index' %}" class="bl-chip{% if not category and not author_user %} is-active{% endif %}">{% trans "All" %}</a>
+    {% for item, label, total in categories %}
+    <a href="{{ item.get_absolute_url }}" class="bl-chip{% if category == item %} is-active{% endif %}">
+        <span aria-hidden="true">{{ item.icon }}</span> {{ label }} <span class="bl-chip-count">{{ total }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+{% if is_index and featured %}
+<section class="bl-section">
+    <h2 class="bl-section-title">{% trans "Featured articles" %}</h2>
+    <div class="bl-featured">
+        {% for post, text, category_name in featured %}
+        {% include "blog/_card.html" with feature=True %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="bl-layout">
+    <div class="bl-main">
+        <div class="bl-toolbar">
+            <p class="bl-count">
+                {% blocktrans count counter=total %}{{ counter }} article{% plural %}{{ counter }} articles{% endblocktrans %}
+                {% if query %}<span class="bl-muted">&middot; &ldquo;{{ query }}&rdquo;</span>{% endif %}
+            </p>
+            <form method="get" action="{{ request.path }}" class="bl-sort">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if request.GET.lang %}<input type="hidden" name="lang" value="{{ request.GET.lang }}">{% endif %}
+                <label for="bl-sort">{% trans "Sort by" %}</label>
+                <select id="bl-sort" name="sort" class="form-input" data-autosubmit>
+                    {% for value, label in sort_choices %}
+                    <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary">{% trans "Apply" %}</button></noscript>
+            </form>
+        </div>
+
+        {% if cards %}
+        <div class="bl-grid">
+            {% for post, text, category_name in cards %}
+            {% include "blog/_card.html" %}
+            {% endfor %}
+        </div>
+        {% include "blog/_pager.html" %}
+        {% else %}
+        <div class="bl-empty">
+            <p>{% trans "No articles match this yet." %}</p>
+            <a href="{% url 'blog:write' %}" class="btn btn-primary">{% trans "Write an article" %}</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <aside class="bl-aside">
+        {% include "blog/_sidebar.html" %}
+    </aside>
+</div>
+{% endblock %}

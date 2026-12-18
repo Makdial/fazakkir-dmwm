@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/manage.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'blog/css/blog.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'blog/js/blog.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="bl-page bl-manage">
+    <div class="section-header">
+        <h1>{% block manage_heading %}{% trans "Blog admin" %}{% endblock %}</h1>
+        <p class="section-subtitle">{% block manage_intro %}{% trans "Review, publish and translate articles, moderate comments and keep the subscriber list." %}{% endblock %}</p>
+    </div>
+    {% include "blog/manage/_tabs.html" %}
+    {% block manage_body %}{% endblock %}
+</div>
+{% endblock %}
