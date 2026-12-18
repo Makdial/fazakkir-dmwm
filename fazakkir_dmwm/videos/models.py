@@ -352,6 +352,30 @@ class Orator(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def portrait_url(self):
+        """URL of the portrait, or "" when no portrait file exists.
+
+        ``image_path`` is whatever path an administrator typed, and it may
+        point at a file that was never added to the static files. Rendering
+        it through ``{% static %}`` then raises ``ValueError`` under the
+        manifest storage and 500s every page that lists orators, so
+        templates must use this instead: "" falls back to the initials
+        avatar they already draw behind the portrait.
+        """
+        if not self.image_path:
+            return ""
+        from django.contrib.staticfiles import finders
+        from django.contrib.staticfiles.storage import staticfiles_storage
+        from django.templatetags.static import get_static_prefix
+
+        if not finders.find(self.image_path):
+            return ""
+        try:
+            return staticfiles_storage.url(self.image_path)
+        except (OSError, ValueError):
+            return f"{get_static_prefix()}{self.image_path}"
+
     def related_videos(self):
         from django.db.models import Q
 
