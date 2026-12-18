@@ -20,8 +20,8 @@
         <a class="orator-card" href="{% url 'videos:orator_detail' orator.slug %}">
             <span class="orator-card-portrait">
                 <span class="orator-portrait-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
-                {% if orator.image_path %}
-                <img src="{% static orator.image_path %}" alt="{{ orator.name }}" loading="lazy" onerror="this.remove()">
+                {% if orator.portrait_url %}
+                <img src="{{ orator.portrait_url }}" alt="{{ orator.name }}" loading="lazy" onerror="this.remove()">
                 {% endif %}
             </span>
             <span class="orator-card-body">

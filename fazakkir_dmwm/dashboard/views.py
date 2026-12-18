@@ -251,6 +251,89 @@ def video_order_save(request):
 
 
 @read_required
+def category_video_order(request):
+    """Let an administrator arrange one category's (or subcategory's) videos.
+
+    Subcategories are child categories with a card of their own, so picking
+    one here arranges exactly what its public page shows. The rows are in
+    the order visitors see them: the saved arrangement first, then any
+    video assigned without being listed in it.
+    """
+    rows, _roots = _category_rows()
+    raw = (request.GET.get("category") or "").strip()
+    selected = None
+    if raw.isdigit():
+        selected = next(
+            (row for row in rows if row["category"].id == int(raw)), None
+        )
+    if selected is None and rows:
+        selected = rows[0]
+    videos = selected["ordered_videos"] if selected else []
+    return render(
+        request,
+        "dashboard/category_order.html",
+        {
+            "videos": videos,
+            "total_videos": len(videos),
+            "scope": selected["category"] if selected else None,
+            "scope_rows": rows,
+            "active_tab": "category_order",
+        },
+    )
+
+
+@write_required
+@require_POST
+def category_video_order_save(request):
+    """Store the arrangement dropped on the category-order page."""
+    try:
+        payload = json.loads(request.body or "{}")
+    except (TypeError, ValueError):
+        payload = None
+
+    if not isinstance(payload, dict):
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    category = Category.objects.filter(pk=payload.get("category_id")).first()
+    if (
+        category is None
+        or not isinstance(payload.get("ids"), list)
+        or not payload["ids"]
+    ):
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    # Only videos that really are in this category may be listed, each at
+    # most once — the same guard as the home-order save.
+    member_ids = set(category.videos.values_list("id", flat=True))
+    ordered = []
+    seen = set()
+    for raw in payload["ids"]:
+        try:
+            vid = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if vid in member_ids and vid not in seen:
+            seen.add(vid)
+            ordered.append(vid)
+
+    if not ordered:
+        return JsonResponse(
+            {"success": False, "error": _("Nothing to reorder.")}, status=400
+        )
+
+    category.video_order = ordered
+    category.save(update_fields=["video_order"])
+
+    return JsonResponse(
+        {"success": True, "count": len(ordered), "message": _("Order saved.")}
+    )
+
+
+@read_required
 def comment_manage(request):
     query = (request.GET.get("q") or "").strip()
 
@@ -306,6 +389,33 @@ def cleanup(request):
     )
 
 
+def _effective_category_videos(category):
+    """Every video actually in the category, in display order.
+
+    The saved arrangement first, then any video that was assigned without
+    being listed in it (legacy rows, Django admin, bulk edits). Without the
+    second group those videos were invisible on the card and were dropped
+    from the category when the card was saved.
+    """
+    member_videos = list(category.videos.all().order_by("position", "-created_at"))
+    by_id = {video.id: video for video in member_videos}
+    effective = []
+    seen = set()
+    for raw in category.video_order or []:
+        try:
+            vid = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if vid in by_id and vid not in seen:
+            seen.add(vid)
+            effective.append(by_id[vid])
+    for video in member_videos:
+        if video.id not in seen:
+            seen.add(video.id)
+            effective.append(video)
+    return effective
+
+
 def _category_rows():
     """Categories in tree order, with indented labels and valid parents."""
     tree = Category.tree()
@@ -352,6 +462,10 @@ def _category_rows():
                     stack.append(child_id)
         return found
 
+    ordered_by_category = {
+        category.id: _effective_category_videos(category) for category in categories
+    }
+
     rows = []
     roots = []
     stack = []
@@ -370,6 +484,10 @@ def _category_rows():
                 option
                 for option in all_options
                 if option["id"] not in blocked
+            ],
+            "ordered_videos": ordered_by_category.get(category.id, []),
+            "ordered_ids": [
+                video.id for video in ordered_by_category.get(category.id, [])
             ],
             "children": [],
         }
@@ -459,7 +577,14 @@ def category_update(request, category_id):
     # videos are preserved instead of being discarded as one non-numeric value.
     if len(ordered) == 1 and "," in ordered[0]:
         ordered = ordered[0].split(",")
-    ids = [int(v) for v in ordered if str(v).strip().isdigit()]
+    ids = []
+    seen_ids = set()
+    for value in ordered:
+        if str(value).strip().isdigit():
+            vid = int(value)
+            if vid not in seen_ids:
+                seen_ids.add(vid)
+                ids.append(vid)
     category.videos.set(ids)
     category.video_order = ids
     category.save(update_fields=["video_order"])
@@ -481,6 +606,70 @@ def category_delete(request, category_id):
 # pictures are shown; everything written here lands in the same albums, and
 # the actual storing/validation is shared with the videos app so the rules
 # never drift apart.
+
+
+MAX_PORTRAIT_BYTES = 12 * 1024 * 1024  # 12 MB per picture, like album photos
+
+
+def _save_orator_portrait(request, orator):
+    """Apply an uploaded profile photo (or its removal) to ``orator``.
+
+    Returns an error message to show the administrator, or ``None`` when
+    the photo was stored. The picture goes to object storage like album
+    photos, so changing a portrait never needs a redeploy.
+    """
+    upload = request.FILES.get("portrait")
+    if upload:
+        name = upload.name or "portrait.jpg"
+        if upload.size and upload.size > MAX_PORTRAIT_BYTES:
+            return _("%(name)s is too large. Please choose pictures under 12 MB.") % {
+                "name": name
+            }
+        raw = upload.read()
+        if not raw or not r2_storage.is_image(raw):
+            return _(
+                "%(name)s is not a picture the site can show. Please choose a JPEG, PNG, WebP or GIF image."
+            ) % {"name": name}
+        try:
+            result = r2_storage.upload_thumbnail(raw, name, folder="orators")
+        except r2_storage.StorageError as exc:
+            return str(exc)
+        old_file_id = orator.profile_photo_file_id
+        orator.profile_photo_file_id = result["path"]
+        orator.profile_photo_url = result["url"]
+        orator.save(update_fields=["profile_photo_file_id", "profile_photo_url"])
+        if old_file_id and old_file_id != result["path"]:
+            try:
+                r2_storage.delete_file(old_file_id)
+            except Exception:  # noqa: BLE001 - cleanup must never block the save
+                pass
+        return None
+
+    if request.POST.get("clear_portrait") and orator.profile_photo_file_id:
+        old_file_id = orator.profile_photo_file_id
+        orator.profile_photo_file_id = ""
+        orator.profile_photo_url = ""
+        orator.save(update_fields=["profile_photo_file_id", "profile_photo_url"])
+        try:
+            r2_storage.delete_file(old_file_id)
+        except Exception:  # noqa: BLE001 - cleanup must never block the save
+            pass
+        return None
+
+    return _("Choose at least one picture to upload.")
+
+
+@write_required
+@require_POST
+def orator_portrait_update(request):
+    """Change (or remove) the selected orator's profile photo."""
+    orator = get_object_or_404(Orator, slug=(request.POST.get("orator") or "").strip())
+    error = _save_orator_portrait(request, orator)
+    if error:
+        messages.error(request, error)
+    else:
+        messages.success(request, _("Profile photo updated."))
+    return redirect(_pictures_url(orator))
 
 
 def _pictures_url(orator):

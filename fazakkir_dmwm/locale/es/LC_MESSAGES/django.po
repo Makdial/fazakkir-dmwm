@@ -5017,6 +5017,39 @@ msgstr "Las notificaciones del navegador están activadas"
 msgid "Browser notifications are blocked in this browser"
 msgstr "Las notificaciones del navegador están bloqueadas en este navegador"
 
+msgid "Category order"
+msgstr "Orden por categoría"
+
+msgid "Order videos in categories"
+msgstr "Ordenar videos por categoría"
+
+msgid "Pick a category or subcategory, drag its videos into the order visitors see there, then save."
+msgstr "Elige una categoría o subcategoría, arrastra sus videos al orden que verán los visitantes allí y guarda."
+
+msgid "Category or subcategory"
+msgstr "Categoría o subcategoría"
+
+msgid "No videos here yet."
+msgstr "Aún no hay videos aquí."
+
+msgid "Videos assigned to this category or subcategory will appear here."
+msgstr "Los videos asignados a esta categoría o subcategoría aparecerán aquí."
+
+msgid "Create a category first, then arrange its videos here."
+msgstr "Crea primero una categoría y luego ordena sus videos aquí."
+
+msgid "Profile photo"
+msgstr "Foto de perfil"
+
+msgid "Upload a photo to show on this orator's profile."
+msgstr "Sube una foto para mostrarla en el perfil de este orador."
+
+msgid "Remove uploaded photo"
+msgstr "Eliminar foto subida"
+
+msgid "Profile photo updated."
+msgstr "Foto de perfil actualizada."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Déjalo vacío para usar la primera página del PDF como portada."
 

@@ -231,7 +231,7 @@
 
             <div class="video-channel video-speaker-block">
                 {% if video.card_orator %}
-                <span class="channel-avatar" aria-hidden="true">{{ video.card_orator.name|slice:":1" }}{% if video.card_orator.image_path %}<img src="{% static video.card_orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+                <span class="channel-avatar" aria-hidden="true">{{ video.card_orator.name|slice:":1" }}{% if video.card_orator.portrait_url %}<img src="{{ video.card_orator.portrait_url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
                 <span class="video-speaker-text">
                     <a href="{% url 'videos:orator_detail' video.card_orator.slug %}" class="channel-name">{{ video.card_orator.name }}</a>
                     <span class="video-speaker-sub">{% trans "Orator" %}{% if video.card_orator.tagline %} · {{ video.card_orator.tagline }}{% endif %}</span>
@@ -429,7 +429,7 @@
                 <h3 class="related-title" title="{{ related.title }}">{{ related.title }}</h3>
                 {% if related.card_orator %}
                 <p class="related-speaker">
-                    <span class="video-card-avatar" aria-hidden="true">{{ related.card_orator.name|slice:":1" }}{% if related.card_orator.image_path %}<img src="{% static related.card_orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+                    <span class="video-card-avatar" aria-hidden="true">{{ related.card_orator.name|slice:":1" }}{% if related.card_orator.portrait_url %}<img src="{{ related.card_orator.portrait_url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
                     <span class="related-speaker-name" title="{{ related.card_orator.name }}">{{ related.card_orator.name }}</span>
                 </p>
                 {% else %}

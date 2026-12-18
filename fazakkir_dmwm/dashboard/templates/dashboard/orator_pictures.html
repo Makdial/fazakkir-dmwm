@@ -25,8 +25,8 @@
        href="{% url 'dashboard:orator_pictures' %}?orator={{ orator.slug }}">
         <span class="dash-orator-avatar">
             <span class="dash-orator-avatar-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
-            {% if orator.image_path %}
-            <img src="{% static orator.image_path %}" alt="" loading="lazy" onerror="this.remove()">
+            {% if orator.portrait_url %}
+            <img src="{{ orator.portrait_url }}" alt="" loading="lazy" onerror="this.remove()">
             {% endif %}
         </span>
         <span>
@@ -52,6 +52,21 @@
     </div>
 
     {% if can_write %}
+    <div class="dash-panel">
+        <h2>{% trans "Profile photo" %}</h2>
+        {% if selected_orator.portrait_url %}<img class="orator-edit-photo" src="{{ selected_orator.portrait_url }}" alt="{{ selected_orator.name }}">{% endif %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'dashboard:orator_portrait_update' %}">
+            {% csrf_token %}
+            <input type="hidden" name="orator" value="{{ selected_orator.slug }}">
+            <input type="file" name="portrait" accept="image/*" class="form-input">
+            <p class="dash-hint">{% trans "Upload a photo to show on this orator's profile." %}</p>
+            {% if selected_orator.profile_photo_file_id %}
+            <label><input type="checkbox" name="clear_portrait" value="1"> {% trans "Remove uploaded photo" %}</label>
+            {% endif %}
+            <button type="submit" class="btn-small">{% trans "Save" %}</button>
+        </form>
+    </div>
+
     <div class="dash-panel">
         <h2>＋ {% trans "New album" %}</h2>
         <p class="section-subtitle">{% trans "Upload one picture or several at once. The first picture of an empty album becomes its cover." %}</p>

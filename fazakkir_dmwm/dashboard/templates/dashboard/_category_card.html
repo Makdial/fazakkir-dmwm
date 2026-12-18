@@ -35,9 +35,7 @@
             <div class="category-column">
                 <h3>{% trans "In this category" %}</h3>
                 <ul class="ordered-list" data-list="{{ category.id }}">
-                    {% for vid in category.video_order %}
-                        {% for video in videos %}
-                            {% if video.id == vid %}
+                    {% for video in row.ordered_videos %}
                             <li data-id="{{ video.id }}" title="{{ video.title }}">
                                 <span class="video-title">{{ video.title }}</span>
                                 <span class="video-actions">
@@ -46,8 +44,6 @@
                                     <button type="button" class="remove" title="{% trans 'Remove' %}">✕</button>
                                 </span>
                             </li>
-                            {% endif %}
-                        {% endfor %}
                     {% empty %}
                     <li class="empty-placeholder">{% trans "No videos yet. Add some from the right." %}</li>
                     {% endfor %}
@@ -68,7 +64,7 @@
             </div>
         </div>
 
-        <input type="hidden" name="ordered_videos" class="ordered-input" data-ordered="{{ category.id }}" value="{{ category.video_order|join:',' }}">
+        <input type="hidden" name="ordered_videos" class="ordered-input" data-ordered="{{ category.id }}" value="{{ row.ordered_ids|join:',' }}">
     </form>
 
     {% if row.children %}

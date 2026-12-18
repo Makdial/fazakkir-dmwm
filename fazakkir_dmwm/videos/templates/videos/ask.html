@@ -23,7 +23,7 @@
                 <a class="ask-orator" href="{% url 'videos:orator_detail' orator.slug %}" title="{% trans 'View profile' %}">
                     <span class="ask-orator-pic">
                         <span class="ask-orator-fallback" aria-hidden="true">{{ orator.name|slice:":1" }}</span>
-                        {% if orator.image_path %}<img src="{% static orator.image_path %}" alt="{{ orator.name }}" class="ask-orator-img" onerror="this.remove()">{% endif %}
+                        {% if orator.portrait_url %}<img src="{{ orator.portrait_url }}" alt="{{ orator.name }}" class="ask-orator-img" onerror="this.remove()">{% endif %}
                     </span>
                     <span class="ask-orator-name">{{ orator.name }}</span>
                 </a>

@@ -563,11 +563,34 @@ def video_list(request):
     )
 
     if selected_category is not None:
-        videos = videos.distinct()
+        videos = list(videos.distinct())
+        # Direct videos follow this category's arranged order. Videos filed
+        # under a subcategory follow their own subcategory's arrangement
+        # after them, so rearranging a subcategory card moves its videos
+        # here too; anything unlisted keeps the default order beneath.
         order = selected_category.video_order or []
-        if order:
-            rank = {int(v): i for i, v in enumerate(order)}
-            videos = sorted(videos, key=lambda v: rank.get(v.id, len(order)))
+        rank = {int(v): i for i, v in enumerate(order)}
+        subtree_ids = selected_category.subtree_ids()
+        own_ranks = {
+            category.id: {
+                int(v): i for i, v in enumerate(category.video_order or [])
+            }
+            for category in categories
+            if category.id in subtree_ids
+        }
+
+        def arranged_key(video):
+            own = [
+                own_ranks[category_id][video.id]
+                for category_id in (c.id for c in video.categories.all())
+                if category_id in own_ranks and video.id in own_ranks[category_id]
+            ]
+            return (
+                rank.get(video.id, len(rank)),
+                min(own) if own else float("inf"),
+            )
+
+        videos.sort(key=arranged_key)
 
     videos = _attach_card_orators(videos)
 

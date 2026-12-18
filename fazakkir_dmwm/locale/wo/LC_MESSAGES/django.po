@@ -3313,6 +3313,39 @@ msgstr "Notification yi am nañu"
 msgid "Browser notifications are blocked in this browser"
 msgstr "Notification yi tëj nañu ci navigateur bi"
 
+msgid "Category order"
+msgstr "Xeetu xeet yi"
+
+msgid "Order videos in categories"
+msgstr "Xeet video yi ci xeet yi"
+
+msgid "Pick a category or subcategory, drag its videos into the order visitors see there, then save."
+msgstr "Tànn xeet wala xeet bu ndaw, yékati video yi ci turu yaal xool, denc."
+
+msgid "Category or subcategory"
+msgstr "Xeet wala xeet bu ndaw"
+
+msgid "No videos here yet."
+msgstr "Amul video fi léegi"
+
+msgid "Videos assigned to this category or subcategory will appear here."
+msgstr "Video yu ñu jox xeet wala xeet bu ndaw bi dina feeñ fi."
+
+msgid "Create a category first, then arrange its videos here."
+msgstr "Sos xeet jiitu, xeet video yi fi."
+
+msgid "Profile photo"
+msgstr "Foto bu profil"
+
+msgid "Upload a photo to show on this orator's profile."
+msgstr "Yóbbal foto ngir wondeko ci profilu orateur bi."
+
+msgid "Remove uploaded photo"
+msgstr "Faral foto bu yóbbu"
+
+msgid "Profile photo updated."
+msgstr "Foto bu profil bi bees na."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Jàppal ko neex ngir jàpp xët bu njëkk bu PDF nooni kaw."
 

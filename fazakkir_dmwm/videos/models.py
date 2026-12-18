@@ -339,6 +339,11 @@ class Orator(models.Model):
     biography = models.TextField(blank=True, default="", help_text="Paragraphs separated by blank lines.")
     achievements = models.JSONField(default=list, blank=True, help_text="List of short achievement strings.")
     image_path = models.CharField(max_length=200, blank=True, default="", help_text="Static path, e.g. img/orators/sy-al-maktoum.jpg.")
+    # An uploaded profile photo in object storage (R2), like album pictures.
+    # When set it wins over the static image_path above, so an administrator
+    # can change the photo from the dashboard without a redeploy.
+    profile_photo_file_id = models.CharField(max_length=200, blank=True, default="", help_text="Uploaded profile photo (storage path).")
+    profile_photo_url = models.URLField(max_length=500, blank=True, default="", help_text="Stored URL of the uploaded profile photo.")
     wikipedia_url = models.URLField(max_length=500, blank=True, default="")
     category = models.ForeignKey(
         "Category", null=True, blank=True, on_delete=models.SET_NULL, related_name="orators"
@@ -351,6 +356,47 @@ class Orator(models.Model):
 
     def __str__(self):
         return self.name
+
+    def delete_stored_file(self):
+        """Remove the uploaded profile photo from storage, if there is one."""
+        if self.profile_photo_file_id:
+            try:
+                r2_storage.delete_file(self.profile_photo_file_id)
+            except Exception:  # noqa: BLE001 - cleanup must never block a delete
+                pass
+
+    def delete(self, *args, **kwargs):
+        self.delete_stored_file()
+        return super().delete(*args, **kwargs)
+
+    @property
+    def portrait_url(self):
+        """URL of the portrait, or "" when no portrait file exists.
+
+        An uploaded profile photo wins; otherwise the static ``image_path``
+        is used. That path is whatever an administrator typed, and it may
+        point at a file that was never added to the static files. Rendering
+        it through ``{% static %}`` then raises ``ValueError`` under the
+        manifest storage and 500s every page that lists orators, so
+        templates must use this instead: "" falls back to the initials
+        avatar they already draw behind the portrait.
+        """
+        if self.profile_photo_file_id or self.profile_photo_url:
+            return r2_storage.resolve_url(
+                self.profile_photo_file_id, self.profile_photo_url
+            )
+        if not self.image_path:
+            return ""
+        from django.contrib.staticfiles import finders
+        from django.contrib.staticfiles.storage import staticfiles_storage
+        from django.templatetags.static import get_static_prefix
+
+        if not finders.find(self.image_path):
+            return ""
+        try:
+            return staticfiles_storage.url(self.image_path)
+        except (OSError, ValueError):
+            return f"{get_static_prefix()}{self.image_path}"
 
     def related_videos(self):
         from django.db.models import Q
