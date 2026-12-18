@@ -5038,5 +5038,17 @@ msgstr "Los videos asignados a esta categoría o subcategoría aparecerán aquí
 msgid "Create a category first, then arrange its videos here."
 msgstr "Crea primero una categoría y luego ordena sus videos aquí."
 
+msgid "Profile photo"
+msgstr "Foto de perfil"
+
+msgid "Upload a photo to show on this orator's profile."
+msgstr "Sube una foto para mostrarla en el perfil de este orador."
+
+msgid "Remove uploaded photo"
+msgstr "Eliminar foto subida"
+
+msgid "Profile photo updated."
+msgstr "Foto de perfil actualizada."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Déjalo vacío para usar la primera página del PDF como portada."

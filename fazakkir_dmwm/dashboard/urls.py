@@ -38,6 +38,7 @@ urlpatterns = [
     path("videos/subtitles/generate/", views.subtitle_generate, name="subtitle_generate"),
     path("videos/subtitles/status/", views.subtitle_status, name="subtitle_status"),
     path("pictures/", views.orator_pictures, name="orator_pictures"),
+    path("pictures/portrait/", views.orator_portrait_update, name="orator_portrait_update"),
     path(
         "pictures/albums/create/",
         views.orator_picture_album_create,

@@ -3334,5 +3334,17 @@ msgstr "Video yu ñu jox xeet wala xeet bu ndaw bi dina feeñ fi."
 msgid "Create a category first, then arrange its videos here."
 msgstr "Sos xeet jiitu, xeet video yi fi."
 
+msgid "Profile photo"
+msgstr "Foto bu profil"
+
+msgid "Upload a photo to show on this orator's profile."
+msgstr "Yóbbal foto ngir wondeko ci profilu orateur bi."
+
+msgid "Remove uploaded photo"
+msgstr "Faral foto bu yóbbu"
+
+msgid "Profile photo updated."
+msgstr "Foto bu profil bi bees na."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "Jàppal ko neex ngir jàpp xët bu njëkk bu PDF nooni kaw."

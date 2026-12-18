@@ -356,6 +356,15 @@
 
 .order-scope-form select { max-width: 320px; }
 
+.orator-edit-photo {
+    display: block;
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: var(--radius-md, 8px);
+    margin: 6px 0 8px;
+}
+
 .order-list {
     list-style: none;
     margin: 0;

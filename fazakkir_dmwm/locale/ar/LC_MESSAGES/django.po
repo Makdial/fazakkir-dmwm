@@ -3382,5 +3382,17 @@ msgstr "ستظهر هنا الفيديوهات المخصصة لهذه الفئ�
 msgid "Create a category first, then arrange its videos here."
 msgstr "أنشئ فئة أولاً، ثم رتب فيديوهاتها هنا."
 
+msgid "Profile photo"
+msgstr "الصورة الشخصية"
+
+msgid "Upload a photo to show on this orator's profile."
+msgstr "ارفع صورة لتظهر في ملف هذا الخطيب."
+
+msgid "Remove uploaded photo"
+msgstr "إزالة الصورة المرفوعة"
+
+msgid "Profile photo updated."
+msgstr "تم تحديث الصورة الشخصية."
+
 msgid "Leave empty to use the first page of the PDF as the cover."
 msgstr "اتركه فارغًا لاستخدام الصفحة الأولى من ملف PDF كغلاف."

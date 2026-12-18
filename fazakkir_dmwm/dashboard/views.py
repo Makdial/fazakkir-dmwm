@@ -608,6 +608,70 @@ def category_delete(request, category_id):
 # never drift apart.
 
 
+MAX_PORTRAIT_BYTES = 12 * 1024 * 1024  # 12 MB per picture, like album photos
+
+
+def _save_orator_portrait(request, orator):
+    """Apply an uploaded profile photo (or its removal) to ``orator``.
+
+    Returns an error message to show the administrator, or ``None`` when
+    the photo was stored. The picture goes to object storage like album
+    photos, so changing a portrait never needs a redeploy.
+    """
+    upload = request.FILES.get("portrait")
+    if upload:
+        name = upload.name or "portrait.jpg"
+        if upload.size and upload.size > MAX_PORTRAIT_BYTES:
+            return _("%(name)s is too large. Please choose pictures under 12 MB.") % {
+                "name": name
+            }
+        raw = upload.read()
+        if not raw or not r2_storage.is_image(raw):
+            return _(
+                "%(name)s is not a picture the site can show. Please choose a JPEG, PNG, WebP or GIF image."
+            ) % {"name": name}
+        try:
+            result = r2_storage.upload_thumbnail(raw, name, folder="orators")
+        except r2_storage.StorageError as exc:
+            return str(exc)
+        old_file_id = orator.profile_photo_file_id
+        orator.profile_photo_file_id = result["path"]
+        orator.profile_photo_url = result["url"]
+        orator.save(update_fields=["profile_photo_file_id", "profile_photo_url"])
+        if old_file_id and old_file_id != result["path"]:
+            try:
+                r2_storage.delete_file(old_file_id)
+            except Exception:  # noqa: BLE001 - cleanup must never block the save
+                pass
+        return None
+
+    if request.POST.get("clear_portrait") and orator.profile_photo_file_id:
+        old_file_id = orator.profile_photo_file_id
+        orator.profile_photo_file_id = ""
+        orator.profile_photo_url = ""
+        orator.save(update_fields=["profile_photo_file_id", "profile_photo_url"])
+        try:
+            r2_storage.delete_file(old_file_id)
+        except Exception:  # noqa: BLE001 - cleanup must never block the save
+            pass
+        return None
+
+    return _("Choose at least one picture to upload.")
+
+
+@write_required
+@require_POST
+def orator_portrait_update(request):
+    """Change (or remove) the selected orator's profile photo."""
+    orator = get_object_or_404(Orator, slug=(request.POST.get("orator") or "").strip())
+    error = _save_orator_portrait(request, orator)
+    if error:
+        messages.error(request, error)
+    else:
+        messages.success(request, _("Profile photo updated."))
+    return redirect(_pictures_url(orator))
+
+
 def _pictures_url(orator):
     return f"{reverse('dashboard:orator_pictures')}?orator={orator.slug}"
 
