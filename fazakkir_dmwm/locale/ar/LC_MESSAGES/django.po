@@ -3360,3 +3360,6 @@ msgstr "إشعارات المتصفح مفعّلة"
 
 msgid "Browser notifications are blocked in this browser"
 msgstr "إشعارات المتصفح محظورة في هذا المتصفح"
+
+msgid "Leave empty to use the first page of the PDF as the cover."
+msgstr "اتركه فارغًا لاستخدام الصفحة الأولى من ملف PDF كغلاف."

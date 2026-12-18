@@ -27,6 +27,7 @@ from django.views.decorators.http import require_POST
 from core.permissions import write_required, read_required
 from videos import r2_storage
 
+from .cover import attach_first_page_cover, is_generated_cover
 from .forms import BookForm, CategoryForm, ReviewForm
 from .models import (
     Book, Category, Bookmark, Favorite, ReadingProgress, Review,
@@ -236,6 +237,9 @@ def upload_book(request: HttpRequest) -> HttpResponse:
                 r2_storage.upload_object(key, cover, content_type=cover.content_type or "image/jpeg")
                 book.cover_file_id = key
                 book.cover_url = r2_storage.stored_url(key)
+            if not cover:
+                # No cover image was uploaded: use the PDF's first page.
+                attach_first_page_cover(book, pdf)
             book.save()
 
             # Index the book so Ask DMWM can answer from the text itself, not
@@ -295,6 +299,13 @@ def edit_book(request: HttpRequest, slug: str) -> HttpResponse:
                 r2_storage.upload_object(key, cover, content_type=cover.content_type or "image/jpeg")
                 book.cover_file_id = key
                 book.cover_url = r2_storage.stored_url(key)
+            elif pdf and (not book.cover_file_id or is_generated_cover(book.cover_file_id)):
+                # The file changed and its cover was generated (or missing):
+                # regenerate it from the new first page, but never overwrite
+                # a cover that was uploaded by hand.
+                old_cover = book.cover_file_id
+                if attach_first_page_cover(book, pdf) and old_cover and old_cover != book.cover_file_id:
+                    r2_storage.delete_file(old_cover)
             book.save()
 
             if pdf:

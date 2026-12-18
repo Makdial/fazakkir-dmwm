@@ -3312,3 +3312,6 @@ msgstr "Notification yi am nañu"
 
 msgid "Browser notifications are blocked in this browser"
 msgstr "Notification yi tëj nañu ci navigateur bi"
+
+msgid "Leave empty to use the first page of the PDF as the cover."
+msgstr "Jàppal ko neex ngir jàpp xët bu njëkk bu PDF nooni kaw."

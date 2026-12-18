@@ -65,6 +65,7 @@
 
         <label>{% trans "Cover image" %}</label>
         <input type="file" name="cover_file" accept="image/*">
+        <small>{% trans "Leave empty to use the first page of the PDF as the cover." %}</small>
         {% if editing and book.cover_file_id %}<small>{% trans "Current cover kept unless a new one is uploaded." %}</small>{% endif %}
       </div>
     </div>

@@ -5014,3 +5014,6 @@ msgstr "Le notifiche del browser sono attive"
 
 msgid "Browser notifications are blocked in this browser"
 msgstr "Le notifiche del browser sono bloccate in questo browser"
+
+msgid "Leave empty to use the first page of the PDF as the cover."
+msgstr "Lascialo vuoto per usare la prima pagina del PDF come copertina."
